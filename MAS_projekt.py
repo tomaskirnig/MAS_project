@@ -1,6 +1,6 @@
 """
 MAS1 Projekt - Analýza komplexní sítě (Facebook Large Page-Page Network)
-Předmět: MAS1 (Modelování a simulace / Analýza sítí)
+Předmět: MAS1 (Metody analýzy sítí)
 
 Tento skript provádí kompletní analýzu sítě podle zadání:
   2.a) Základní strukturální vlastnosti:
@@ -124,28 +124,40 @@ def analyze_basic_properties(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     # Vykreslení distribuce stupňů
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
-    # Lineární histogram
-    ax1.hist(deg_values, bins=60, color='#1f77b4', edgecolor='black', alpha=0.75)
-    ax1.axvline(avg_degree, color='red', linestyle='--', linewidth=1.5, label=f'Průměr ({avg_degree:.1f})')
-    ax1.axvline(median_degree, color='green', linestyle=':', linewidth=1.5, label=f'Medián ({median_degree:.1f})')
-    ax1.set_title("Distribuce stupňů vrcholů (Lineární měřítko)")
-    ax1.set_xlabel("Stupeň vrcholu (k)")
-    ax1.set_ylabel("Počet vrcholů P(k)")
+    # Logaritmicky přihrádkovaný histogram (rovnoměrně rozložený přes všechny dekády od 1 do 709)
+    bins = np.geomspace(1, max_degree, 32)
+    ax1.hist(deg_values, bins=bins, color='#1f77b4', edgecolor='black', alpha=0.75, rwidth=0.88)
+    ax1.set_xscale('log')
+    ax1.axvline(avg_degree, color='red', linestyle='--', linewidth=1.8, label=f'Průměr ({avg_degree:.1f})')
+    ax1.axvline(median_degree, color='green', linestyle=':', linewidth=1.8, label=f'Medián ({median_degree:.1f})')
+    ax1.set_title("Distribuce stupňů vrcholů (Logaritmická osa X a binning)")
+    ax1.set_xlabel("Stupeň vrcholu k (log měřítko)")
+    ax1.set_ylabel("Počet vrcholů")
     ax1.legend()
-    ax1.set_xlim(left=0, right=max_degree + 10)
+    ax1.grid(True, which="both", ls="--", alpha=0.4)
 
     # Log-Log distribuce stupňů (pro ověření mocninného zákona / scale-free)
     deg_counts = pd.Series(deg_values).value_counts().sort_index()
     deg_k = deg_counts.index.values
     deg_pk = deg_counts.values / n_nodes
 
-    ax2.scatter(deg_k, deg_pk, color='#d62728', alpha=0.6, s=20, edgecolors='none', label='P(k)')
+    # Proložení mocninného zákona P(k) ~ k^-gamma (fit přímky v log-log)
+    fit_mask = (deg_k >= 5) & (deg_k <= 200)
+    fit_k = deg_k[fit_mask]
+    fit_pk = deg_pk[fit_mask]
+    log_k = np.log10(fit_k)
+    log_pk = np.log10(fit_pk)
+    gamma, intercept = np.polyfit(log_k, log_pk, 1)
+
+    ax2.scatter(deg_k, deg_pk, color='#d62728', alpha=0.6, s=22, edgecolors='none', label='Empirická data P(k)')
+    ax2.plot(fit_k, 10**(intercept + gamma * log_k), color='black', linestyle='--', linewidth=2,
+             label=f'Power-law fit: P(k) ~ k^{{{gamma:.2f}}}')
     ax2.set_xscale('log')
     ax2.set_yscale('log')
-    ax2.set_title("Distribuce stupňů (Log-Log měřítko - Power-Law)")
+    ax2.set_title(f"Distribuce stupňů (Log-Log měřítko - Power-Law γ={-gamma:.2f})")
     ax2.set_xlabel("Stupeň vrcholu k (log)")
     ax2.set_ylabel("Pravděpodobnost P(k) (log)")
-    ax2.grid(True, which="both", ls="--", alpha=0.5)
+    ax2.grid(True, which="both", ls="--", alpha=0.4)
     ax2.legend()
 
     plt.tight_layout()
@@ -257,22 +269,32 @@ def analyze_clustering(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     # Vykreslení shlukovacího efektu
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
-    # Lineární graf
-    ax1.plot(deg_k, avg_cc_k, 'o-', color='#9467bd', alpha=0.6, markersize=4)
-    ax1.axhline(avg_cc, color='red', linestyle='--', label=f'Celkový průměrný CC ({avg_cc:.3f})')
-    ax1.set_title("Shlukovací efekt: C(k) vs Stupeň k (Lineární)")
+    # Lineární graf: scatter bodů s vyhlazenou trendovou křivkou (místo zubových spojnic)
+    ax1.scatter(deg_k, avg_cc_k, color='#9467bd', alpha=0.45, s=25, edgecolors='none', label='Naměřené hodnoty C(k)')
+    s_cc = pd.Series(avg_cc_k, index=deg_k)
+    trend_cc = s_cc.rolling(window=9, min_periods=1, center=True).mean()
+    ax1.plot(deg_k, trend_cc, color='#4a148c', linewidth=2.5, label='Vyhlazený trend (plovoucí průměr)')
+    ax1.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=f'Celkový průměrný CC ({avg_cc:.3f})')
+    ax1.set_title("Shlukovací efekt: C(k) vs Stupeň k (Lineární měřítko)")
     ax1.set_xlabel("Stupeň vrcholu (k)")
     ax1.set_ylabel("Průměrný shlukovací koeficient C(k)")
     ax1.legend()
+    ax1.grid(True, ls="--", alpha=0.4)
 
-    # Log-Log graf (hierarchická modularita C(k) ~ k^-1)
-    ax2.scatter(deg_k, avg_cc_k, color='#9467bd', alpha=0.7, s=25, label='C(k)')
+    # Log-Log graf (hierarchická modularita C(k) ~ k^-alpha)
+    ax2.scatter(deg_k, avg_cc_k, color='#9467bd', alpha=0.6, s=25, label='C(k)')
+    mask_cc = np.array(deg_k) >= 20
+    log_k_cc = np.log10(np.array(deg_k)[mask_cc])
+    log_c_cc = np.log10(np.array(avg_cc_k)[mask_cc])
+    slope_cc, inter_cc = np.polyfit(log_k_cc, log_c_cc, 1)
+    ax2.plot(np.array(deg_k)[mask_cc], 10**(inter_cc + slope_cc * log_k_cc), color='black', linestyle='--', linewidth=2,
+             label=f'Hierarchický pokles ~ k^{{{slope_cc:.2f}}}')
     ax2.set_xscale('log')
     ax2.set_yscale('log')
     ax2.set_title("Shlukovací efekt: C(k) vs k (Log-Log - Hierarchická struktura)")
     ax2.set_xlabel("Stupeň k (log)")
     ax2.set_ylabel("C(k) (log)")
-    ax2.grid(True, which="both", ls="--", alpha=0.5)
+    ax2.grid(True, which="both", ls="--", alpha=0.4)
     ax2.legend()
 
     plt.tight_layout()
@@ -472,91 +494,139 @@ def relax_nodes(pos: Dict[Any, np.ndarray], min_dist: float = 0.11,
 
 
 def smart_place_labels(ax: plt.Axes, pos: Dict[Any, np.ndarray], labels: Dict[Any, str], 
-                       fontsize: int = 8):
+                       fontsize: float = 8.5):
     """
-    Inteligentní rozmístění popisků (labels) s detekcí kolizí a vodícími linkami:
-    Zabraňuje překrývání textových štítků navzájem i uzlů pod nimi.
+    Inteligentně rozmístí textové štítky hubů s prevencí kolizí (No-Overlap).
+    Testuje 8 kandidátních směrů kolem uzlu a vybere pozici bez překrytí
+    jiného štítku či uzlu.
     """
     if not labels:
         return
 
-    label_items = list(labels.items())
-    label_nodes = [item[0] for item in label_items]
-    label_texts = [item[1] for item in label_items]
+    placed_boxes = []
+    # 8 kandidátních směrů kolem uzlu: (dx, dy, ha, va)
+    candidates = [
+        (0.0, 0.065, 'center', 'bottom'),
+        (0.0, -0.065, 'center', 'top'),
+        (0.09, 0.0, 'left', 'center'),
+        (-0.09, 0.0, 'right', 'center'),
+        (0.07, 0.05, 'left', 'bottom'),
+        (-0.07, 0.05, 'right', 'bottom'),
+        (0.07, -0.05, 'left', 'top'),
+        (-0.07, -0.05, 'right', 'top'),
+    ]
 
-    box_w = 0.26
-    box_h = 0.075
-
-    # Počáteční posun mírně směrem od těžiště
-    label_coords = []
-    for n in label_nodes:
-        x, y = pos[n]
-        norm = np.hypot(x, y)
-        if norm > 1e-4:
-            dx, dy = (x / norm) * 0.08, (y / norm) * 0.08
-        else:
-            dx, dy = 0.0, 0.08
-        label_coords.append([x + dx, y + dy])
-    label_coords = np.array(label_coords, dtype=float)
-
-    # Iterační odpuzování textových obdélníků (AABB collision resolution)
-    for _ in range(120):
-        moved = False
-        for i in range(len(label_coords)):
-            for j in range(i + 1, len(label_coords)):
-                dx = label_coords[i][0] - label_coords[j][0]
-                dy = label_coords[i][1] - label_coords[j][1]
-                overlap_x = (box_w * 0.95) - abs(dx)
-                overlap_y = (box_h * 0.95) - abs(dy)
-                if overlap_x > 0 and overlap_y > 0:
-                    moved = True
-                    if overlap_y / box_h < overlap_x / box_w:
-                        shift_y = 0.5 * overlap_y * (1 if dy >= 0 else -1)
-                        label_coords[i][1] += shift_y
-                        label_coords[j][1] -= shift_y
-                    else:
-                        shift_x = 0.5 * overlap_x * (1 if dx >= 0 else -1)
-                        label_coords[i][0] += shift_x
-                        label_coords[j][0] -= shift_x
-        if not moved:
-            break
-
-    # Vykreslení popisků a spojnic k uzlům
-    for i, n in enumerate(label_nodes):
+    for n, text in labels.items():
+        if n not in pos:
+            continue
         nx_val, ny_val = pos[n]
-        lx, ly = label_coords[i]
-        dist = np.hypot(lx - nx_val, ly - ny_val)
-        arrowprops = dict(arrowstyle='-', color='#777777', lw=0.8, alpha=0.7) if dist > 0.07 else None
+        bw = max(0.12, len(text) * 0.013)
+        bh = 0.048
+        best_cand = None
+        best_score = float('inf')
 
-        ax.annotate(
-            label_texts[i],
-            xy=(nx_val, ny_val),
-            xytext=(lx, ly),
-            ha='center', va='center',
-            fontsize=fontsize,
-            fontweight='bold',
-            bbox=dict(boxstyle='round,pad=0.25', facecolor='white', alpha=0.88, edgecolor='#aaaaaa', linewidth=0.8),
-            arrowprops=arrowprops,
-            zorder=10
-        )
+        for dx, dy, ha, va in candidates:
+            cx, cy = nx_val + dx, ny_val + dy
+            if ha == 'center':
+                x1, x2 = cx - bw/2, cx + bw/2
+            elif ha == 'left':
+                x1, x2 = cx, cx + bw
+            else:
+                x1, x2 = cx - bw, cx
+
+            if va == 'center':
+                y1, y2 = cy - bh/2, cy + bh/2
+            elif va == 'bottom':
+                y1, y2 = cy, cy + bh
+            else:
+                y1, y2 = cy - bh, cy
+
+            score = 0
+            # Kontrola kolize s již umístěnými popisky
+            for bx1, bx2, by1, by2 in placed_boxes:
+                if not (x2 < bx1 - 0.01 or x1 > bx2 + 0.01 or y2 < by1 - 0.01 or y1 > by2 + 0.01):
+                    score += 5000
+            # Kontrola kolize s jinými uzly
+            for other_node, (ox, oy) in pos.items():
+                if other_node == n:
+                    continue
+                if (x1 - 0.03 <= ox <= x2 + 0.03) and (y1 - 0.03 <= oy <= y2 + 0.03):
+                    score += 500
+
+            score += (abs(dx) + abs(dy)) * 20
+            if score < best_score:
+                best_score = score
+                best_cand = (cx, cy, ha, va, (x1, x2, y1, y2))
+
+        if best_cand:
+            cx, cy, ha, va, bbox_rect = best_cand
+            placed_boxes.append(bbox_rect)
+            ax.text(
+                cx, cy, text,
+                ha=ha, va=va,
+                fontsize=fontsize,
+                fontweight='bold',
+                color='#1a202c',
+                bbox=dict(boxstyle='round,pad=0.25', facecolor='white', alpha=0.92, edgecolor='#2d3748', linewidth=0.8),
+                zorder=35
+            )
 
 
-def compute_balanced_layout(subG: nx.Graph, min_dist: float = 0.11, 
-                           iterations: int = 120) -> Dict[Any, np.ndarray]:
+def compute_balanced_layout(subG: nx.Graph, k: float = 0.40, 
+                            iterations: int = 500) -> Dict[Any, np.ndarray]:
     """
-    Vypočítá vyvážený layout grafu s rovnoměrným rozložením uzlů (Kamada-Kawai)
-    a následnou fyzikální relaxací pro zamezení překryvu (anti-collision).
+    Vypočítá vysoce estetický a vzdušný layout grafu s fyzikální prevencí kolizí (No-Overlap).
+    Kombinuje Kamada-Kawai globální rozprostření s odpudivou relaxační silou uzlů.
     """
-    try:
-        pos = nx.kamada_kawai_layout(subG)
-    except Exception:
-        pos = nx.spring_layout(subG, k=0.55, iterations=150, seed=42)
-    return relax_nodes(pos, min_dist=min_dist, iterations=iterations)
+    nodes = list(subG.nodes())
+    n = len(nodes)
+    if n == 0:
+        return {}
+
+    pos = nx.kamada_kawai_layout(subG)
+    coords = np.array([pos[n] for n in nodes], dtype=float)
+    coords -= coords.mean(axis=0)
+    max_val = np.abs(coords).max()
+    if max_val > 0:
+        coords /= max_val
+
+    adj = nx.to_numpy_array(subG, nodelist=nodes)
+    degrees = np.array([subG.degree(n) for n in nodes], dtype=float)
+    radii = 0.05 + 0.05 * (degrees / (degrees.max() if degrees.max() > 0 else 1.0))
+    dt = 0.04
+
+    for it in range(iterations):
+        diff = coords[:, np.newaxis, :] - coords[np.newaxis, :, :]
+        dist = np.linalg.norm(diff, axis=-1) + 1e-6
+        unit = diff / dist[:, :, np.newaxis]
+        
+        rep_mag = (k ** 2) / (dist ** 2)
+        np.fill_diagonal(rep_mag, 0)
+        forces = np.sum(unit * rep_mag[:, :, np.newaxis], axis=1)
+        
+        att_mag = (dist ** 2) / k * adj
+        forces -= np.sum(unit * att_mag[:, :, np.newaxis], axis=1)
+        
+        min_dist = radii[:, np.newaxis] + radii[np.newaxis, :] + 0.03
+        overlap = np.maximum(0, min_dist - dist)
+        np.fill_diagonal(overlap, 0)
+        col_mag = (overlap ** 2) * 35.0
+        forces += np.sum(unit * col_mag[:, :, np.newaxis], axis=1)
+        
+        forces -= 0.12 * coords
+        damping = max(0.01, 1.0 - (it / iterations) * 0.95)
+        coords += np.clip(forces * dt * damping, -0.05, 0.05)
+
+    coords -= coords.mean(axis=0)
+    if np.abs(coords).max() > 0:
+        coords /= np.abs(coords).max()
+
+    return {nodes[i]: coords[i] for i in range(n)}
 
 
 def visualize_network_hubs(G: nx.Graph, df_target: pd.DataFrame, 
                            centralities: Dict[str, Any], output_dir: str, 
-                           top_hubs_count: int = 85):
+                           top_hubs_count: int = 70):
     """
     Vizualizuje jádro sítě tvořené nejvýznamnějšími huby (nejvyšší PageRank / stupeň).
     Zvýrazní velikost podle stupně a barvu podle kategorie stránky (page_type).
@@ -577,7 +647,7 @@ def visualize_network_hubs(G: nx.Graph, df_target: pd.DataFrame,
         subG = subG.subgraph(lcc).copy()
 
     print(f"[*] Vytvářím rozložení (layout) pro podgraf {subG.number_of_nodes()} propojených hubů s {subG.number_of_edges()} hranami...")
-    pos = compute_balanced_layout(subG, min_dist=0.11, iterations=120)
+    pos = compute_balanced_layout(subG, k=0.45, iterations=250)
 
     # Barevné mapování podle kategorie
     color_map = {
@@ -593,7 +663,7 @@ def visualize_network_hubs(G: nx.Graph, df_target: pd.DataFrame,
         cat = df_target.loc[node, 'page_type'] if node in df_target.index else 'other'
         node_colors.append(color_map.get(cat, '#7f7f7f'))
         deg = G.degree(node)
-        node_sizes.append(max(90, min(750, deg * 1.1)))
+        node_sizes.append(max(100, min(750, deg * 1.15)))
 
     fig, ax = plt.subplots(figsize=(15, 12))
 
@@ -603,14 +673,14 @@ def visualize_network_hubs(G: nx.Graph, df_target: pd.DataFrame,
     # Kreslení uzlů
     nx.draw_networkx_nodes(subG, pos, ax=ax, node_color=node_colors, node_size=node_sizes, alpha=0.9, edgecolors='black', linewidths=1.2)
 
-    # Popisky pro TOP 18 nejvýznamnějších stránek s inteligentním rozmístěním bez překryvů
-    top_labeled = sorted(subG.nodes(), key=lambda n: centralities['pagerank_cent'].get(n, 0.0), reverse=True)[:18]
+    # Popisky pro TOP 12 nejvýznamnějších stránek bez překrývání a bez matoucích vodících linek
+    top_labeled = sorted(subG.nodes(), key=lambda n: centralities['pagerank_cent'].get(n, 0.0), reverse=True)[:12]
     labels = {}
     for n in top_labeled:
         name = df_target.loc[n, 'page_name'] if n in df_target.index else str(n)
-        labels[n] = name[:22] + "..." if len(name) > 25 else name
+        labels[n] = name[:20] + "..." if len(name) > 22 else name
 
-    smart_place_labels(ax, pos, labels, fontsize=8)
+    smart_place_labels(ax, pos, labels, fontsize=8.5)
 
     # Legenda pro kategorie
     legend_elements = [
@@ -719,14 +789,14 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str) -
     fig, ax = plt.subplots(figsize=(15, 12))
     
     # Výběr největších hubů pro přehlednost jádra a zachování souvislého grafu
-    top_hubs = [node for node, deg in sorted(G.degree(), key=lambda x: x[1], reverse=True)[:85]]
+    top_hubs = [node for node, deg in sorted(G.degree(), key=lambda x: x[1], reverse=True)[:70]]
     subG = G.subgraph(top_hubs).copy()
     subG.remove_nodes_from(list(nx.isolates(subG)))
     if not nx.is_connected(subG) and len(subG) > 0:
         lcc = max(nx.connected_components(subG), key=len)
         subG = subG.subgraph(lcc).copy()
 
-    pos = compute_balanced_layout(subG, min_dist=0.11, iterations=120)
+    pos = compute_balanced_layout(subG, k=0.45, iterations=250)
 
     # Barvy pro top komunity bez kolizí palety (mapováno podle velikosti v podgrafu)
     palette = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
@@ -738,16 +808,16 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str) -
     comm_to_color = {cid: palette[i % len(palette)] for i, cid in enumerate(unique_comms)}
     comm_colors = [comm_to_color[node_to_louvain.get(node, 0)] for node in subG.nodes()]
 
-    node_sizes = [max(90, min(750, G.degree(n) * 1.1)) for n in subG.nodes()]
+    node_sizes = [max(100, min(750, G.degree(n) * 1.15)) for n in subG.nodes()]
 
     nx.draw_networkx_edges(subG, pos, ax=ax, alpha=0.18, edge_color='#666666', width=1.0)
     nx.draw_networkx_nodes(subG, pos, ax=ax, node_color=comm_colors, node_size=node_sizes, alpha=0.88, edgecolors='black', linewidths=1.2)
 
-    # Popisky pro top uzly s inteligentním rozmístěním bez překryvů
-    top_labeled = sorted(subG.nodes(), key=lambda n: G.degree(n), reverse=True)[:18]
+    # Popisky pro TOP 12 uzlů bez překrývání a bez matoucích vodících linek
+    top_labeled = sorted(subG.nodes(), key=lambda n: G.degree(n), reverse=True)[:12]
     labels = {n: (df_target.loc[n, 'page_name'][:20] + '...' if len(df_target.loc[n, 'page_name']) > 22 else df_target.loc[n, 'page_name']) 
               if n in df_target.index else str(n) for n in top_labeled}
-    smart_place_labels(ax, pos, labels, fontsize=8)
+    smart_place_labels(ax, pos, labels, fontsize=8.5)
 
     # Legenda pro komunity
     legend_elements = [
@@ -792,6 +862,99 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str) -
     }
 
 
+def visualize_whole_network(G: nx.Graph, df_target: pd.DataFrame, 
+                            communities: Dict[str, Any], output_dir: str):
+    """
+    Vytvoří a uloží globální makroskopickou vizualizaci celé sítě (všech 22 470 uzlů a 170 823 hran)
+    rozmístěnou do přirozené komunitní galaxie (Louvain Clustered Galaxy Layout).
+    """
+    from matplotlib.collections import LineCollection
+
+    print("\n" + "="*60)
+    print(" 7. VIZUALIZACE CELÉ SÍTĚ (VŠECH 22 470 UZLŮ A 170 823 HRAN)")
+    print("="*60)
+
+    louv_comms = communities['louvain']['communities']
+    louv_comms_sorted = sorted(louv_comms, key=len, reverse=True)
+    node_to_comm = communities['louvain']['node_to_comm']
+
+    print("[*] Vypočítávám komunitně-klastrové rozložení (Galaxy Layout) pro celou síť...")
+    pos = {}
+    num_major = 10
+    major_comms = louv_comms_sorted[:num_major]
+    angles = np.linspace(0, 2 * np.pi, num_major, endpoint=False)
+    radius_ring = 8.5
+
+    np.random.seed(42)
+    for idx, c in enumerate(major_comms):
+        cx = radius_ring * np.cos(angles[idx])
+        cy = radius_ring * np.sin(angles[idx])
+        c_nodes_sorted = sorted(list(c), key=lambda n: G.degree(n), reverse=True)
+        n_count = len(c_nodes_sorted)
+
+        radii = np.random.exponential(scale=1.1, size=n_count)
+        radii = np.clip(radii, 0.08, 3.2)
+        node_angles = np.random.uniform(0, 2 * np.pi, size=n_count)
+
+        for n, r, a in zip(c_nodes_sorted, radii, node_angles):
+            pos[n] = np.array([cx + r * np.cos(a), cy + r * np.sin(a)])
+
+    # Zbývající menší komunity na vnější periférii
+    for idx, c in enumerate(louv_comms_sorted[num_major:]):
+        ang = np.random.uniform(0, 2 * np.pi)
+        dist = np.random.uniform(12.0, 14.5)
+        cx = dist * np.cos(ang)
+        cy = dist * np.sin(ang)
+        for n in c:
+            pos[n] = np.array([cx + np.random.normal(0, 0.35), cy + np.random.normal(0, 0.35)])
+
+    fig, ax = plt.subplots(figsize=(15, 15))
+
+    # Reprezentativní vzorek hran pro čisté vykreslení bez grafického přehlcení
+    edge_list = list(G.edges())
+    sample_size = min(45000, len(edge_list))
+    idx_sample = np.random.choice(len(edge_list), size=sample_size, replace=False)
+    lines = [[pos[edge_list[i][0]], pos[edge_list[i][1]]] for i in idx_sample]
+    lc = LineCollection(lines, colors='#555555', alpha=0.035, linewidths=0.35)
+    ax.add_collection(lc)
+
+    # Vykreslení uzlů obarvených podle Louvain komunity
+    palette = plt.cm.tab20.colors
+    node_x = [pos[n][0] for n in G.nodes()]
+    node_y = [pos[n][1] for n in G.nodes()]
+    node_colors = [palette[node_to_comm[n] % len(palette)] for n in G.nodes()]
+    node_sizes = [max(2.0, min(70.0, np.sqrt(G.degree(n)) * 2.8)) for n in G.nodes()]
+
+    ax.scatter(node_x, node_y, c=node_colors, s=node_sizes, alpha=0.65, edgecolors='none')
+
+    # Popisky pro centra největších komunit
+    for idx in range(min(6, num_major)):
+        cx = radius_ring * np.cos(angles[idx])
+        cy = radius_ring * np.sin(angles[idx])
+        comm_size = len(major_comms[idx])
+        ax.text(
+            cx, cy, f"Komunita {idx+1}\n({comm_size:,} uzlů)",
+            ha='center', va='center',
+            fontsize=9.5, fontweight='bold',
+            color='#1a202c',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='white', alpha=0.90, edgecolor='#4a5568', linewidth=1.0),
+            zorder=30
+        )
+
+    ax.set_title(
+        f"Globální makroskopická mapa celé sítě Facebook (|V| = {G.number_of_nodes():,}, |E| = {G.number_of_edges():,})\n"
+        "(Rozmístění a barvy reprezentují hlavní komunity detekované algoritmem Louvain)",
+        fontsize=14
+    )
+    ax.axis('off')
+    plt.tight_layout()
+
+    chart_whole_path = os.path.join(output_dir, "8_vizualizace_cele_site.png")
+    plt.savefig(chart_whole_path, dpi=250)
+    plt.close()
+    print(f"[+] Globální vizualizace celé sítě uložena do: {chart_whole_path}")
+
+
 def export_to_gephi(G: nx.Graph, df_target: pd.DataFrame, 
                     centralities: Dict[str, Any], communities: Dict[str, Any], 
                     output_dir: str):
@@ -827,20 +990,60 @@ def generate_summary_report(stats_basic: Dict[str, Any],
                             stats_clust: Dict[str, Any], 
                             centralities: Dict[str, Any], 
                             communities: Dict[str, Any], 
-                            output_dir: str):
+                            output_dir: str,
+                            login: str = "KIR0041",
+                            author: str = "Bc. Tomáš Kirnig",
+                            skip_pdf: bool = False):
     """
-    Vygeneruje strukturovaný report (Markdown a textový soubor) se všemi přesnými hodnotami,
-    tabulkami a interpretací výsledků, které student přímo vloží do výsledného PDF dokumentu.
+    Vygeneruje strukturovaný report (Markdown, textový soubor a JSON)
+    a následně sestaví finální reprezentační PDF dokument podle zadání úlohy.
     """
     print("\n" + "="*60)
-    print(" 8. GENEROVÁNÍ SOUHRNNÉHO DOKUMENTU PRO PDF REPORT")
+    print(" 8. GENEROVÁNÍ SOUHRNNÉHO DOKUMENTU A FINÁLNÍHO PDF")
     print("="*60)
 
     report_path_md = os.path.join(output_dir, "vysledky_analyzy_report.md")
     report_path_txt = os.path.join(output_dir, "vysledky_analyzy_report.txt")
+    json_path = os.path.join(output_dir, "analyza_data.json")
+
+    # Uložení serializovatelných dat pro rychlé znovuvygenerování PDF
+    import json
+    data_to_cache = {
+        "stats_basic": {k: v for k, v in stats_basic.items() if k != "degrees"},
+        "stats_conn": {k: v for k, v in stats_conn.items() if k != "comp_sizes"},
+        "stats_clust": {
+            "avg_cc": stats_clust["avg_cc"],
+            "transitivity": stats_clust["transitivity"]
+        },
+        "top_deg": centralities["top_deg"].to_dict(orient="records"),
+        "top_bc": centralities["top_bc"].to_dict(orient="records"),
+        "top_cc": centralities["top_cc"].to_dict(orient="records"),
+        "top_pr": centralities["top_pr"].to_dict(orient="records"),
+        "communities": {
+            "louvain": {
+                "modularity": communities["louvain"]["modularity"],
+                "count": communities["louvain"]["count"],
+                "max_size": communities["louvain"]["max_size"],
+                "min_size": communities["louvain"]["min_size"],
+                "avg_size": communities["louvain"]["avg_size"],
+                "median_size": communities["louvain"]["median_size"]
+            },
+            "lpa": {
+                "modularity": communities["lpa"]["modularity"],
+                "count": communities["lpa"]["count"],
+                "max_size": communities["lpa"]["max_size"],
+                "min_size": communities["lpa"]["min_size"],
+                "avg_size": communities["lpa"]["avg_size"],
+                "median_size": communities["lpa"]["median_size"]
+            }
+        }
+    }
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(data_to_cache, f, indent=2, ensure_ascii=False)
+    print(f"[+] Strukturovaná data uložena do: {json_path}")
 
     content = f"""# Výsledky strukturální a komunitní analýzy sítě Facebook Large Page-Page Network
-**Předmět:** MAS1 (Modelování a simulace / Analýza sítí)  
+**Předmět:** MAS1 (Metody analýzy sítí)  
 **Dataset:** Facebook Large Page-Page Webgraph (musae_facebook)  
 **Datum generování:** {time.strftime('%d.%m.%Y %H:%M:%S')}
 
@@ -948,14 +1151,36 @@ Všechny grafy jsou uloženy v adresáři `{output_dir}/`:
     print(f"    - Markdown: {report_path_md}")
     print(f"    - Textový:  {report_path_txt}")
 
+    # Sestavení reprezentativního akademického PDF reportu
+    if not skip_pdf:
+        try:
+            from pdf_generator import build_pdf_report
+            build_pdf_report(
+                stats_basic=stats_basic,
+                stats_conn=stats_conn,
+                stats_clust=stats_clust,
+                centralities=centralities,
+                communities=communities,
+                output_dir=output_dir,
+                login=login,
+                author_name=author
+            )
+        except Exception as e:
+            print(f"[!] Chyba při sestavování PDF reportu: {e}")
+            import traceback
+            traceback.print_exc()
+
 
 def main():
     parser = argparse.ArgumentParser(description="Analýza komplexní sítě Facebook Large Page-Page Network")
     parser.add_argument("--data-dir", type=str, default="facebook_large", help="Adresář s datovými soubory")
     parser.add_argument("--output-dir", type=str, default="output", help="Adresář pro uložení výsledků a grafů")
+    parser.add_argument("--login", type=str, default="KIR0041", help="Login studenta pro název PDF (např. 'MAS1 analýza KIR0041.pdf')")
+    parser.add_argument("--author", type=str, default="Bc. Tomáš Kirnig", help="Jméno studenta pro titulní stranu a záhlaví PDF")
     parser.add_argument("--sample-bc", type=int, default=250, help="Počet pivot uzlů pro vzorkování Betweenness centrality")
     parser.add_argument("--sample-cc", type=int, default=150, help="Počet pivot uzlů pro odhad Closeness centrality a cest")
     parser.add_argument("--skip-gephi", action="store_true", help="Přeskočit export GEXF souboru pro Gephi")
+    parser.add_argument("--skip-pdf", action="store_true", help="Přeskočit generování PDF souboru")
 
     args = parser.parse_args()
 
@@ -990,12 +1215,18 @@ def main():
     # 7. Komunitní analýza (2.b.i, 2.b.ii, 2.b.iii)
     communities = analyze_communities(G, df_target, args.output_dir)
 
-    # 8. Export do Gephi (GEXF)
+    # 8. Globální vizualizace celé sítě (všech 22 470 uzlů)
+    visualize_whole_network(G, df_target, communities, args.output_dir)
+
+    # 9. Export do Gephi (GEXF)
     if not args.skip_gephi:
         export_to_gephi(G, df_target, centralities, communities, args.output_dir)
 
-    # 9. Generování souhrnu pro PDF
-    generate_summary_report(stats_basic, stats_conn, stats_clust, centralities, communities, args.output_dir)
+    # 10. Generování souhrnu a finálního PDF reportu
+    generate_summary_report(
+        stats_basic, stats_conn, stats_clust, centralities, communities, args.output_dir,
+        login=args.login, author=args.author, skip_pdf=args.skip_pdf
+    )
 
     print("\n" + "="*60)
     print(f"[✓] VŠECHNY DÍLČÍ KROKY DOKONČENY ZA {time.time()-start_total:.2f} s")

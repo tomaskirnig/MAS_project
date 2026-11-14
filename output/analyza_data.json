@@ -1,0 +1,368 @@
+{
+  "stats_basic": {
+    "n_nodes": 22470,
+    "n_edges": 170823,
+    "density": 0.0006766896339778271,
+    "avg_degree": 15.204539385847797,
+    "std_degree": 26.41438288818638,
+    "median_degree": 7.0,
+    "min_degree": 1,
+    "max_degree": 709
+  },
+  "stats_conn": {
+    "n_components": 1,
+    "largest_component_size": 22470,
+    "avg_path_length_est": 4.933287047339297,
+    "approx_diameter": 13
+  },
+  "stats_clust": {
+    "avg_cc": 0.3597383824426949,
+    "transitivity": 0.23232143653859755
+  },
+  "top_deg": [
+    {
+      "Pořadí": 1,
+      "ID": 16895,
+      "Název stránky": "U.S. Army",
+      "Kategorie": "government",
+      "Stupeň": 709,
+      "Skóre": 0.031555
+    },
+    {
+      "Pořadí": 2,
+      "ID": 19743,
+      "Název stránky": "The White House",
+      "Kategorie": "government",
+      "Stupeň": 678,
+      "Skóre": 0.030175
+    },
+    {
+      "Pořadí": 3,
+      "ID": 21729,
+      "Název stránky": "The Obama White House",
+      "Kategorie": "government",
+      "Stupeň": 659,
+      "Skóre": 0.029329
+    },
+    {
+      "Pořadí": 4,
+      "ID": 14497,
+      "Název stránky": "U.S. Army Chaplain Corps",
+      "Kategorie": "government",
+      "Stupeň": 650,
+      "Skóre": 0.028929
+    },
+    {
+      "Pořadí": 5,
+      "ID": 1387,
+      "Název stránky": "Honolulu District, U.S. Army Corps of Engineers",
+      "Kategorie": "government",
+      "Stupeň": 504,
+      "Skóre": 0.022431
+    },
+    {
+      "Pořadí": 6,
+      "ID": 10379,
+      "Název stránky": "U.S. Department of State",
+      "Kategorie": "government",
+      "Stupeň": 468,
+      "Skóre": 0.020829
+    },
+    {
+      "Pořadí": 7,
+      "ID": 19347,
+      "Název stránky": "FEMA Federal Emergency Management Agency",
+      "Kategorie": "government",
+      "Stupeň": 448,
+      "Skóre": 0.019939
+    },
+    {
+      "Pořadí": 8,
+      "ID": 21120,
+      "Název stránky": "European Parliament",
+      "Kategorie": "government",
+      "Stupeň": 417,
+      "Skóre": 0.018559
+    },
+    {
+      "Pořadí": 9,
+      "ID": 2442,
+      "Název stránky": "Army Training Network (ATN)",
+      "Kategorie": "government",
+      "Stupeň": 408,
+      "Skóre": 0.018158
+    },
+    {
+      "Pořadí": 10,
+      "ID": 8139,
+      "Název stránky": "Defense Commissary Agency",
+      "Kategorie": "government",
+      "Stupeň": 387,
+      "Skóre": 0.017224
+    }
+  ],
+  "top_bc": [
+    {
+      "Pořadí": 1,
+      "ID": 701,
+      "Název stránky": "Facebook",
+      "Kategorie": "company",
+      "Stupeň": 380,
+      "Skóre": 0.11183
+    },
+    {
+      "Pořadí": 2,
+      "ID": 11003,
+      "Název stránky": "Barack Obama",
+      "Kategorie": "politician",
+      "Stupeň": 341,
+      "Skóre": 0.087209
+    },
+    {
+      "Pořadí": 3,
+      "ID": 19743,
+      "Název stránky": "The White House",
+      "Kategorie": "government",
+      "Stupeň": 678,
+      "Skóre": 0.038109
+    },
+    {
+      "Pořadí": 4,
+      "ID": 21729,
+      "Název stránky": "The Obama White House",
+      "Kategorie": "government",
+      "Stupeň": 659,
+      "Skóre": 0.037728
+    },
+    {
+      "Pořadí": 5,
+      "ID": 21120,
+      "Název stránky": "European Parliament",
+      "Kategorie": "government",
+      "Stupeň": 417,
+      "Skóre": 0.033251
+    },
+    {
+      "Pořadí": 6,
+      "ID": 18819,
+      "Název stránky": "Niels Annen",
+      "Kategorie": "politician",
+      "Stupeň": 199,
+      "Skóre": 0.026812
+    },
+    {
+      "Pořadí": 7,
+      "ID": 13294,
+      "Název stránky": "European Commission",
+      "Kategorie": "government",
+      "Stupeň": 330,
+      "Skóre": 0.019748
+    },
+    {
+      "Pořadí": 8,
+      "ID": 17983,
+      "Název stránky": "CNN",
+      "Kategorie": "company",
+      "Stupeň": 167,
+      "Skóre": 0.018722
+    },
+    {
+      "Pořadí": 9,
+      "ID": 8482,
+      "Název stránky": "NATO",
+      "Kategorie": "government",
+      "Stupeň": 222,
+      "Skóre": 0.01739
+    },
+    {
+      "Pořadí": 10,
+      "ID": 10379,
+      "Název stránky": "U.S. Department of State",
+      "Kategorie": "government",
+      "Stupeň": 468,
+      "Skóre": 0.016649
+    }
+  ],
+  "top_cc": [
+    {
+      "Pořadí": 1,
+      "ID": 19743,
+      "Název stránky": "The White House",
+      "Kategorie": "government",
+      "Stupeň": 678,
+      "Skóre": 0.322581
+    },
+    {
+      "Pořadí": 2,
+      "ID": 21729,
+      "Název stránky": "The Obama White House",
+      "Kategorie": "government",
+      "Stupeň": 659,
+      "Skóre": 0.322581
+    },
+    {
+      "Pořadí": 3,
+      "ID": 701,
+      "Název stránky": "Facebook",
+      "Kategorie": "company",
+      "Stupeň": 380,
+      "Skóre": 0.322581
+    },
+    {
+      "Pořadí": 4,
+      "ID": 11003,
+      "Název stránky": "Barack Obama",
+      "Kategorie": "politician",
+      "Stupeň": 341,
+      "Skóre": 0.319149
+    },
+    {
+      "Pořadí": 5,
+      "ID": 22171,
+      "Název stránky": "U.S. Embassy Ottawa",
+      "Kategorie": "government",
+      "Stupeň": 330,
+      "Skóre": 0.307377
+    },
+    {
+      "Pořadí": 6,
+      "ID": 10379,
+      "Název stránky": "U.S. Department of State",
+      "Kategorie": "government",
+      "Stupeň": 468,
+      "Skóre": 0.306748
+    },
+    {
+      "Pořadí": 7,
+      "ID": 17983,
+      "Název stránky": "CNN",
+      "Kategorie": "company",
+      "Stupeň": 167,
+      "Skóre": 0.305499
+    },
+    {
+      "Pořadí": 8,
+      "ID": 8482,
+      "Název stránky": "NATO",
+      "Kategorie": "government",
+      "Stupeň": 222,
+      "Skóre": 0.301205
+    },
+    {
+      "Pořadí": 9,
+      "ID": 16895,
+      "Název stránky": "U.S. Army",
+      "Kategorie": "government",
+      "Stupeň": 709,
+      "Skóre": 0.298805
+    },
+    {
+      "Pořadí": 10,
+      "ID": 11657,
+      "Název stránky": "U.S. Embassy in Mozambique",
+      "Kategorie": "government",
+      "Stupeň": 199,
+      "Skóre": 0.298211
+    }
+  ],
+  "top_pr": [
+    {
+      "Pořadí": 1,
+      "ID": 701,
+      "Název stránky": "Facebook",
+      "Kategorie": "company",
+      "Stupeň": 380,
+      "Skóre": 0.001325
+    },
+    {
+      "Pořadí": 2,
+      "ID": 16809,
+      "Název stránky": "Sir Peter Bottomley MP",
+      "Kategorie": "politician",
+      "Stupeň": 174,
+      "Skóre": 0.001208
+    },
+    {
+      "Pořadí": 3,
+      "ID": 10440,
+      "Název stránky": "Harish Rawat",
+      "Kategorie": "politician",
+      "Stupeň": 44,
+      "Skóre": 0.001057
+    },
+    {
+      "Pořadí": 4,
+      "ID": 19743,
+      "Název stránky": "The White House",
+      "Kategorie": "government",
+      "Stupeň": 678,
+      "Skóre": 0.001011
+    },
+    {
+      "Pořadí": 5,
+      "ID": 21729,
+      "Název stránky": "The Obama White House",
+      "Kategorie": "government",
+      "Stupeň": 659,
+      "Skóre": 0.000984
+    },
+    {
+      "Pořadí": 6,
+      "ID": 11003,
+      "Název stránky": "Barack Obama",
+      "Kategorie": "politician",
+      "Stupeň": 341,
+      "Skóre": 0.000922
+    },
+    {
+      "Pořadí": 7,
+      "ID": 20415,
+      "Název stránky": "Joachim Herrmann",
+      "Kategorie": "politician",
+      "Stupeň": 320,
+      "Skóre": 0.000921
+    },
+    {
+      "Pořadí": 8,
+      "ID": 16895,
+      "Název stránky": "U.S. Army",
+      "Kategorie": "government",
+      "Stupeň": 709,
+      "Skóre": 0.000896
+    },
+    {
+      "Pořadí": 9,
+      "ID": 21120,
+      "Název stránky": "European Parliament",
+      "Kategorie": "government",
+      "Stupeň": 417,
+      "Skóre": 0.000878
+    },
+    {
+      "Pořadí": 10,
+      "ID": 14650,
+      "Název stránky": "Manfred Weber",
+      "Kategorie": "politician",
+      "Stupeň": 326,
+      "Skóre": 0.000865
+    }
+  ],
+  "communities": {
+    "louvain": {
+      "modularity": 0.8074476216032144,
+      "count": 60,
+      "max_size": 3830,
+      "min_size": 6,
+      "avg_size": 374.5,
+      "median_size": 154.0
+    },
+    "lpa": {
+      "modularity": 0.7340249129069256,
+      "count": 1411,
+      "max_size": 3080,
+      "min_size": 2,
+      "avg_size": 15.92487597448618,
+      "median_size": 4.0
+    }
+  }
+}
