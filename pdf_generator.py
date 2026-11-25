@@ -2,38 +2,45 @@
 pdf_generator.py - Generátor finálního PDF reportu pro projekt MAS1
 Autor: Bc. Tomáš Kirnig (Login: KIR0041)
 Předmět: Metody analýzy sítí (MAS1)
-
-Generuje reprezentativní PDF dokument podle všech požadavků zadání:
-- Všechny texty v tabulkách jsou obaleny v Paragraph s fontem Arial (nulové čtverečky a žádné přetékání)
-- Zachování přesných poměrů stran (aspect ratio) všech obrázků a grafů
-- Zápatí s korektním textem a číslováním "Strana X z Y"
-- Výstupní název: "MAS1 analýza KIR0041.pdf"
 """
 
 import os
-import sys
 import json
-import time
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 import pandas as pd
 from PIL import Image as PILImage
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle, PageBreak, KeepTogether, HRFlowable
+    SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle, PageBreak, HRFlowable
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 
+def fmt_int(n: int) -> str:
+    return f"{int(n):,}".replace(",", "\u00a0")
+
+
+def fmt_dec(val: float, digits: int = 2) -> str:
+    return f"{val:.{digits}f}".replace(".", ",")
+
+
+def cz_nodes(n: int) -> str:
+    n_int = int(n)
+    if n_int == 1:
+        return f"{fmt_int(n_int)} uzel"
+    if 2 <= n_int <= 4:
+        return f"{fmt_int(n_int)} uzly"
+    return f"{fmt_int(n_int)} uzlů"
+
+
 class NumberedCanvas(canvas.Canvas):
-    """
-    Dvouprůchodové plátno pro dynamické vložení celkového počtu stran (Strana X z Y)
-    v zápatí dokumentu.
-    """
+    """Dvouprůchodové plátno pro číslování stran v zápatí ('Strana X z Y')."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
@@ -52,20 +59,19 @@ class NumberedCanvas(canvas.Canvas):
 
     def draw_page_decorations(self, page_count):
         self.saveState()
-        # Čisté zápatí: pouze elegantní číslování stránek vpravo dole
         self.setFont('Arial', 8.5)
         self.setFillColor(colors.HexColor('#718096'))
-        page_str = f"Strana {self._pageNumber} z {page_count}"
-        self.drawRightString(595 - 44, 24, page_str)
+        self.drawRightString(595 - 44, 24, f"Strana {self._pageNumber} z {page_count}")
         self.restoreState()
 
 
 def register_fonts():
-    """Registruje systémové české TrueType fonty (Arial)."""
+    """Registruje systémové TrueType fonty Arial včetně rodiny pro tagy <b> a <i>."""
     fonts_dir = "C:/Windows/Fonts"
     regular = os.path.join(fonts_dir, "arial.ttf")
     bold = os.path.join(fonts_dir, "arialbd.ttf")
     italic = os.path.join(fonts_dir, "ariali.ttf")
+    bold_italic = os.path.join(fonts_dir, "arialbi.ttf")
 
     if os.path.exists(regular):
         pdfmetrics.registerFont(TTFont('Arial', regular))
@@ -73,13 +79,20 @@ def register_fonts():
         pdfmetrics.registerFont(TTFont('Arial-Bold', bold))
     if os.path.exists(italic):
         pdfmetrics.registerFont(TTFont('Arial-Italic', italic))
+    if os.path.exists(bold_italic):
+        pdfmetrics.registerFont(TTFont('Arial-BoldItalic', bold_italic))
+
+    pdfmetrics.registerFontFamily(
+        'Arial',
+        normal='Arial',
+        bold='Arial-Bold',
+        italic='Arial-Italic',
+        boldItalic='Arial-BoldItalic' if os.path.exists(bold_italic) else 'Arial-Bold',
+    )
 
 
 def get_proportional_image(path: str, max_w: float, max_h: float) -> Image:
-    """
-    Načte obrázek a spočte jeho rozměry tak, aby byl 100% zachován původní poměr stran
-    (aspect ratio) a obrázek nebyl ani vteřinu zdeformován či roztažen.
-    """
+    """Načte obrázek se zachováním původního poměru stran."""
     if not os.path.exists(path):
         return None
     with PILImage.open(path) as img:
@@ -95,6 +108,28 @@ def get_proportional_image(path: str, max_w: float, max_h: float) -> Image:
     return rep_img
 
 
+def _make_table(rows, col_widths, center_indices, th_style, td_style, td_center,
+                header_hex='#2b6cb0', pad_v=3.5):
+    wrapped = []
+    for r_i, row in enumerate(rows):
+        r_res = []
+        for c_i, val in enumerate(row):
+            style = th_style if r_i == 0 else (td_center if c_i in center_indices else td_style)
+            r_res.append(Paragraph(str(val), style))
+        wrapped.append(r_res)
+
+    tbl = Table(wrapped, colWidths=col_widths)
+    tbl.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(header_hex)),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
+        ('TOPPADDING', (0, 0), (-1, -1), pad_v),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), pad_v),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    return tbl
+
+
 def build_pdf_report(stats_basic: Dict[str, Any],
                      stats_conn: Dict[str, Any],
                      stats_clust: Dict[str, Any],
@@ -102,11 +137,9 @@ def build_pdf_report(stats_basic: Dict[str, Any],
                      communities: Dict[str, Any],
                      output_dir: str,
                      login: str = "KIR0041",
-                     author_name: str = "Bc. Tomáš Kirnig") -> str:
-    """
-    Sestaví kompletní reprezentativní zprávu v PDF formátu (přesně 7 vyvážených stran).
-    Uloží ji jak do output_dir, tak do kořenového adresáře.
-    """
+                     author_name: str = "Bc. Tomáš Kirnig",
+                     hypotheses: Dict[str, Any] = None) -> str:
+    """Sestaví finální 7stránkový PDF report a uloží jej do output_dir i kořenového adresáře."""
     register_fonts()
 
     filename = f"MAS1 analýza {login}.pdf"
@@ -122,117 +155,88 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         bottomMargin=38
     )
 
-    styles = getSampleStyleSheet()
-
-    # Definice stylů s českým fontem Arial
     title_style = ParagraphStyle(
         'DocTitle',
         fontName='Arial-Bold',
-        fontSize=18,
-        leading=22,
+        fontSize=17.5,
+        leading=21.5,
         textColor=colors.HexColor('#1a365d'),
-        spaceAfter=3
+        spaceAfter=4
     )
     subtitle_style = ParagraphStyle(
         'DocSubtitle',
         fontName='Arial',
-        fontSize=11,
-        leading=14.5,
+        fontSize=10.5,
+        leading=14,
         textColor=colors.HexColor('#2b6cb0'),
-        spaceAfter=9
+        spaceAfter=8
     )
     h1_style = ParagraphStyle(
         'Heading1_Custom',
         fontName='Arial-Bold',
-        fontSize=11.5,
-        leading=14.5,
+        fontSize=11.8,
+        leading=15,
         textColor=colors.HexColor('#1a365d'),
-        spaceBefore=8,
-        spaceAfter=4,
+        spaceBefore=12,
+        spaceAfter=6,
         keepWithNext=True
     )
     h2_style = ParagraphStyle(
         'Heading2_Custom',
         fontName='Arial-Bold',
-        fontSize=9,
-        leading=12,
+        fontSize=9.4,
+        leading=12.5,
         textColor=colors.HexColor('#2d3748'),
-        spaceBefore=5,
-        spaceAfter=3,
+        spaceBefore=7,
+        spaceAfter=3.5,
         keepWithNext=True
     )
     body_style = ParagraphStyle(
         'Body_Custom',
         fontName='Arial',
-        fontSize=8.3,
-        leading=11.5,
+        fontSize=9.0,
+        leading=13.2,
         textColor=colors.HexColor('#2d3748'),
-        spaceAfter=4
+        spaceAfter=6
+    )
+    bullet_style = ParagraphStyle(
+        'Bullet_Custom',
+        parent=body_style,
+        leftIndent=14,
+        firstLineIndent=-10,
+        leading=13.0,
+        spaceAfter=4.5
     )
     caption_style = ParagraphStyle(
         'Caption_Custom',
         fontName='Arial-Italic',
-        fontSize=7.6,
-        leading=10,
+        fontSize=8.0,
+        leading=11,
         textColor=colors.HexColor('#4a5568'),
         alignment=1,
-        spaceBefore=3,
-        spaceAfter=5
-    )
-    callout_style = ParagraphStyle(
-        'Callout_Custom',
-        fontName='Arial',
-        fontSize=8,
-        leading=11,
-        textColor=colors.HexColor('#1a365d'),
-        backColor=colors.HexColor('#ebf8ff'),
-        borderColor=colors.HexColor('#bee3f8'),
-        borderWidth=1,
-        borderPadding=5,
-        spaceBefore=3,
-        spaceAfter=4
+        spaceBefore=4,
+        spaceAfter=8
     )
 
-    # Styly pro tabulky (zajišťují korektní češtinu a zalamování)
-    th_style = ParagraphStyle('TH', fontName='Arial-Bold', fontSize=7.8, leading=9.8, textColor=colors.white, alignment=0)
-    td_style = ParagraphStyle('TD', fontName='Arial', fontSize=7.6, leading=9.6, textColor=colors.HexColor('#2d3748'), alignment=0)
-    td_center = ParagraphStyle('TDC', fontName='Arial', fontSize=7.6, leading=9.6, textColor=colors.HexColor('#2d3748'), alignment=1)
-    td_bold = ParagraphStyle('TDB', fontName='Arial-Bold', fontSize=7.6, leading=9.6, textColor=colors.HexColor('#1a202c'), alignment=0)
-
-    def wrap_table_cells(matrix, is_header=True, center_indices=None):
-        center_indices = center_indices or []
-        res = []
-        for r_i, row in enumerate(matrix):
-            r_res = []
-            for c_i, val in enumerate(row):
-                text = str(val)
-                if r_i == 0 and is_header:
-                    r_res.append(Paragraph(text, th_style))
-                elif c_i in center_indices:
-                    r_res.append(Paragraph(text, td_center))
-                else:
-                    r_res.append(Paragraph(text, td_style))
-            res.append(r_res)
-        return res
+    th_style = ParagraphStyle('TH', fontName='Arial-Bold', fontSize=8.2, leading=10.5, textColor=colors.white, alignment=0)
+    td_style = ParagraphStyle('TD', fontName='Arial', fontSize=8.1, leading=10.5, textColor=colors.HexColor('#2d3748'), alignment=0)
+    td_center = ParagraphStyle('TDC', fontName='Arial', fontSize=8.1, leading=10.5, textColor=colors.HexColor('#2d3748'), alignment=1)
 
     elements = []
 
+    gamma_val = stats_basic.get('power_law_gamma', 2.28)
+    alpha_val = stats_clust.get('clustering_alpha', 0.70)
+
     # =========================================================================
-    # STRANA 1: ÚVOD, METADATA, DATASET, STRUKTURÁLNÍ VLASTNOSTI
+    # STRANA 1: ÚVOD, METADATA, DATASET, ZÁKLADNÍ VLASTNOSTI
     # =========================================================================
     elements.append(Paragraph("MAS1: Metody analýzy sítí – Analýza komplexní sítě", title_style))
-    elements.append(Paragraph("Strukturální a komunitní analýza webgraphu Facebook Large Page-Page Network", subtitle_style))
-    elements.append(HRFlowable(width="100%", thickness=1.2, color=colors.HexColor('#1a365d'), spaceAfter=7))
+    elements.append(Paragraph("Strukturální a komunitní analýza sítě Facebook Large Page-Page Network", subtitle_style))
+    elements.append(HRFlowable(width="100%", thickness=1.2, color=colors.HexColor('#1a365d'), spaceAfter=8))
 
     meta_table_raw = [
-        [
-            f"<b>Autor:</b> {author_name}",
-            f"<b>Předmět:</b> Metody analýzy sítí (MAS1)"
-        ],
-        [
-            f"<b>Login:</b> {login}",
-            "<b>Dataset:</b> Facebook Large Page-Page (musae)"
-        ]
+        [f"<b>Autor:</b> {author_name}", "<b>Předmět:</b> Metody analýzy sítí (MAS1)"],
+        [f"<b>Login:</b> {login}", "<b>Dataset:</b> Facebook Large Page-Page (musae)"]
     ]
     meta_table = Table(
         [[Paragraph(cell, body_style) for cell in row] for row in meta_table_raw],
@@ -242,359 +246,352 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f7fafc')),
         ('BOX', (0, 0), (-1, -1), 0.7, colors.HexColor('#cbd5e0')),
         ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#edf2f7')),
-        ('TOPPADDING', (0, 0), (-1, -1), 3),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
         ('LEFTPADDING', (0, 0), (-1, -1), 8),
         ('RIGHTPADDING', (0, 0), (-1, -1), 8),
     ]))
     elements.append(meta_table)
-    elements.append(Spacer(1, 5))
+    elements.append(Spacer(1, 6))
 
-    # 1. Popis datového souboru
     elements.append(Paragraph("1. Popis datového souboru", h1_style))
-    p1 = (
-        "Dataset představuje webový graf vzájemných sympatií (<i>mutual likes</i>) mezi ověřenými Facebook stránkami, "
-        "publikovaný v práci <i>Multi-scale Attributed Node Embedding (Rozemberki et al., 2019)</i>. "
-        "Zachyceny jsou oficiální entity ze 4 kategorií: <b>politici</b> (<i>politician</i>), "
-        "<b>vládní a mezinárodní instituce</b> (<i>government</i>), <b>firmy/značky</b> (<i>company</i>) "
-        "a <b>média/TV pořady</b> (<i>tvshow</i>).<br/>"
-        "Vrcholy představují stránky a neorientované nevážené hrany vznikají oboustranným lajkem. "
-        "Graf je zbaven smyček (self-loops) pro zajištění korektnosti metrik."
-    )
-    elements.append(Paragraph(p1, body_style))
+    elements.append(Paragraph(
+        "Dataset pochází z práce <i>Multi-scale Attributed Node Embedding</i> (Rozemberczki et al., 2019). "
+        "Data byla sesbírána přes Facebook Graph API v listopadu 2017 a jsou veřejně dostupná v repozitáři MUSAE / SNAP.",
+        body_style
+    ))
+    elements.append(Paragraph(
+        "Vrcholy reprezentují ověřené facebookové stránky ve 4 kategoriích: <b>politici</b> (<i>politician</i>), "
+        "<b>vládní instituce</b> (<i>government</i>), <b>firmy a značky</b> (<i>company</i>) a <b>televizní pořady</b> (<i>tvshow</i>). "
+        "Neorientované nevážené hrany představují vzájemná označení „To se mi líbí“ (<i>mutual likes</i>). "
+        "Ze zdrojových 171\u00a0002 hran bylo odstraněno 179 smyček (<i>self-loops</i>) pro korektní výpočet metrik.",
+        body_style
+    ))
 
-    # 2. Základní strukturální vlastnosti
     elements.append(Paragraph("2. Základní strukturální vlastnosti sítě", h1_style))
     basic_raw = [
         ["Metrika sítě", "Značení", "Naměřená hodnota", "Význam a interpretace"],
-        ["Počet vrcholů", "|V|", f"{stats_basic['n_nodes']:,}", "Celkový počet analyzovaných Facebook stránek"],
-        ["Počet hran", "|E|", f"{stats_basic['n_edges']:,}", "Celkový počet vzájemných propojení (lajků)"],
-        ["Hustota sítě (Density)", "ρ", f"{stats_basic['density']:.6f}", "Extrémně řídká síť (existuje pouze 0.068 % možných hran)"],
-        ["Průměrný stupeň", "&lt;k&gt;", f"{stats_basic['avg_degree']:.2f} ± {stats_basic['std_degree']:.2f}", "Průměrná stránka má cca 15 přímých vazeb"],
-        ["Medián stupně", "k_med", f"{stats_basic['median_degree']:.1f}", "Polovina stránek má 7 a méně propojení (silná asymetrie)"],
-        ["Minimální stupeň", "k_min", f"{stats_basic['min_degree']}", "Nejméně propojený uzel sítě"],
-        ["Maximální stupeň (Hub)", "k_max", f"{stats_basic['max_degree']:,}", "Největší uzel (U.S. Army s 709 propojeními)"],
+        ["Počet vrcholů", "|V|", fmt_int(stats_basic['n_nodes']), "Celkový počet analyzovaných facebookových stránek"],
+        ["Počet hran", "|E|", fmt_int(stats_basic['n_edges']), "Celkový počet vzájemných propojení"],
+        ["Hustota sítě (density)", "ρ", fmt_dec(stats_basic['density'], 6), f"Velmi řídká síť (existuje jen {fmt_dec(stats_basic['density']*100, 3)} % možných hran)"],
+        ["Průměrný stupeň", "&lt;<i>k</i>&gt;", f"{fmt_dec(stats_basic['avg_degree'], 2)} ± {fmt_dec(stats_basic['std_degree'], 2)}", "Průměrná stránka má zhruba 15 přímých vazeb"],
+        ["Medián stupně", "<i>k</i><sub>med</sub>", fmt_dec(stats_basic['median_degree'], 1), "Polovina stránek má 7 a méně propojení (silná asymetrie)"],
+        ["Minimální stupeň", "<i>k</i><sub>min</sub>", fmt_int(stats_basic['min_degree']), "Nejméně propojený uzel sítě"],
+        ["Maximální stupeň (hub)", "<i>k</i><sub>max</sub>", fmt_int(stats_basic['max_degree']), f"Nejpropojenější uzel (<i>U.S. Army</i> se {fmt_int(stats_basic['max_degree'])} propojeními)"],
     ]
-    t_basic = Table(wrap_table_cells(basic_raw, center_indices=[1, 2]), colWidths=[110, 48, 105, 244])
-    t_basic.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2b6cb0')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_basic)
-    elements.append(Spacer(1, 4))
+    elements.append(_make_table(basic_raw, [115, 48, 105, 239], [1, 2], th_style, td_style, td_center))
+    elements.append(Spacer(1, 6))
 
-    p_basic_note = (
-        "<b>Zhodnocení asymetrie:</b> Průměrný stupeň (15.2) převyšuje medián (7.0) více než dvojnásobně. "
-        "Tento rozdíl způsobuje přítomnost velkých centrálních uzlů (hubů), které táhnou průměr nahoru, "
-        "ačkoliv většina stránek má jen jednotky propojení."
-    )
-    elements.append(Paragraph(p_basic_note, body_style))
+    elements.append(Paragraph(
+        f"<b>Zhodnocení asymetrie:</b> Průměrný stupeň ({fmt_dec(stats_basic['avg_degree'], 1)}) převyšuje medián "
+        f"({fmt_dec(stats_basic['median_degree'], 1)}) více než dvojnásobně. "
+        "Tento rozdíl způsobují velké centrální uzly (huby), které zvyšují průměr, zatímco většina stránek má jen jednotky vazeb.",
+        body_style
+    ))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 2: DISTRIBUCE STUPŇŮ (POWER-LAW) + SOUVISLOST SÍTĚ
+    # STRANA 2: DISTRIBUCE STUPŇŮ + SOUVISLOST SÍTĚ
     # =========================================================================
     elements.append(Paragraph("2.1 Distribuce stupňů a bezškálovost sítě", h1_style))
-    chart_deg_path = os.path.join(output_dir, "1_distribuce_stupnu.png")
-    img_deg = get_proportional_image(chart_deg_path, max_w=505, max_h=175)
+    img_deg = get_proportional_image(os.path.join(output_dir, "1_distribuce_stupnu.png"), max_w=505, max_h=175)
     if img_deg:
         elements.append(img_deg)
-        elements.append(Paragraph("<b>Obrázek 1:</b> Distribuce stupňů vrcholů. Vlevo: Sloupcový histogram (s logaritmickým dělením osy x). Vpravo: Log-Log měřítko s proloženou přímkou mocninného zákona (Power-Law).", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 1:</b> Distribuce stupňů vrcholů. Vlevo: histogram s logaritmickým dělením osy x. "
+            "Vpravo: log-log měřítko s proloženou přímkou mocninného zákona.",
+            caption_style
+        ))
 
-    p_deg_interp = (
-        "<b>Interpretace a vysvětlení Power-Law (Mocninného zákona):</b><br/>"
-        "V běžném světě (např. tělesná výška dospělých lidí) následují veličiny normální (Gaussovo) rozdělení, "
-        "kde se většina populace koncentruje kolem průměru. "
-        "Reálné komplexní sítě se však řídí <b>mocninným zákonem (Power-Law)</b>: <i>P(k) ~ k^(-γ)</i>. "
-        "Platí zde pravidlo těžkého chvostu (Heavy-Tail) – naprostá většina stránek má jen pár spojení, ale existují "
-        "hvězdy (huby jako <i>U.S. Army</i>, <i>The White House</i>, <i>Facebook</i>), které jich mají stovky.<br/>"
-        "<b>Význam grafu napravo (Log-Log):</b> V logaritmických souřadnicích se mocninný zákon promítá jako klesající "
-        "přímka se směrnicí <b>γ ≈ 2.28</b>. Skutečnost, že empirická data na této přímce přesně leží, dokazuje, "
-        "že síť je <b>bezškálová (Scale-Free)</b>. Tato struktura vzniká preferenčním připojováním "
-        "(„bohatí bohatnou“), kdy nově vznikající stránky přednostně odkazují na již populární autority."
-    )
-    elements.append(Paragraph(p_deg_interp, body_style))
-    elements.append(Spacer(1, 5))
+    elements.append(Paragraph(
+        "<b>Mocninný zákon (power-law):</b> Zatímco běžné veličiny (např. tělesná výška) se řídí normálním rozdělením kolem průměru, "
+        "komplexní sítě sledují mocninný zákon <i>P(k)</i> ~ <i>k</i><sup>−γ</sup>. "
+        "Rozdělení je silně pravostranně zešikmené (<i>heavy-tail</i>): většina stránek má jen několik vazeb, ale malá skupina hubů "
+        "(<i>U.S. Army</i>, <i>The White House</i>, <i>Facebook</i>) jich má stovky.",
+        body_style
+    ))
+    elements.append(Paragraph(
+        f"<b>Bezškálovost (graf vpravo):</b> V log-log měřítku data pro vyšší stupně (pro <i>k</i> od 5 do 200) "
+        f"dobře sledují přímku se směrnicí <b>γ ≈ {fmt_dec(gamma_val, 2)}</b>. "
+        "To potvrzuje bezškálovou (<i>scale-free</i>) strukturu sítě, která vzniká preferenčním připojováním – "
+        "nové stránky přednostně odkazují na již zavedené autority.",
+        body_style
+    ))
 
-    # 3. Souvislost sítě a fenomén malého světa
     elements.append(Paragraph("3. Souvislost sítě a fenomén malého světa", h1_style))
     conn_raw = [
         ["Metrika souvislosti", "Naměřená hodnota", "Interpretace a význam v síti"],
-        ["Počet souvislých komponent", f"{stats_conn['n_components']}", "Síť je 100% souvislá, netvoří žádné izolované ostrovy"],
-        ["Velikost hlavní komponenty (LCC)", f"{stats_conn['largest_component_size']:,} uzlů", "Všech 22 470 stránek je vzájemně propojeno"],
-        ["Odhad průměrné délky cesty (&lt;d&gt;)", f"{stats_conn['avg_path_length_est']:.2f} kroků", "Vlastnost Small-World („Šest stupňů odloučení“)"],
-        ["Maximální naměřená vzdálenost (Diameter)", f"{stats_conn['approx_diameter']} kroků", "Dva nejvzdálenější uzly sítě dělí nejvýše 13 přeskoků"]
+        ["Počet souvislých komponent", fmt_int(stats_conn['n_components']), "Síť je 100% souvislá, netvoří izolované ostrovy"],
+        ["Velikost hlavní komponenty (LCC)", cz_nodes(stats_conn['largest_component_size']), f"Všech {fmt_int(stats_conn['largest_component_size'])} stránek je vzájemně propojeno"],
+        ["Odhad průměrné délky cesty (&lt;<i>d</i>&gt;)", f"{fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku", "Vlastnost malého světa (<i>Small-World</i>)"],
+        ["Odhad průměru sítě (diameter)", f"{fmt_int(stats_conn['approx_diameter'])} kroků", "Největší zjištěná nejkratší vzdálenost ve vzorku 150 uzlů"]
     ]
-    t_conn = Table(wrap_table_cells(conn_raw, center_indices=[1]), colWidths=[165, 95, 247])
-    t_conn.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2b6cb0')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_conn)
-    elements.append(Spacer(1, 4))
+    elements.append(_make_table(conn_raw, [165, 95, 247], [1], th_style, td_style, td_center))
+    elements.append(Spacer(1, 6))
 
-    p_conn_interp = (
-        "<b>Interpretace:</b> Ačkoliv je síť rozsáhlá (přes 22 tisíc stránek) a hustota činí pouhých 0.07 %, průměrná cesta mezi "
-        "dvěma náhodnými stránkami je necelých <b>5 kliknutí</b> (&lt;d&gt; = 4.93). "
-        "To potvrzuje <b>Small-World fenomén</b>, kde centrální huby fungují jako komunikační zkratky mezi vzdálenými kouty sítě."
-    )
-    elements.append(Paragraph(p_conn_interp, body_style))
+    elements.append(Paragraph(
+        f"<b>Interpretace:</b> Navzdory velkému rozsahu sítě a nízké hustotě ({fmt_dec(stats_basic['density']*100, 2)} %) "
+        f"dělí dvě náhodné stránky v průměru necelých <b>5 kliknutí</b> (&lt;<i>d</i>&gt; = {fmt_dec(stats_conn['avg_path_length_est'], 2)}). "
+        "To potvrzuje fenomén malého světa, kde centrální huby fungují jako zkratky mezi vzdálenými částmi sítě.",
+        body_style
+    ))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 3: SHLUKOVÁNÍ, SHLUKOVACÍ EFEKT A HIERARCHICKÁ MODULARITA
+    # STRANA 3: SHLUKOVÁNÍ, SHLUKOVACÍ EFEKT A CENTRALITY
     # =========================================================================
     elements.append(Paragraph("4. Shlukovací koeficient a shlukovací efekt", h1_style))
-    p_clust_intro = (
-        f"Průměrný shlukovací koeficient sítě činí <b>&lt;CC&gt; = {stats_clust['avg_cc']:.4f}</b> (cca 36.0 %) a globální tranzitivita "
-        f"je <b>{stats_clust['transitivity']:.4f}</b> (23.2 %). "
-        f"V náhodném grafu Erdős-Rényi by shlukování odpovídalo hustotě sítě (<i>CC_rand ≈ 0.00068</i>). "
-        f"Naše naměřená hodnota je <b>více než 530× vyšší než v náhodné síti</b>, což dokazuje silnou tendenci stránek "
-        f"vytvářet semknuté trojúhelníkové aliance („přátelé mých přátel jsou i mými přáteli“)."
-    )
-    elements.append(Paragraph(p_clust_intro, body_style))
+    elements.append(Paragraph(
+        f"Průměrný shlukovací koeficient sítě činí <b>&lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 4)}</b> "
+        f"({fmt_dec(stats_clust['avg_cc']*100, 1)} %) a globální tranzitivita je <b>{fmt_dec(stats_clust['transitivity'], 4)}</b> "
+        f"({fmt_dec(stats_clust['transitivity']*100, 1)} %). V Erdősově–Rényiho náhodném grafu stejné hustoty by shlukování "
+        f"odpovídalo hodnotě <i>CC</i><sub>rand</sub> ≈ {fmt_dec(stats_basic['density'], 5)}. Naměřená hodnota je tedy více než "
+        "<b>530× vyšší než v náhodné síti</b>, což dokládá silnou tendenci stránek tvořit uzavřené trojice (trojúhelníky).",
+        body_style
+    ))
 
-    chart_clust_path = os.path.join(output_dir, "3_shlukovaci_efekt.png")
-    img_clust = get_proportional_image(chart_clust_path, max_w=505, max_h=175)
+    img_clust = get_proportional_image(os.path.join(output_dir, "3_shlukovaci_efekt.png"), max_w=505, max_h=170)
     if img_clust:
         elements.append(img_clust)
-        elements.append(Paragraph("<b>Obrázek 2:</b> Shlukovací efekt C(k) v závislosti na stupni k. Vlevo: Bodový scatter s vyhlazenou trendovou křivkou. Vpravo: Log-Log měřítko zachycující hierarchický rozpad C(k) ~ k^(-α).", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 2:</b> Shlukovací efekt <i>C(k)</i> v závislosti na stupni <i>k</i>. "
+            "Vlevo: bodový graf s vyhlazeným trendem. Vpravo: log-log měřítko zachycující hierarchický pokles.",
+            caption_style
+        ))
 
-    p_clust_interp = (
-        "<b>Interpretace shlukovacího efektu (Hierarchická modularita):</b><br/>"
-        "Shlukovací efekt popisuje, jak lokální propojenost závisí na stupni vrcholu k:<br/>"
-        "1. <b>Malé uzly (stupeň k < 20):</b> Dosahují vysokého shlukování (C ≈ 0.40 - 0.50). "
-        "Patří do malých semknutých lokálních komunit (např. regionální politici), kde se všichni navzájem znají.<br/>"
-        "2. <b>Velké huby (stupeň k > 150):</b> Vykazují propad shlukovacího koeficientu (C < 0.10). "
-        "Důvod: centrální huby (<i>Facebook</i>, <i>Barack Obama</i>, <i>The White House</i>) propojují vzájemně zcela odlišné "
-        "skupiny (armádu, komerční značky, zahraniční politiky), jejichž zástupci mezi sebou žádné vazby nemají.<br/>"
-        "Mocninný pokles <b>C(k) ~ k^(-0.69)</b> je empirickým důkazem <b>hierarchické organizace sítě</b>."
-    )
-    elements.append(Paragraph(p_clust_interp, body_style))
-    elements.append(Spacer(1, 5))
+    elements.append(Paragraph("<b>Interpretace shlukovacího efektu (hierarchická modularita):</b>", body_style))
+    elements.append(Paragraph(
+        "• <b>Malé uzly (<i>k</i> &lt; 20):</b> Mají vysoké shlukování (<i>C</i> ≈ 0,40–0,50). "
+        "Patří do semknutých lokálních komunit (např. regionálních politiků), kde je většina sousedů propojena i mezi sebou.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        "• <b>Velké huby (<i>k</i> &gt; 150):</b> Vykazují výrazný pokles shlukování (<i>C</i> &lt; 0,10), "
+        "protože propojují navzájem nesouvisející skupiny (armádu, firmy, zahraniční politiky).",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"Mocninný pokles <b><i>C(k)</i> ~ <i>k</i><sup>−{fmt_dec(alpha_val, 2)}</sup></b> je empirickým důkazem hierarchické organizace sítě.",
+        body_style
+    ))
 
-    # Úvod k centralitám
     elements.append(Paragraph("5. Analýza centralit a významné autority", h1_style))
-    p_cent_def = (
-        "Centralita vyjadřuje strukturální význam a vliv uzlu z různých perspektiv:<br/>"
-        "• <b>Degree Centrality:</b> Počet přímých sousedů (okamžitá popularita a přímý dosah).<br/>"
-        "• <b>Betweenness Centrality:</b> Podíl nejkratších cest procházejících přes uzel (role klíčového mostu a informační brány).<br/>"
-        "• <b>Closeness Centrality:</b> Převrácená hodnota průměrné vzdálenosti ke všem ostatním (rychlost šíření zprávy).<br/>"
-        "• <b>PageRank:</b> Prestiž uzlu odvozená od toho, kolik dalších významných autorit na něj odkazuje."
-    )
-    elements.append(Paragraph(p_cent_def, body_style))
+    elements.append(Paragraph("Centralita hodnotí strukturální význam uzlu ze čtyř různých hledisek:", body_style))
+    elements.append(Paragraph("• <b>Degree Centrality:</b> Počet přímých sousedů (okamžitá popularita a přímý dosah).", bullet_style))
+    elements.append(Paragraph("• <b>Betweenness Centrality:</b> Podíl nejkratších cest procházejících uzlem (role informačního mostu).", bullet_style))
+    elements.append(Paragraph("• <b>Closeness Centrality:</b> Převrácená průměrná vzdálenost ke všem ostatním uzlům (rychlost šíření zpráv).", bullet_style))
+    elements.append(Paragraph("• <b>PageRank:</b> Prestiž uzlu odvozená od významu stránek, které na něj odkazují.", bullet_style))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 4: TABULKY TOP CENTRALIT, GRAF CENTRALIT, INTERPRETACE
+    # STRANA 4: TABULKY TOP CENTRALIT A DISTRIBUCE
     # =========================================================================
-    elements.append(Paragraph("Klíčové entity podle jednotlivých centralit", h1_style))
+    elements.append(Paragraph("5.1 Klíčové entity podle jednotlivých centralit", h1_style))
 
     top_deg = centralities.get('top_deg', pd.DataFrame())
     top_bc = centralities.get('top_bc', pd.DataFrame())
     top_pr = centralities.get('top_pr', pd.DataFrame())
 
-    def make_top_subtable_raw(df, metric_name, n=5):
-        rows = [["#", "Název Facebook stránky", "Kategorie", "Stupeň", metric_name]]
-        for idx, row in df.head(n).iterrows():
+    def make_top_rows(df, metric_name, n=5):
+        rows = [["#", "Název stránky", "Kategorie", "Stupeň", metric_name]]
+        for _, row in df.head(n).iterrows():
             name = str(row['Název stránky'])
             short_name = name[:27] + "..." if len(name) > 29 else name
-            score_str = f"{row['Skóre']:.5f}" if isinstance(row['Skóre'], float) else str(row['Skóre'])
-            rows.append([str(row['Pořadí']), short_name, str(row['Kategorie']), str(row['Stupeň']), score_str])
+            score_str = fmt_dec(row['Skóre'], 5) if isinstance(row['Skóre'], float) else str(row['Skóre'])
+            rows.append([str(row['Pořadí']), short_name, str(row['Kategorie']), fmt_int(row['Stupeň']), score_str])
         return rows
 
-    # TOP 5 Degree
-    elements.append(Paragraph("<b>TOP 5: Degree Centrality (Nejvíce přímých vazeb v síti)</b>", h2_style))
-    t_d = Table(wrap_table_cells(make_top_subtable_raw(top_deg, "Degree C."), center_indices=[0, 3, 4]), colWidths=[20, 235, 95, 52, 105])
-    t_d.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2b6cb0')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_d)
+    elements.append(Paragraph("<b>TOP 5: Degree Centrality (nejvíce přímých vazeb)</b>", h2_style))
+    elements.append(_make_table(make_top_rows(top_deg, "Degree C."), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#2b6cb0', pad_v=2.2))
     elements.append(Spacer(1, 3))
 
-    # TOP 5 Betweenness
-    elements.append(Paragraph("<b>TOP 5: Betweenness Centrality (Klíčové mosty a uzly toku informací)</b>", h2_style))
-    t_b = Table(wrap_table_cells(make_top_subtable_raw(top_bc, "Betweenness"), center_indices=[0, 3, 4]), colWidths=[20, 235, 95, 52, 105])
-    t_b.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2ca02c')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_b)
+    elements.append(Paragraph("<b>TOP 5: Betweenness Centrality (klíčové mosty sítě)</b>", h2_style))
+    elements.append(_make_table(make_top_rows(top_bc, "Betweenness"), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#2ca02c', pad_v=2.2))
     elements.append(Spacer(1, 3))
 
-    # TOP 5 PageRank
-    elements.append(Paragraph("<b>TOP 5: PageRank (Globální reputační autority sítě)</b>", h2_style))
-    t_p = Table(wrap_table_cells(make_top_subtable_raw(top_pr, "PageRank"), center_indices=[0, 3, 4]), colWidths=[20, 235, 95, 52, 105])
-    t_p.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#d62728')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_p)
+    elements.append(Paragraph("<b>TOP 5: PageRank (globální autority)</b>", h2_style))
+    elements.append(_make_table(make_top_rows(top_pr, "PageRank"), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#d62728', pad_v=2.2))
     elements.append(Spacer(1, 5))
 
-    chart_cent_path = os.path.join(output_dir, "4_distribuce_centralit.png")
-    img_cent = get_proportional_image(chart_cent_path, max_w=378, max_h=270)
+    img_cent = get_proportional_image(os.path.join(output_dir, "4_distribuce_centralit.png"), max_w=365, max_h=235)
     if img_cent:
         elements.append(img_cent)
-        elements.append(Paragraph("<b>Obrázek 3:</b> Frekvenční distribuce měr centralit (logaritmické frekvence odhalují extrémní asymetrii).", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 3:</b> Rozdělení četností měr centralit (logaritmická osa četností odhaluje výraznou asymetrii).",
+            caption_style
+        ))
 
-    p_cent_interp = (
-        "<b>Interpretace výsledků:</b><br/>"
-        "1. <b>Rozdíl mezi Degree a Betweenness:</b> Stránka <i>U.S. Army</i> dominuje v počtu přímých vazeb (709), ale v Betweenness "
-        "se do TOP 10 nedostala. Naopak v centralitě mezilehlosti suverénně dominují oficiální stránka <b>Facebook (skóre 0.1118)</b> "
-        "a profil <b>Barack Obama (0.0872)</b>. Tyto dva uzly představují nenahraditelné <b>informační mosty</b> propojující odlišné komunity.<br/>"
-        "2. <b>Closeness:</b> <i>The White House</i> a <i>Facebook</i> (0.323) dosahují nejkratší průměrné vzdálenosti ke zbytku sítě."
-    )
-    elements.append(Paragraph(p_cent_interp, body_style))
+    elements.append(Paragraph("<b>Interpretace výsledků:</b>", body_style))
+    elements.append(Paragraph(
+        "• <b>Rozdíl mezi Degree a Betweenness:</b> Stránka <i>U.S. Army</i> má nejvíce přímých vazeb (709), "
+        "ale do první desítky Betweenness se nedostala – její kontakty leží převážně uvnitř armádních a vládních institucí. "
+        "V Betweenness naopak vedou <b>Facebook</b> (0,1118) a <b>Barack Obama</b> (0,0872), kteří propojují odlišné komunity.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        "• <b>Closeness Centrality:</b> Nejmenší průměrnou vzdálenost ke zbytku sítě sdílejí <i>The White House</i>, "
+        "<i>The Obama White House</i> a <i>Facebook</i> (shodně 0,323).",
+        bullet_style
+    ))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 5: KOMUNITNÍ STRUKTURA (LOUVAIN vs LPA)
+    # STRANA 5: KOMUNITNÍ STRUKTURA (LOUVAIN vs. LPA)
     # =========================================================================
     elements.append(Paragraph("6. Analýza komunitní struktury sítě", h1_style))
-    p_comm_intro = (
-        "Komunitní detekce identifikuje přirozené shluky uzlů s vysokou vnitřní a nízkou vnější hustotou vazeb. "
-        "Porovnali jsme <b>dva rozdílné přístupy</b>:<br/>"
-        "1. <b>Louvain algoritmus:</b> Globální víceúrovňová optimalizace modularity Q.<br/>"
-        "2. <b>Label Propagation (LPA):</b> Asynchronní lokální šíření většinových popisků uzly sítě."
-    )
-    elements.append(Paragraph(p_comm_intro, body_style))
+    elements.append(Paragraph(
+        "Komunitní detekce vyhledává skupiny uzlů s hustými vnitřními a řídkými vnějšími vazbami. "
+        "Porovnali jsme dva odlišné algoritmy:",
+        body_style
+    ))
+    elements.append(Paragraph("• <b>Algoritmus Louvain:</b> Víceúrovňová globální optimalizace modularity <i>Q</i>.", bullet_style))
+    elements.append(Paragraph("• <b>Label Propagation (LPA):</b> Asynchronní lokální šíření nejčastějších štítků mezi sousedy.", bullet_style))
+    elements.append(Spacer(1, 4))
 
     louv = communities.get('louvain', {})
     lpa = communities.get('lpa', {})
 
     comm_raw = [
-        ["Metrika komunitní struktury", "Algoritmus 1: Louvain", "Algoritmus 2: Label Propagation (LPA)", "Srovnání a zhodnocení"],
-        ["Hodnota modularity (Q)", f"{louv.get('modularity', 0):.4f}", f"{lpa.get('modularity', 0):.4f}", "Louvain dosahuje mimořádně silné separace"],
-        ["Počet nalezených komunit", f"{louv.get('count', 0)}", f"{lpa.get('count', 0):,}", "LPA trpí fragmentací na periférii"],
-        ["Maximální velikost komunity", f"{louv.get('max_size', 0):,} uzlů", f"{lpa.get('max_size', 0):,} uzlů", "Dominantní makro-komunita vládních institucí"],
-        ["Minimální velikost komunity", f"{louv.get('min_size', 0)} uzlů", f"{lpa.get('min_size', 0)} uzlů", "LPA tvoří stovky drobných párů uzlů"],
-        ["Průměrná velikost komunity", f"{louv.get('avg_size', 0):.1f} uzlů", f"{lpa.get('avg_size', 0):.1f} uzlů", "Louvain generuje přirozené velké celky"],
-        ["Medián velikosti komunity", f"{louv.get('median_size', 0):.1f} uzlů", f"{lpa.get('median_size', 0):.1f} uzlů", "U LPA polovina komunit čítá jen 4 a méně uzlů"]
+        ["Metrika komunitní struktury", "Louvain", "Label Propagation (LPA)", "Srovnání a zhodnocení"],
+        ["Hodnota modularity (Q)", fmt_dec(louv.get('modularity', 0), 4), fmt_dec(lpa.get('modularity', 0), 4), "Louvain dosahuje výrazného oddělení komunit"],
+        ["Počet nalezených komunit", fmt_int(louv.get('count', 0)), fmt_int(lpa.get('count', 0)), "LPA se fragmentuje na okraji sítě"],
+        ["Maximální velikost komunity", cz_nodes(louv.get('max_size', 0)), cz_nodes(lpa.get('max_size', 0)), "Největší komunita (převážně firmy a TV pořady)"],
+        ["Minimální velikost komunity", cz_nodes(louv.get('min_size', 0)), cz_nodes(lpa.get('min_size', 0)), "LPA tvoří stovky izolovaných dvojic"],
+        ["Průměrná velikost komunity", f"{fmt_dec(louv.get('avg_size', 0), 1)} uzlu", f"{fmt_dec(lpa.get('avg_size', 0), 1)} uzlu", "Louvain tvoří souvislé tematické celky"],
+        ["Medián velikosti komunity", f"{fmt_dec(louv.get('median_size', 0), 1)} uzlu", f"{fmt_dec(lpa.get('median_size', 0), 1)} uzlu", "U LPA má polovina komunit nejvýše 4 uzly"]
     ]
-    t_comm = Table(wrap_table_cells(comm_raw, center_indices=[1, 2]), colWidths=[120, 100, 125, 162])
-    t_comm.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2b6cb0')),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    elements.append(t_comm)
-    elements.append(Spacer(1, 5))
+    elements.append(_make_table(comm_raw, [120, 95, 115, 177], [1, 2], th_style, td_style, td_center))
+    elements.append(Spacer(1, 6))
 
-    chart_comm_path = os.path.join(output_dir, "6_distribuce_komunit.png")
-    img_comm = get_proportional_image(chart_comm_path, max_w=505, max_h=175)
+    img_comm = get_proportional_image(os.path.join(output_dir, "6_distribuce_komunit.png"), max_w=505, max_h=170)
     if img_comm:
         elements.append(img_comm)
-        elements.append(Paragraph("<b>Obrázek 4:</b> Distribuce velikostí komunit seřazených sestupně podle počtu uzlů pro Louvain a LPA.", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 4:</b> Distribuce velikostí komunit seřazených sestupně podle počtu uzlů (Louvain vs. LPA).",
+            caption_style
+        ))
 
-    p_comm_interp = (
-        "<b>Interpretace komunitní struktury:</b><br/>"
-        "• <b>Vysoká modularita Louvainu (Q = 0.8074):</b> Hodnoty nad 0.7 jsou v síťové analýze považovány za <b>mimořádně vysoké</b>. "
-        "Hodnota 0.81 dokazuje, že Facebook stránky jsou silně segmentovány do přirozených tematických bloků "
-        "(státní správa USA, evropské instituce, zábavní televize, korporátní značky).<br/>"
-        "• <b>Srovnání s LPA:</b> LPA neoptimalizuje globální modularitu, nýbrž pouze lokálně přebírá barvu sousedů. "
-        "Na řídké periférii se proto rozpadá do 1 411 drobných fragmentů. Algoritmus Louvain naproti tomu poskytuje řádově stabilnější a lépe interpretovatelnou komunitní strukturu."
-    )
-    elements.append(Paragraph(p_comm_interp, body_style))
+    elements.append(Paragraph("<b>Interpretace komunitní struktury:</b>", body_style))
+    elements.append(Paragraph(
+        f"• <b>Vysoká modularita Louvainu (<i>Q</i> = {fmt_dec(louv.get('modularity', 0), 4)}):</b> "
+        "Hodnoty nad 0,7 značí mimořádně silnou komunitní strukturu. Facebookové stránky se přirozeně dělí do tematických celků "
+        "(státní správa USA, evropské instituce, média, komerční značky).",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"• <b>Srovnání s LPA:</b> LPA neoptimalizuje globální modularitu, ale pouze lokálně přebírá nejčastější označení sousedů. "
+        f"Na řídké periferii se proto rozpadá na {fmt_int(lpa.get('count', 0))} převážně malých fragmentů; Louvain poskytuje podstatně přehlednější dělení.",
+        bullet_style
+    ))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 6: VIZUALIZACE JÁDRA SÍTĚ A KOMUNITNÍHO PODGRAFU
+    # STRANA 6: VIZUALIZACE JÁDRA A KOMUNIT
     # =========================================================================
-    elements.append(Paragraph("7. Vizualizace sítě: Jádro a komunity", h1_style))
+    elements.append(Paragraph("7. Vizualizace sítě: jádro a komunity", h1_style))
 
-    chart_hubs_path = os.path.join(output_dir, "5_vizualizace_center_hubu.png")
-    img_hubs = get_proportional_image(chart_hubs_path, max_w=408, max_h=305)
+    img_hubs = get_proportional_image(os.path.join(output_dir, "5_vizualizace_center_hubu.png"), max_w=400, max_h=280)
     if img_hubs:
         elements.append(img_hubs)
-        elements.append(Paragraph("<b>Obrázek 5:</b> Jádrová struktura sítě (TOP propojené huby). Velikost uzlu odpovídá stupni v síti, barva reprezentuje kategorii stránky (modrá = vláda/instituce, zelená = firmy, červená = politici, oranžová = televize).", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 5:</b> Jádro sítě (nejvýznamnější propojené huby). Velikost uzlu odpovídá stupni, "
+            "barva kategorii stránky (modrá = vláda/instituce, zelená = firmy, červená = politici, oranžová = televizní pořady).",
+            caption_style
+        ))
 
-    chart_comm_core_path = os.path.join(output_dir, "7_vizualizace_komunit.png")
-    img_comm_core = get_proportional_image(chart_comm_core_path, max_w=408, max_h=305)
+    img_comm_core = get_proportional_image(os.path.join(output_dir, "7_vizualizace_komunit.png"), max_w=400, max_h=280)
     if img_comm_core:
         elements.append(img_comm_core)
-        elements.append(Paragraph("<b>Obrázek 6:</b> Vizualizace jádra sítě obarvená podle Louvain komunit. Uzly stejné barvy přirozeně klastrují k sobě.", caption_style))
+        elements.append(Paragraph(
+            "<b>Obrázek 6:</b> Vizualizace jádra sítě obarvená podle komunit algoritmu Louvain. "
+            "Uzly stejné barvy se přirozeně shlukují k sobě.",
+            caption_style
+        ))
 
-    p_vis_note = (
-        "<b>Vizuální interpretace jádra:</b> Vizualizace potvrzuje provázanost modrých institucionálních stránek "
-        "(Bílý dům, armáda, NASA), na které navazují politici (Obama, Merkel). Komerční subjekty (Facebook) fungují jako vnější mosty."
-    )
-    elements.append(Paragraph(p_vis_note, body_style))
+    elements.append(Paragraph(
+        "<b>Vizuální interpretace jádra:</b> Grafy potvrzují těsnou provázanost amerických institucí "
+        "(<i>The White House</i>, <i>U.S. Army</i>, <i>FEMA</i>) na levé straně jádra a evropských institucí "
+        "(<i>European Parliament</i>, <i>European Commission</i>) s politiky (<i>Barack Obama</i>, <i>Manfred Weber</i>, "
+        "<i>Joachim Herrmann</i>) napravo. Komerční stránka <i>Facebook</i> spojuje obě části jako vnější most.",
+        body_style
+    ))
 
     elements.append(PageBreak())
 
     # =========================================================================
-    # STRANA 7: CELÁ SÍŤ (GALAXY MAP), ZÁVĚR A SHRNUTÍ
+    # STRANA 7: CELÁ SÍŤ A ZÁVĚREČNÉ SHRNUTÍ
     # =========================================================================
-    elements.append(Paragraph("Makroskopická mapa celé sítě", h1_style))
+    elements.append(Paragraph("7.1 Makroskopická mapa celé sítě", h1_style))
 
-    chart_whole_path = os.path.join(output_dir, "8_vizualizace_cele_site.png")
-    img_whole = get_proportional_image(chart_whole_path, max_w=336, max_h=336)
+    img_whole = get_proportional_image(os.path.join(output_dir, "8_vizualizace_cele_site.png"), max_w=285, max_h=265)
     if img_whole:
         elements.append(img_whole)
-        elements.append(Paragraph("<b>Obrázek 7:</b> Globální makroskopická mapa celé sítě Facebook (všech 22 470 uzlů a 170 823 hran). Zachován poměr stran 1:1. Rozmístění reprezentuje hlavní komunity Louvain.", caption_style))
+        elements.append(Paragraph(
+            f"<b>Obrázek 7:</b> Globální mapa celé sítě ({fmt_int(stats_basic['n_nodes'])} uzlů a "
+            f"{fmt_int(stats_basic['n_edges'])} hran). Rozmístění a barvy odpovídají komunitám algoritmu Louvain.",
+            caption_style
+        ))
 
     elements.append(Paragraph("8. Závěrečné shrnutí výsledků", h1_style))
-    summary_text = (
-        "Analýza sítě Facebook Large Page-Page Network prokázala pět klíčových zákonitostí:<br/>"
-        "1. <b>Bezškálovost (Scale-Free):</b> Distribuce stupňů sleduje mocninný zákon <i>P(k) ~ k^(-2.28)</i>. "
-        "Globální konektivitu zprostředkovává úzká skupina silných hubů.<br/>"
-        "2. <b>Fenomén malého světa (Small-World):</b> Ačkoliv je hustota pouze 0.068 %, průměrná vzdálenost "
-        "mezi dvěma stránkami je necelých 5 kroků (&lt;d&gt; = 4.93) a průměr sítě je 13.<br/>"
-        "3. <b>Hierarchická modularita:</b> Průměrné shlukování &lt;CC&gt; = 0.360 je více než 530× vyšší než v náhodné síti. "
-        "Závislost C(k) na k dokazuje hierarchii: malé uzly tvoří husté lokální shluky (kliky), zatímco velké huby propojují různorodé skupiny s nízkým lokálním shlukováním.<br/>"
-        "4. <b>Dominance mostů v Betweenness:</b> V centralitě mezilehlosti suverénně dominují <i>Facebook</i> a <i>Barack Obama</i>, "
-        "kteří fungují jako hlavní informační dálnice.<br/>"
-        "5. <b>Silné komunitní členění:</b> Algoritmus Louvain dosáhl vysoké modularity <i>Q = 0.8074</i>, "
-        "což potvrzuje rozpad sítě do ucelených zájmových a institucionálních bublin."
-    )
-    elements.append(Paragraph(summary_text, body_style))
-    elements.append(Spacer(1, 4))
+    elements.append(Paragraph("Analýza sítě Facebook Large Page-Page Network prokázala pět hlavních vlastností:", body_style))
 
-    callout_box = (
-        "<b>Doplňkový export do Gephi:</b> Kompletní graf se všemi vypočtenými metrikami (stupně, centrality, komunity) "
-        "byl exportován do souboru <code>facebook_network_full.gexf</code> v adresáři <code>output/</code> pro možnost "
-        "interaktivního zkoumání v softwaru Gephi."
-    )
-    elements.append(Paragraph(callout_box, callout_style))
+    elements.append(Paragraph(
+        f"1. <b>Bezškálovost (scale-free):</b> Distribuce stupňů se řídí mocninným zákonem "
+        f"<i>P(k)</i> ~ <i>k</i><sup>−{fmt_dec(gamma_val, 2)}</sup>; konektivitu sítě zajišťuje úzká skupina hubů.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"2. <b>Fenomén malého světa (small-world):</b> Při hustotě pouhých {fmt_dec(stats_basic['density']*100, 3)} % "
+        f"činí průměrná vzdálenost mezi stránkami {fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku a odhad průměru sítě je {fmt_int(stats_conn['approx_diameter'])}.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"3. <b>Hierarchická modularita:</b> Průměrné shlukování &lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 3)} je více než "
+        "530× vyšší než v náhodné síti. Pokles <i>C(k)</i> s rostoucím stupněm ukazuje, že malé uzly tvoří husté lokální shluky, "
+        "zatímco huby propojují různorodé skupiny.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        "4. <b>Informační mosty v Betweenness:</b> V centralitě mezilehlosti jasně vedou stránky <i>Facebook</i> (0,1118) "
+        "a <i>Barack Obama</i> (0,0872), které propojují oddělené komunity.",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"5. <b>Výrazná komunitní struktura:</b> Algoritmus Louvain dosáhl modularity <i>Q</i> = {fmt_dec(louv.get('modularity', 0), 4)}, "
+        "což dokládá silné členění sítě do ucelených tematických a institucionálních komunit.",
+        bullet_style
+    ))
 
-    # Sestavení PDF
+    hyp = hypotheses or {}
+    elements.append(Paragraph("8.1 Ověření vlastních výzkumných otázek", h2_style))
+    elements.append(Paragraph(
+        f"• <b>1. Propojování uvnitř kategorií:</b> <i>Lajkují se stránky přednostně uvnitř stejné kategorie, nebo napříč?</i> "
+        f"Data potvrzují silné uzavírání uvnitř kategorií – <b>{fmt_dec(hyp.get('same_cat_pct', 88.53), 2)} %</b> všech hran "
+        f"({fmt_int(hyp.get('same_cat_edges', 151233))} ze {fmt_int(hyp.get('total_edges', 170823))}) spojuje stránky stejného typu "
+        f"(asortativita <i>r</i> = <b>{fmt_dec(hyp.get('cat_assortativity', 0.8206), 4)}</b>). Nejsilnější uzavřenost mají vládní instituce "
+        f"({fmt_dec(hyp.get('gov_internal_pct', 84.3), 1)} %) a politici ({fmt_dec(hyp.get('pol_internal_pct', 76.7), 1)} %).",
+        bullet_style
+    ))
+    elements.append(Paragraph(
+        f"• <b>2. Vztah komunit a kategorií:</b> <i>Kopírují komunity algoritmu Louvain pouze 4 kategorie stránek?</i> "
+        f"Částečně – čistota komunit vůči kategoriím činí <b>{fmt_dec(hyp.get('louvain_purity_pct', 68.84), 2)} %</b>, ale nízká vzájemná informace "
+        f"(<i>NMI</i> = <b>{fmt_dec(hyp.get('louvain_nmi', 0.2600), 4)}</b>) ukazuje na jemnější dělení. Největší komunita "
+        f"({cz_nodes(louv.get('max_size', 3830))}) spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady "
+        f"({fmt_dec(hyp.get('top1_tvshow_pct', 33.2), 1)} %) a další mísí vládní instituce s politiky téhož regionu.",
+        bullet_style
+    ))
+
     doc.build(elements, canvasmaker=NumberedCanvas)
 
-    # Zkopírování do kořenového adresáře
     import shutil
     shutil.copyfile(pdf_path_output, pdf_path_root)
 
-    print(f"\n[✓] FINÁLNÍ PDF REPORT ÚSPĚŠNĚ VYGENEROVÁN:")
+    print("\n[✓] FINÁLNÍ PDF REPORT ÚSPĚŠNĚ VYGENEROVÁN:")
     print(f"    - {pdf_path_output}")
     print(f"    - {pdf_path_root}")
 
@@ -609,7 +606,6 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", type=str, default="output", help="Adresář s výstupními grafy a daty")
     args = parser.parse_args()
 
-    # Načtení dat z JSONu, pokud existují
     json_path = os.path.join(args.output_dir, "analyza_data.json")
     if os.path.exists(json_path):
         with open(json_path, "r", encoding="utf-8") as f:
@@ -627,7 +623,8 @@ if __name__ == "__main__":
             communities=data['communities'],
             output_dir=args.output_dir,
             login=args.login,
-            author_name=args.author
+            author_name=args.author,
+            hypotheses=data.get('hypotheses')
         )
     else:
         print("[!] Pro plné generování nejprve spusťte MAS_projekt.py, který spočítá a uloží metriky.")

@@ -1,153 +1,143 @@
-# 🧠 Velký tahák k projektu MAS1: Analýza sítě Facebooku
-> **Cíl taháku:** Vysvětlit každou metriku, vzorec a graf tak jednoduše a polopatě, aby to pochopil naprosto každý a byl schopný to s přehledem obhájit u zkoušky nebo prezentace.
+# Tahák k projektu MAS1: Analýza sítě Facebooku
+
+> **Cíl:** Vysvětlit každou metriku, vzorec a graf stručně a srozumitelně, aby se dal projekt snadno obhájit u prezentace nebo zkoušky.
 
 ---
 
-## 0. O čem ten dataset vůbec je? (Sedlácký rozum)
-* **Co zkoumáme:** Síť ověřených stránek na Facebooku z roku 2017 (`musae_facebook`).
-* **Vrchol (Uzel / Node):** Jedna oficiální facebooková stránka (např. *Barack Obama*, *Facebook*, *The White House*, *CNN*, *European Parliament*). Celkem **22 470 stránek**.
-* **Hrana (Spojení / Edge):** Vzájemný lajk („Mutual Like“) mezi dvěma stránkami. Když si stránka A i stránka B daly lajk, existuje mezi nimi čára. Celkem **170 823 hran**.
-* **Je síť orientovaná?** Ne, hrany nemají šipky (je to neorientovaný graf).
-* **Kategorie stránek:** Každá stránka patří do jedné ze 4 škatulek:
-  1. `politician` (politici)
-  2. `government` (státní a mezinárodní instituce, armáda, ambasády)
-  3. `company` (firmy, značky)
-  4. `tvshow` (televizní pořady a média)
+## 0. O čem je dataset?
+
+* **Zdroj:** Síť ověřených facebookových stránek z listopadu 2017 (`musae_facebook`, Rozemberczki et al., 2019).
+* **Vrchol (uzel):** Jedna oficiální stránka (např. *Barack Obama*, *Facebook*, *The White House*, *European Parliament*). Celkem **22 470 stránek**.
+* **Hrana (spojení):** Vzájemné označení „To se mi líbí“ (*mutual like*) mezi dvěma stránkami. Po odstranění 179 smyček ze zdrojových 171 002 hran zbývá **170 823 hran**.
+* **Orientace:** Neorientovaný, nevážený graf (hrany nemají šipky ani váhy).
+* **Kategorie stránek:**
+  1. `politician` – politici
+  2. `government` – státní a mezinárodní instituce, armáda, ambasády
+  3. `company` – firmy a značky
+  4. `tvshow` – televizní pořady a média
 
 ---
 
 ## 1. Globální vlastnosti sítě
 
 ### A. Počet vrcholů ($|V|$) a hran ($|E|$)
-* **Naše hodnoty:** $|V| = 22\,470$, $|E| = 170\,823$.
-* **Polopatě:** Velikost hřiště. Kolik máme hráčů a kolik mezi nimi vede šňůr.
+* **Naměřeno:** $|V| = 22\,470$, $|E| = 170\,823$.
+* **Význam:** Udává velikost sítě – kolik máme stránek a kolik vzájemných propojení mezi nimi vede.
 
-### B. Hustota sítě (Density $\rho$)
+### B. Hustota sítě ($\rho$)
 * **Vzorec:** $\rho = \frac{2 \cdot |E|}{|V| \cdot (|V| - 1)}$
-* **Naše hodnota:** $0.000677$ (cca 0.07 %).
-* **Polopatě:** Kolik procent ze všech teoreticky možných propojení reálně existuje.
-  * Kdyby každá stránka lajkovala úplně každou, byla by hustota $1.0$ (100 %).
-  * Naše síť má hustotu 0.07 %. To je typická **řídká síť (sparse network)**. V reálném světě nikdo nezná každého.
+* **Naměřeno:** $0{,}000677$ (cca $0{,}068\ \%$).
+* **Význam:** Kolik procent ze všech teoreticky možných propojení reálně existuje. Kdyby každá stránka lajkovala každou, byla by hustota $1{,}0$ (100 %). Hodnota $0{,}068\ \%$ znamená typickou **řídkou síť** (*sparse network*).
 
-### C. Stupeň vrcholu (Degree $k$)
-* **Co to je:** Počet přímých sousedů (kolik lajků daná stránka má).
-* **Naše hodnoty:**
-  * **Průměrný stupeň $\langle k \rangle$:** $15.20$ (průměrná stránka má cca 15 sousedů).
-  * **Medián stupně:** $7.0$.
-  * **Minimální stupeň:** $1$ (stránka s jedním spojením).
-  * **Maximální stupeň (Hub):** $709$ (U.S. Army).
-* **Proč je průměr (15) mnohem větší než medián (7)?**
-  * Přesně polovina stránek má 7 a méně sousedů!
-  * Průměr táhne nahoru pár gigantických celebrit (tzv. **hubů**), které mají stovky propojení. Je to jako s průměrným platem, když v místnosti sedí Elon Musk.
+### C. Stupeň vrcholu ($k$)
+* **Co to je:** Počet přímých sousedů dané stránky.
+* **Naměřeno:**
+  * **Průměrný stupeň $\langle k \rangle$:** $15{,}20$
+  * **Medián stupně:** $7{,}0$
+  * **Minimální stupeň:** $1$
+  * **Maximální stupeň (hub):** $709$ (*U.S. Army*)
+* **Proč je průměr (15,2) více než dvojnásobný oproti mediánu (7,0)?**
+  Polovina stránek má 7 a méně sousedů. Průměr táhne nahoru malá skupina velmi propojených uzlů (**hubů**), které mají stovky vazeb.
 
-### D. Distribuce stupňů a bezškálovost (Scale-Free & Power-Law)
-* **Graf:** `1_distribuce_stupnu.png`.
-* **Polopatě:**
-  * V normálním světě (např. výška lidí) máme Gaussovu křivku (většina lidí měří kolem 175 cm, nikdo nemá 5 metrů).
-  * V komplexních sítích platí **pravidlo těžkého chvostu (Heavy-Tail)**: Drtivá většina uzlů má jen pár přátel, ale existuje pár monster (hubů), co jich mají tisíce.
-  * Když vyneseme pravděpodobnost $P(k)$ vůči stupni $k$ v **logaritmickém měřítku (Log-Log)**, vyjde klesající **přímka**. To značí mocninný zákon: $P(k) \sim k^{-\gamma}$.
-  * Síť je tedy **bezškálová (Scale-Free)**.
+### D. Distribuce stupňů a bezškálovost (*Scale-Free*, *Power-Law*)
+* **Graf:** `1_distribuce_stupnu.png`
+* **Význam:**
+  * Běžné veličiny (např. tělesná výška) mají Gaussovo rozdělení kolem průměru.
+  * Komplexní sítě mají **silně pravostranně zešikmené** rozdělení (*heavy-tail*): většina uzlů má jen pár vazeb, ale existují huby se stovkami propojení.
+  * V **log-log** měřítku se vyšší stupně ($k \in [5; 200]$) blíží přímce se směrnicí $\gamma \approx 2{,}28$ ($P(k) \sim k^{-2{,}28}$). Síť je tedy **bezškálová** (*scale-free*).
 
 ---
 
 ## 2. Souvislost a vzdálenosti v síti
 
-### A. Souvislé komponenty (Connected Components)
-* **Naše hodnota:** $1$ komponenta (100 % sítě).
-* **Polopatě:** Síť se nerozpadá na izolované ostrovy. Z libovolné stránky se po hranách dá doklikat na jakoukoliv jinou stránku v síti.
+### A. Souvislé komponenty
+* **Naměřeno:** $1$ komponenta ($100\ \%$ uzlů).
+* **Význam:** Síť se nerozpadá na izolované ostrovy. Z libovolné stránky vede cesta ke každé jiné stránce v síti.
 
-### B. Průměrná délka cesty (Average Path Length)
-* **Naše hodnota:** cca $4.93$ kroků.
-* **Polopatě:** Fenomén **malého světa (Small-World effect)** neboli *„Šest stupňů odloučení“*.
-  * Ačkoliv je v síti přes 22 tisíc stránek, jakékoliv dvě náhodné stránky dělí v průměru necelých **5 kliknutí**.
+### B. Průměrná délka cesty
+* **Naměřeno:** odhad $4{,}93$ kroku (vzorek 150 uzlů).
+* **Význam:** Fenomén **malého světa** (*small-world*) – dvě náhodné stránky dělí v průměru necelých 5 kliknutí.
 
-### C. Průměr sítě (Diameter)
-* **Naše hodnota:** $13$.
-* **Polopatě:** Nejdelší ze všech nejkratších cest. Dva nejvzdálenější outsidery na opačných koncích světa dělí maximálně 13 kliknutí.
+### C. Průměr sítě (*Diameter*)
+* **Naměřeno:** odhad $13$ kroků (největší zjištěná nejkratší vzdálenost ve vzorku).
+* **Význam:** Dva nejvzdálenější uzly na opačných koncích sítě dělí nejvýše 13 kroků.
 
 ---
 
-## 3. Shlukování (Clustering)
+## 3. Shlukování (*Clustering*)
 
-### A. Průměrný shlukovací koeficient (Clustering Coefficient $\langle CC \rangle$)
-* **Vzorec pro uzel $i$:** $C_i = \frac{2 \cdot e_i}{k_i \cdot (k_i - 1)}$  
-  *(kde $e_i$ je počet propojení mezi sousedy uzlu $i$, a jmenovatel je max možný počet propojení mezi nimi).*
-* **Naše hodnota:** $\langle CC \rangle = 0.3597$ (cca 36 %).
-* **Polopatě:** Otázka: *„Kamarádí se moji kamarádi mezi sebou?“*
-  * V náhodném grafu by byl shlukovací koeficient roven hustotě sítě ($0.0006$).
-  * U nás je $0.36$, což je **600× více než náhoda!** Lidé a instituce tvoří uzavřené party (trojúhelníky).
+### A. Průměrný shlukovací koeficient ($\langle CC \rangle$)
+* **Vzorec pro uzel $i$:** $C_i = \frac{2 \cdot e_i}{k_i \cdot (k_i - 1)}$, kde $e_i$ je počet hran mezi sousedy uzlu $i$.
+* **Naměřeno:** $\langle CC \rangle = 0{,}3597$ (cca $36{,}0\ \%$).
+* **Význam:** Měří, jak moc se sousedé dané stránky znají mezi sebou. V náhodné síti stejné hustoty by $CC_{\text{rand}} \approx 0{,}00068$. Naměřená hodnota je **více než 530× vyšší než v náhodné síti**.
 
 ### B. Globální tranzitivita
-* **Naše hodnota:** $0.2323$ ($23.2\ \%$).
-* **Polopatě:** Podíl uzavřených trojúhelníků v celé síti vůči všem otevřeným trojicím.
+* **Naměřeno:** $0{,}2323$ ($23{,}2\ \%$).
+* **Význam:** Podíl uzavřených trojúhelníků vůči všem otevřeným trojicím v síti.
 
-### C. Shlukovací efekt $C(k)$ vůči stupni $k$ (Hierarchická struktura)
-* **Graf:** `3_shlukovaci_efekt.png`.
-* **Polopatě:**
-  * **Malé uzly ($k < 10$):** Mají obrovský shlukovací koeficient ($C \approx 0.6 - 0.8$). Žijí ve své malé uzavřené komunitě, kde se všichni navzájem znají.
-  * **Velké huby ($k > 100$):** Mají malý shlukovací koeficient ($C \approx 0.05$).
-  * **Proč to tak je?** Protože hub (třeba *Facebook* nebo *Obama*) propojuje úplně cizí skupiny (např. rybáře v Ohiu a politiky v Bruselu). Tito jeho sousedé se mezi sebou neznají a nekamarádí.
-  * Pokles $C(k) \sim k^{-1}$ je učebnicovým důkazem **hierarchické modularity sítě**.
+### C. Shlukovací efekt $C(k)$ vůči stupni $k$ (hierarchická modularita)
+* **Graf:** `3_shlukovaci_efekt.png`
+* **Význam:**
+  * **Malé uzly ($k < 20$):** Mají vysoké shlukování ($C \approx 0{,}40\text{–}0{,}50$). Žijí v uzavřených lokálních skupinách, kde se většina stránek vzájemně sleduje.
+  * **Velké huby ($k > 150$):** Mají nízké shlukování ($C < 0{,}10$). Huby (např. *Facebook* nebo *Barack Obama*) spojují úplně odlišné skupiny, jejichž členové se navzájem nesledují.
+  * Mocninný pokles $C(k) \sim k^{-0{,}70}$ potvrzuje **hierarchickou modularitu sítě**.
 
 ---
 
-## 4. Centrality (Kdo je v síti kápo?)
+## 4. Centrality (kdo má v síti největší vliv?)
 
-Centralita je číslo, které říká, jak moc je daný uzel důležitý. Existují různé druhy důležitosti:
-
-| Typ centrality | Polopatické vysvětlení | Co to znamená v praxi | Vítěz v našich datech |
+| Typ centrality | Stručné vysvětlení | Význam v praxi | Vítěz v datech |
 | :--- | :--- | :--- | :--- |
-| **Degree Centrality** | **Kdo má nejvíc přátel.** Pouhý počet hran napojených na uzel. | Nejoblíbenější stránka, má největší okamžitý dosah. | **U.S. Army** (709 spojení)<br>**The White House** (678) |
-| **Betweenness Centrality** (Mezilehlost) | **Kdo je hlídač mostu.** Počítá, kolik nejkratších cest mezi všemi dvojicemi uzlů musí projít přes tento uzel. | Klíčový zprostředkovatel toku informací. Kdyby tento uzel zmizel, síť se rozpadne na nesouvisející kusy. | **Facebook** (skóre 0.1118)<br>**Barack Obama** (skóre 0.0872) |
-| **Closeness Centrality** (Blízkost) | **Kdo má ke všem nejblíže.** Převrácená hodnota průměrné vzdálenosti k ostatním uzlům v síti. | Kdo dokáže nejrychleji rozšířit drb nebo informaci do celé sítě bez prostředníků. | **The White House** (0.323)<br>**Facebook** (0.323) |
-| **PageRank / Eigenvector** | **Kdo zná vlivné lidi.** Nestačí mít hodně přátel; záleží na tom, zda tví přátelé jsou sami důležití. | Globální autorita. Odkaz od Obamy má větší váhu než odkaz od 100 neznámých lokálních stránek. | **Facebook** (0.0013)<br>**Sir Peter Bottomley** (0.0012) |
+| **Degree Centrality** | Počet přímých sousedů uzlu. | Nejvíce přímých kontaktů a největší lokální dosah. | **U.S. Army** (709)<br>**The White House** (678) |
+| **Betweenness Centrality** | Podíl nejkratších cest procházejících přes uzel. | Klíčový informační most mezi různými komunitami. | **Facebook** (0,1118)<br>**Barack Obama** (0,0872) |
+| **Closeness Centrality** | Převrácená průměrná vzdálenost k ostatním uzlům. | Nejrychlejší šíření informace do celé sítě. | **The White House** (0,323)<br>**The Obama White House** (0,323)<br>**Facebook** (0,323) |
+| **PageRank / Eigenvector** | Váha uzlu podle toho, jak významní jsou jeho sousedé. | Globální autorita – vazba na důležitý uzel má vyšší váhu. | **Facebook** (0,00133)<br>**Sir Peter Bottomley MP** (0,00121) |
 
 ---
 
-## 5. Komunitní detekce (Kmeny a bubliny)
+## 5. Komunitní detekce
 
-* **Co je komunita:** Skupina uzlů, které mají mezi sebou obrovské množství propojení, ale směrem ven do zbytku sítě jich mají málo.
-* **Modularita ($Q$):** Metrika kvality rozdělení do komunit.
-  * Pohybuje se od $-0.5$ do $+1.0$.
-  * Hodnoty nad $0.3$ už značí reálné komunity.
-  * Hodnoty **nad 0.7 jsou extrémně vysoké** — síť je jasně rozpadlá do pevných názorových / tematických bloků.
+* **Komunita:** Skupina uzlů s hustým propojením uvnitř a řídkým propojením ven.
+* **Modularita ($Q$):** Kvalita rozdělení do komunit (rozsah $-0{,}5$ až $+1{,}0$; hodnoty nad $0{,}3$ značí zřetelné komunity, hodnoty **nad $0{,}7$ jsou mimořádně vysoké**).
 
-### Porovnání dvou algoritmů v našem projektu:
-
-| Vlastnost | 1. Louvain algoritmus | 2. Label Propagation (LPA) |
+| Vlastnost | 1. Algoritmus Louvain | 2. Label Propagation (LPA) |
 | :--- | :--- | :--- |
-| **Jak funguje?** | Globální optimalizace modularity. Postupně spojuje uzly do shluků tak, aby maximalizoval celkové číslo $Q$. | Lokální šíření jmenovek. Každý uzel se podívá na sousedy a přebarví se na barvu, kterou má většina z nich (jako volby). |
-| **Dosažená modularita $Q$** | **$0.8074$** (skvělé, velmi čisté komunity) | **$0.7340$** (velmi dobré) |
-| **Počet komunit** | **60 velkých komunit** | **1 411 menších mikro-komunit** |
-| **Největší komunita** | 3 830 stránek | 3 080 stránek |
-| **Průměrná velikost** | 374 uzlů | 16 uzlů |
-| **Zhodnocení** | Vhodný pro nalezení hlavních velkých segmentů (např. americká politika, evropské instituce, armáda, televize). | Má tendenci rozpadat se na stovky drobných střípků a rodinek na periferii. |
+| **Princip** | Víceúrovňová globální optimalizace modularity $Q$. | Lokální šíření štítků – uzel přebírá nejčastější štítek sousedů. |
+| **Modularita $Q$** | **$0{,}8074$** (velmi čisté oddělení) | **$0{,}7340$** |
+| **Počet komunit** | **60** makrokomunit | **1 411** převážně malých mikrokomunit |
+| **Největší komunita** | 3 830 uzlů | 3 080 uzlů |
+| **Průměrná velikost** | 374,5 uzlu | 15,9 uzlu |
+| **Zhodnocení** | Vystihuje hlavní tematické bloky (vláda USA, evropské instituce, média). | Na řídké periferii se rozpadá na stovky drobných skupin a dvojic. |
 
 ---
 
-## 6. Co znamenají vizualizace v `output/`?
+## 6. Přehled vizualizací v `output/`
 
-1. **`1_distribuce_stupnu.png`**  
-   Vlevo normální histogram (vidíš obrovský kopec u nuly a pak dlouhou prázdnotu doprava). Vpravo log-log graf (krásná rovná šikmá linie = potvrzení Scale-Free vlastnosti).
-2. **`3_shlukovaci_efekt.png`**  
-   Graf ukazuje, jak shlukovací koeficient padá dolů se stoupajícím stupněm $k$. Důkaz: malé stránky jsou izolované kroužky, velké stránky jsou otevřené mosty.
-3. **`4_distribuce_centralit.png`**  
-   Ukazuje, že vysokou betweenness nebo pagerank má jen naprosté promile uzlů. Zbytek sítě jsou pasivní konzumenti.
-4. **`5_vizualizace_center_hubu.png`**  
-   Výřez TOP 70 nejsilnějších hubů. Barvy reprezentují typ: modrá = instituce/vláda, zelená = firmy, červená = politici, oranžová = TV pořady.
-5. **`6_distribuce_komunit.png`**  
-   Křivka velikosti komunit. U Louvainu vidíme cca 15 gigantických komunit a pak menší. U LPA vidíme dlouhý pád stovek mikroskopických skupinek.
-6. **`7_vizualizace_komunit.png`**  
-   Jádro sítě, kde barva uzlu neurčuje typ stránky, ale její příslušnost k Louvain komunitě. Vidíš, jak se uzly stejné barvy přirozeně shlukují k sobě.
-7. **`facebook_network_full.gexf`**  
-   Datový soubor pro program **Gephi**. Když ho tam otevřeš, můžeš si síť interaktivně prohlížet, barvit a zoomovat.
+1. **`1_distribuce_stupnu.png`** – Vlevo histogram s logaritmickou osou $x$; vpravo log-log graf dokládající mocninný zákon.
+2. **`3_shlukovaci_efekt.png`** – Pokles shlukovacího koeficientu $C(k)$ s rostoucím stupněm $k$ (hierarchická modularita).
+3. **`4_distribuce_centralit.png`** – Rozdělení četností centralit (silně asymetrické kromě Closeness).
+4. **`5_vizualizace_center_hubu.png`** – Jádro nejvýznamnějších hubů obarvené podle kategorií stránek.
+5. **`6_distribuce_komunit.png`** – Srovnání velikostí komunit u Louvainu (60 celků) a LPA (1 411 fragmentů).
+6. **`7_vizualizace_komunit.png`** – Jádro sítě obarvené podle komunit algoritmu Louvain.
+7. **`8_vizualizace_cele_site.png`** – Makroskopická mapa všech 22 470 uzlů rozdělených podle Louvain komunit.
+8. **`facebook_network_full.gexf`** – Export sítě se všemi metrikami pro interaktivní analýzu v programu **Gephi**.
 
 ---
 
-## 7. Rychlý návod: Jak to obhájit za 2 minuty u tabule
-1. *„Analyzovali jsme síť vzájemných sympatií mezi 22 470 ověřenými Facebook stránkami.“*
-2. *„Síť je typický bezškálový malý svět (Scale-Free Small-World): je velmi řídká (cca 0.07 %), ale k jakékoliv stránce se dostanete v průměru na 5 kliknutí.“*
-3. *„Stupně uzlů se řídí mocninným zákonem: většina stránek má pár kontaktů, zatímco huby jako U.S. Army nebo Bílý dům jich mají přes 600.“*
-4. *„V centralitě mezilehlosti (Betweenness) zcela dominuje stránka Facebooku a Barack Obama – fungují jako hlavní informační brány mezi odlišnými světy.“*
-5. *„Shlukovací efekt dokázal hierarchickou modularitu: lokální partičky mají vysoké CC, ale centrální huby spojují nesouvisející komunity.“*
-6. *„Detekce komunit pomocí algoritmu Louvain dosáhla vysoké modularity $Q = 0.81$, což potvrzuje, že stránky na sociální síti tvoří silně uzavřené tématické a institucionální bubliny.“*
+## 7. Stručné shrnutí k obhajobě
+
+1. *„Analyzovali jsme neorientovanou síť 22 470 ověřených facebookových stránek propojených 170 823 vzájemnými lajky.“*
+2. *„Síť je bezškálový malý svět: hustota je pouze 0,068 %, ale průměrná cesta mezi dvěma stránkami činí jen 4,93 kroku.“*
+3. *„Stupně se řídí mocninným zákonem ($P(k) \sim k^{-2{,}28}$): většina stránek má pár vazeb, zatímco huby jako U.S. Army nebo The White House jich mají přes 650.“*
+4. *„V Betweenness Centrality vedou Facebook a Barack Obama – tvoří hlavní informační mosty mezi oddělenými částmi sítě.“*
+5. *„Průměrné shlukování je přes 530× vyšší než v náhodné síti a pokles $C(k)$ potvrzuje hierarchickou modularitu.“*
+6. *„Algoritmus Louvain rozdělil síť do 60 komunit s vysokou modularitou $Q = 0{,}8074$, zatímco LPA síť silně fragmentuje na periferii.“*
+
+---
+
+## 8. Vlastní výzkumné otázky (ověřené v datech)
+
+1. **Propojování uvnitř kategorií:** Lajkují se stránky hlavně v rámci stejné kategorie?
+   * **Ano:** **88,53 %** všech hran (151 233 ze 170 823) vede mezi stránkami stejného `page_type` (asortativita $r = 0{,}8206$). Nejvíc uzavřené jsou vládní instituce (84,3 %) a politici (76,7 %).
+2. **Vztah komunit a kategorií:** Kopírují Louvain komunity jen 4 kategorie `page_type`?
+   * **Jen částečně:** Čistota 60 komunit vůči kategoriím je **68,84 %**, ale $NMI = 0{,}2600$. Největší komunita (3 830 uzlů) spojuje firmy (65,2 %) a TV pořady (33,2 %) a další mísí vládní instituce s politiky stejného regionu.
