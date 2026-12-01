@@ -373,7 +373,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         bullet_style
     ))
     elements.append(Paragraph(
-        f"Mocninný pokles <b><i>C(k)</i> ~ <i>k</i><sup>−{fmt_dec(alpha_val, 2)}</sup></b> je empirickým důkazem hierarchické organizace sítě.",
+        f"Naměřený pokles shlukování (<b><i>C(k)</i> ~ <i>k</i><sup>−{fmt_dec(alpha_val, 2)}</sup></b>) ukazuje, "
+        "že síť má hierarchickou strukturu: malé stránky drží v těsných skupinách, které nahoře propojují velké huby.",
         body_style
     ))
 
