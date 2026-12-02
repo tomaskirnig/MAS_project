@@ -361,7 +361,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
             caption_style
         ))
 
-    elements.append(Paragraph("<b>Interpretace shlukovacího efektu (hierarchická modularita):</b>", body_style))
+    elements.append(Paragraph("<b>Interpretace shlukovacího efektu:</b>", body_style))
     elements.append(Paragraph(
         "• <b>Malé uzly (<i>k</i> &lt; 20):</b> Mají vysoké shlukování (<i>C</i> ≈ 0,40–0,50). "
         "Patří do semknutých lokálních komunit (např. regionálních politiků), kde je většina sousedů propojena i mezi sebou.",
@@ -378,7 +378,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         body_style
     ))
 
-    elements.append(Paragraph("5. Analýza centralit a významné autority", h1_style))
+    elements.append(Paragraph("5. Analýza centralit", h1_style))
     elements.append(Paragraph("Centralita hodnotí strukturální význam uzlu ze čtyř různých hledisek:", body_style))
     elements.append(Paragraph("• <b>Degree Centrality:</b> Počet přímých sousedů (okamžitá popularita a přímý dosah).", bullet_style))
     elements.append(Paragraph("• <b>Betweenness Centrality:</b> Podíl nejkratších cest procházejících uzlem (role informačního mostu).", bullet_style))
@@ -421,7 +421,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_cent:
         elements.append(img_cent)
         elements.append(Paragraph(
-            "<b>Obrázek 3:</b> Rozdělení četností měr centralit (logaritmická osa četností odhaluje výraznou asymetrii).",
+            "<b>Obrázek 3:</b> Rozdělení četností čtyř měr centralit (Closeness má symetrický průběh, ostatní tři jsou silně zešikmené).",
             caption_style
         ))
 
@@ -485,7 +485,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     ))
     elements.append(Paragraph(
         f"• <b>Srovnání s LPA:</b> LPA neoptimalizuje globální modularitu, ale pouze lokálně přebírá nejčastější označení sousedů. "
-        f"Na řídké periferii se proto rozpadá na {fmt_int(lpa.get('count', 0))} převážně malých fragmentů; Louvain poskytuje podstatně přehlednější dělení.",
+        f"Výsledkem je proto {fmt_int(lpa.get('count', 0))} komunit, z nichž většinu tvoří drobné skupinky na okraji sítě; Louvain poskytuje podstatně přehlednější dělení.",
         bullet_style
     ))
 
@@ -500,8 +500,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_hubs:
         elements.append(img_hubs)
         elements.append(Paragraph(
-            "<b>Obrázek 5:</b> Jádro sítě (nejvýznamnější propojené huby). Velikost uzlu odpovídá stupni, "
-            "barva kategorii stránky (modrá = vláda/instituce, zelená = firmy, červená = politici, oranžová = televizní pořady).",
+            "<b>Obrázek 5:</b> Jádro sítě – TOP 57 propojených hubů rozlišených podle kategorie stránky.",
             caption_style
         ))
 
@@ -518,7 +517,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         "<b>Vizuální interpretace jádra:</b> Grafy potvrzují těsnou provázanost amerických institucí "
         "(<i>The White House</i>, <i>U.S. Army</i>, <i>FEMA</i>) na levé straně jádra a evropských institucí "
         "(<i>European Parliament</i>, <i>European Commission</i>) s politiky (<i>Barack Obama</i>, <i>Manfred Weber</i>, "
-        "<i>Joachim Herrmann</i>) napravo. Komerční stránka <i>Facebook</i> spojuje obě části jako vnější most.",
+        "<i>Joachim Herrmann</i>) napravo. Komerční stránka <i>Facebook</i> leží na okraji amerického jádra jako jediný zástupce své komunity – "
+        "roli hlavního mostu plní v celé síti, kde propojuje vládní instituce se 187 firmami, politiky i TV pořady.",
         body_style
     ))
 
@@ -529,12 +529,11 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     # =========================================================================
     elements.append(Paragraph("7.1 Makroskopická mapa celé sítě", h1_style))
 
-    img_whole = get_proportional_image(os.path.join(output_dir, "8_vizualizace_cele_site.png"), max_w=285, max_h=265)
+    img_whole = get_proportional_image(os.path.join(output_dir, "8_vizualizace_cele_site.png"), max_w=440, max_h=395)
     if img_whole:
         elements.append(img_whole)
         elements.append(Paragraph(
-            f"<b>Obrázek 7:</b> Globální mapa celé sítě ({fmt_int(stats_basic['n_nodes'])} uzlů a "
-            f"{fmt_int(stats_basic['n_edges'])} hran). Rozmístění a barvy odpovídají komunitám algoritmu Louvain.",
+            f"<b>Obrázek 7:</b> Celá síť ({fmt_int(stats_basic['n_nodes'])} uzlů, {fmt_int(stats_basic['n_edges'])} hran) – barvy odpovídají komunitám algoritmu Louvain.",
             caption_style
         ))
 
@@ -552,7 +551,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         bullet_style
     ))
     elements.append(Paragraph(
-        f"3. <b>Hierarchická modularita:</b> Průměrné shlukování &lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 3)} je více než "
+        f"3. <b>Hierarchická struktura:</b> Průměrné shlukování &lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 3)} je více než "
         "530× vyšší než v náhodné síti. Pokles <i>C(k)</i> s rostoucím stupněm ukazuje, že malé uzly tvoří husté lokální shluky, "
         "zatímco huby propojují různorodé skupiny.",
         bullet_style

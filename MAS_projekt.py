@@ -997,30 +997,44 @@ def visualize_whole_network(G: nx.Graph, df_target: pd.DataFrame,
 
     ax.scatter(node_x, node_y, c=node_colors, s=node_sizes, alpha=0.65, edgecolors='none')
 
-    # Popisky pro centra největších komunit
+    # Popisky pro centra největších komunit podle převažujícího tématu
+    comm_theme_rules = [
+        ({"Today Show", "Walmart"}, "Firmy a TV pořady"),
+        ({"U.S. Army", "The White House"}, "Vláda a armáda USA"),
+        ({"European Parliament", "European Commission"}, "Instituce a politici EU"),
+        ({"Martin Schulz", "Joachim Herrmann"}, "Němečtí politici"),
+        ({"FEMA Federal Emergency Management Agency", "CDC"}, "Federální agentury USA"),
+        ({"Anthony Albanese MP", "Malcolm Turnbull"}, "Austrálie: politika a úřady"),
+    ]
+
     for idx in range(min(6, num_major)):
         cx = radius_ring * np.cos(angles[idx])
         cy = radius_ring * np.sin(angles[idx])
-        comm_size = len(major_comms[idx])
+        comm_nodes = major_comms[idx]
+        comm_size = len(comm_nodes)
+        member_names = {
+            G.nodes[n].get('page_name') or (df_target.at[n, 'page_name'] if n in df_target.index else '')
+            for n in comm_nodes
+        }
+        label_title = f"Komunita {idx+1}"
+        for markers, title in comm_theme_rules:
+            if markers & member_names:
+                label_title = title
+                break
         ax.text(
-            cx, cy, f"Komunita {idx+1}\n({cz_nodes(comm_size)})",
+            cx, cy, f"{label_title}\n({cz_nodes(comm_size)})",
             ha='center', va='center',
-            fontsize=9.5, fontweight='bold',
+            fontsize=11, fontweight='bold',
             color='#1a202c',
             bbox=dict(boxstyle='round,pad=0.35', facecolor='white', alpha=0.90, edgecolor='#4a5568', linewidth=1.0),
             zorder=30
         )
 
-    ax.set_title(
-        f"Makroskopická mapa celé sítě Facebook (|V| = {fmt_int(G.number_of_nodes())}, |E| = {fmt_int(G.number_of_edges())})\n"
-        "(rozmístění a barvy odpovídají hlavním komunitám algoritmu Louvain)",
-        fontsize=14
-    )
     ax.axis('off')
     plt.tight_layout()
 
     chart_whole_path = os.path.join(output_dir, "8_vizualizace_cele_site.png")
-    plt.savefig(chart_whole_path, dpi=250)
+    plt.savefig(chart_whole_path, dpi=250, bbox_inches='tight', pad_inches=0.12)
     plt.close()
     print(f"[+] Globální vizualizace celé sítě uložena do: {chart_whole_path}")
 
