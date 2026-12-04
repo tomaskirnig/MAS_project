@@ -35,10 +35,10 @@
 | **Stupeň ($d$)** | Průměr $\langle d \rangle = \mathbf{15{,}20 \pm 26{,}41}$, medián **7,0**, min **1**, max **709** | Většina stránek má do 7 vazeb, maximum má *U.S. Army* (709) |
 | **Mocninný odhad (CCDF)** | $\alpha = \mathbf{3{,}19}$ (MLE pro $d \ge 56$, $n = 1\,105$), $D_{KS} = \mathbf{0{,}0216}$ | Konec distribuce sedí na mocninné rozdělení (Poisson má $D_{KS} = \mathbf{0{,}5297}$) |
 | **Souvislost** | **1 obří komponenta** (*Giant Component*, 100 % uzlů), $L = \mathbf{4{,}93}$, $D = \mathbf{13}$ | Plně propojený **malý svět** (*small-world*); 13 je **spodní odhad** ze vzorku 150 uzlů |
-| **Shlukování** | $C^{(2)} = \mathbf{0{,}3597}$ (36,0 %), $C^{(1)} = \mathbf{0{,}2323}$ (23,2 %) | **> 530× vyšší** než náhodný graf ($\approx H = 0{,}00068$); $C(d)$ klesá s rostoucím $d$ |
+| **Shlukování** | $C^{(2)} = \mathbf{0{,}3597}$ (36,0 %), $C^{(1)} = \mathbf{0{,}2323}$ (23,2 %) | **> 530× vyšší** než náhodný graf ($\approx H = 0{,}00068$); $CC = 0$ pro $d \le 1$ (průměr ze všech 22 470 uzlů) |
 
 * **Proč je průměr (15,20) víc než dvojnásobný oproti mediánu (7,0)?** Polovina stránek má 7 a méně sousedů, ale malá skupina hubů se stovkami vazeb táhne průměr vysoko nahoru.
-* **Proč shlukování $C(d)$ klesá se stupněm $d$?** Malé uzly ($d < 20$) mají $C \approx 0{,}40\text{–}0{,}50$ uvnitř uzavřených skupin; velké huby ($d > 150$) mají $C < 0{,}10$, protože propojují vzájemně nesouvisející skupiny.
+* **Proč shlukování $C(d)$ klesá se stupněm $d$?** Malé uzly ($d < 20$) mají $C \approx 0{,}40\text{–}0{,}50$ uvnitř uzavřených skupin; velké huby ($d > 150$) mají $C < 0{,}10$, protože propojují vzájemně nesouvisející skupiny. Vyšší rozptyl nad $d = 112$ je dán malým počtem uzlů (`< 10` uzlů pro stupeň).
 
 ---
 
@@ -51,7 +51,7 @@
 | **Closeness** | Převrácená průměrná vzdálenost ke všem | Odhad: vzorek 150 zdrojových uzlů | 1.–3. **The White House**, **The Obama White House**, **Facebook** (shodně **0,32258**) |
 | **PageRank** | Prestiž uzlu podle významu odkazujících | Přesně ($\alpha = 0{,}85$) | 1. **Facebook** (0,00133)<br>2. **Sir Peter Bottomley MP** (0,00121; d=174)<br>3. **Harish Rawat** (0,00106; d=44) |
 
-* **Klíčový kontrast:** *U.S. Army* má nejvyšší stupeň (709), ale není v TOP 10 Betweenness — její vazby zůstávají uvnitř armádních a vládních stránek USA. *Eigenvector centrality* se v kódu počítá pouze pro export do `.gexf`.
+* **Klíčový kontrast:** *U.S. Army* má nejvyšší stupeň (709), ale není v TOP 10 Betweenness — její vazby zůstávají uvnitř armádních a vládních stránek USA. Nulovou Betweenness má **4 990 uzlů (22,2 %)**, přes které nevede žádná nejkratší cesta mezi 250 vzorkovanými uzly. *Eigenvector centrality* se v kódu počítá pouze pro export do `.gexf`.
 
 ---
 
@@ -59,7 +59,7 @@
 
 | Metrika | 1. Louvain | 2. Label Propagation (LPA) |
 | :--- | :--- | :--- |
-| **Princip** | Víceúrovňová optimalizace modularity $Q$ | Lokální přebírání nejčastějšího štítku sousedů |
+| **Princip** | Víceúrovňová optimalizace modularity $Q$ (`resolution = 1`, `seed = 42`) | Lokální přebírání nejčastějšího štítku sousedů (`seed = 42`) |
 | **Modularita ($Q$)** | **0,8074** | **0,7340** |
 | **Počet komunit** | **60** | **1 411** |
 | **Max / Min velikost** | **3 830** / **6** uzlů | **3 080** / **2** uzly |
@@ -81,7 +81,7 @@
 ## 1.6 Přehled výstupů a grafů
 
 1. **Odevzdávaný PDF report a data:** `MAS1 analýza KIR0041.pdf` (7 stran), `output/vysledky_analyzy_report.md`, `output/analyza_data.json`.
-2. **Grafy distribucí:** `1_distribuce_stupnu.png` (histogram + log-log CCDF), `3_shlukovaci_efekt.png` ($C(d)$ lineárně i semilog-x), `4_distribuce_centralit.png`, `6_distribuce_komunit.png` *(pozn.: `2_komponenty_distribuce.png` záměrně neexistuje, protože síť má jedinou komponentu)*.
+2. **Grafy distribucí:** `1_distribuce_stupnu.png` (histogram + log-log CCDF), `3_shlukovaci_efekt.png` ($C(d)$ lineárně i semilog-x s rozlišením průměrů z `< 10` / `≥ 10` uzlů), `4_distribuce_centralit.png` (vč. `BC = 0: 22,2 %`), `6_distribuce_komunit.png` (společný log-log CCDF graf Louvain vs. LPA) *(pozn.: `2_komponenty_distribuce.png` záměrně neexistuje, protože síť má jedinou komponentu)*.
 3. **Vizualizace jádra a celé sítě:** `5_vizualizace_center_hubu.png` a `7_vizualizace_komunit.png` (totožný podgraf jádra 57 propojených hubů podle PageRanku – barva podle `page_type`, resp. Louvainu), `8_vizualizace_cele_site.png` (schématická komunitní mapa všech 22 470 uzlů se vzorkem 45 000 hran).
 4. **Export pro Gephi:** `output/facebook_network_full.gexf` (uzly se stupněm, všemi 5 centralitami i ID komunit).
 
@@ -110,7 +110,7 @@ Protože většina jejích sousedů leží uvnitř téže oblasti (armáda a vl�
 <details>
 <summary><b>4. Jak může být Harish Rawat (stupeň 44) třetí v PageRanku?</b></summary>
 
-PageRank nerozhoduje jen počet hran, ale vliv sousedů a to, na kolik dalších stránek tito sousedé odkazují. Uzavřená klika nebo napojení na důležité uzly s málo výstupy dává vysoké skóre i při nižším stupni.
+PageRank (v `pr2` uveden mezi centralitami vycházejícími ze stupňů) nehodnotí jen počet hran, ale vážený vliv sousedů dělený jejich stupněm ($\alpha = 0{,}85$). Uzavřená skupina nebo napojení na důležité uzly s málo odchozími vazbami dává vysoké skóre i při nižším stupni.
 </details>
 
 <details>
@@ -135,6 +135,26 @@ Dle `pr3` (slidy 4–5) $C^{(2)} = \frac{1}{n}\sum_i C_i$ přikládá stejnou v�
 <summary><b>8. Jak vznikl Obrázek 7 (celá síť)?</b></summary>
 
 Nejde o force-directed layout přes všech 22 470 uzlů (ten by byl nečitelný), ale o **schématické komunitní rozmístění**: 10 největších Louvain komunit na kružnici (zbytek na okraji) + vykreslení náhodného vzorku **45 000 hran** (z celkových 170 823) pro čitelnost meziskupinových vazeb.
+</details>
+
+<details>
+<summary><b>9. Jak vysvětlit CCDF, d_min = 56, MLE (α = 3,19) a D_KS = 0,0216 na Obr. 1?</b></summary>
+
+* **CCDF $F(d) = P(D \ge d)$:** Podíl stránek s **alespoň** $d$ sousedy — sčítání vyhlazuje šum u velkých stupňů (`pr8` vyžaduje pro power-law použít CCDF).
+* **Práh $d_{\min} = 56$ ($n = 1\,105$ uzlů):** Reálné sítě sledují mocninný zákon až na chvostu; skript zkusil prahy $2\text{–}100$ a vybral ten s nejmenší odchylkou $D_{KS}$.
+* **MLE + KS test (`pr9`):** Metoda maximální věrohodnosti odhadne $\alpha = 3{,}19$; Kolmogorovův–Smirnovův test $D_{KS} = \max_d |F_{\text{emp}} - F_{\text{theo}}| = 0{,}0216$ (2,2 % odchylka oproti 53,0 % u Poissonova rozdělení $D_{KS} = 0{,}5297$).
+</details>
+
+<details>
+<summary><b>10. Co znamenají tmavé vs. světlé body na Obr. 2 („Průměr z ≥ 10 uzlů“ vs. „&lt; 10 uzlů“)?</b></summary>
+
+Barva neříká velikost stupně $d$, ale **z kolika stránek** je daný bod $C(d)$ zprůměrován. Tmavé body = průměr z alespoň 10 stránek (spolehlivý trend až po $d = 112$), světlé body = průměr jen z 1–9 stránek (proto u vyšších stupňů roste rozptyl).
+</details>
+
+<details>
+<summary><b>11. Co přesně měří kategoriální asortativita r = 0,8206 v sekci 8.1?</b></summary>
+
+Přímo `pr10`: normalizovaná modularita $r = Q / Q_{\max} \in [-1, 1]$ spočítaná přes atribut `page_type`. Měří, o kolik více hran spojuje stránky stejné kategorie oproti náhodnému přepojení se zachováním stupňů (*homofilie*).
 </details>
 
 ---

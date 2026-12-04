@@ -1,7 +1,7 @@
 # Výsledky strukturální a komunitní analýzy sítě Facebook Large Page-Page Network
 **Předmět:** MAS1 (Metody analýzy sítí)  
 **Dataset:** Facebook Large Page-Page Network (`musae_facebook`)  
-**Datum generování:** 04.12.2026 11:22:29
+**Datum generování:** 04.12.2026 16:01:13
 
 ---
 
@@ -10,6 +10,7 @@
 - **Vrcholy:** Ověřené facebookové stránky ze 4 kategorií (`politician`, `government`, `company`, `tvshow`).
 - **Hrany:** Vzájemná označení „To se mi líbí“ (*mutual likes*) – neorientovaný nevážený graf. Ze zdrojových 171 002 hran bylo odstraněno 179 smyček (*self-loops*).
 - **Atributy:** Kategorie stránky (`page_type`) a příznaky z popisků stránek.
+- **Nástroje:** Python (NetworkX, SciPy, NumPy, Pandas), Matplotlib, ReportLab (PDF) a export GEXF pro Gephi.
 
 ---
 
@@ -33,7 +34,7 @@
 
 ### Interpretace distribuce stupňů a shlukovacího efektu
 1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \ge 56$, $n = 1 105$ uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\alpha = 3,19$ s Kolmogorovovou–Smirnovovou odchylkou $D_{KS} = 0,0216$ (oproti Poissonovu rozdělení s $D_{KS} = 0,5297$).
-2. **Shlukovací efekt $C(d)$:** Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \approx 0{,}40\text{–}0{,}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{,}10$), protože propojují vzájemně nesouvisející skupiny.
+2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \le 1$ je lokální koeficient $0$ (do průměru $C^{(2)}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \approx 0{,}40\text{–}0{,}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{,}10$), protože propojují vzájemně nesouvisející skupiny.
 
 ---
 
@@ -102,15 +103,15 @@
 
 ### Interpretace centralit
 - **Facebook (ID 701)** a **Barack Obama (ID 11003)** dominují v Betweenness Centrality a tvoří hlavní informační mosty mezi odlišnými částmi sítě.
-- V Degree Centrality vede **U.S. Army (ID 16895)** se 709 vazbami, ale v Betweenness se do první desítky nedostala — její vazby zůstávají převážně uvnitř armádních a vládních institucí.
+- V Degree Centrality vede **U.S. Army (ID 16895)** se 709 vazbami, ale v Betweenness se do první desítky nedostala — její vazby zůstávají převážně uvnitř armádních a vládních institucí. Nulovou Betweenness má **4 990 uzlů (22,2 %)**, přes které nevede žádná nejkratší cesta mezi 250 vzorkovanými uzly.
 
 ---
 
 ## 4. Analýza komunitní struktury (Krok 2.b)
 
 Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější metody jako Girvan–Newman $O(n^3)$ či CPM zde nejsou výpočetně vhodné):
-1. **Algoritmus Louvain:** Víceúrovňová hladová optimalizace modularity $Q$ ($O(n \log n)$).
-2. **Label Propagation (LPA):** Asynchronní šíření lokálních štítků mezi sousedy ($O(m)$).
+1. **Algoritmus Louvain (`resolution = 1`, `seed = 42`):** Víceúrovňová hladová optimalizace modularity $Q$ ($O(n \log n)$).
+2. **Label Propagation (LPA, `seed = 42`):** Asynchronní šíření lokálních štítků mezi sousedy ($O(m)$).
 
 | Metrika | Algoritmus 1: Louvain | Algoritmus 2: Label Propagation (LPA) |
 | :--- | :--- | :--- |
@@ -137,7 +138,7 @@ Všechny soubory jsou uloženy v adresáři `output/`:
 2. `3_shlukovaci_efekt.png` – Závislost shlukovacího koeficientu $C(d)$ na stupni $d$ (lineární a semilog-x).
 3. `4_distribuce_centralit.png` – Rozdělení četností jednotlivých měr centralit.
 4. `5_vizualizace_center_hubu.png` – Podgraf jádra TOP 57 propojených hubů (výběr podle PageRanku) podle kategorií stránek.
-5. `6_distribuce_komunit.png` – Porovnání distribuce velikostí komunit (Louvain vs. LPA).
+5. `6_distribuce_komunit.png` – Společný CCDF graf distribuce velikostí komunit (Louvain vs. LPA).
 6. `7_vizualizace_komunit.png` – Totožný podgraf jádra (TOP 57 hubů) obarvený podle komunit algoritmu Louvain.
 7. `8_vizualizace_cele_site.png` – Schématická komunitní vizualizace celé sítě (22 470 uzlů, vzorek 45 000 hran).
 8. `facebook_network_full.gexf` – Export sítě pro Gephi se všemi vypočtenými atributy.

@@ -267,7 +267,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         "Vrcholy reprezentují ověřené facebookové stránky ve 4 kategoriích: <b>politici</b> (<i>politician</i>), "
         "<b>vládní instituce</b> (<i>government</i>), <b>firmy a značky</b> (<i>company</i>) a <b>televizní pořady</b> (<i>tvshow</i>). "
         "Neorientované nevážené hrany představují vzájemná označení „To se mi líbí“ (<i>mutual likes</i>). "
-        "Ze zdrojových 171\u00a0002 hran bylo odstraněno 179 smyček (<i>self-loops</i>) pro korektní výpočet metrik.",
+        "Ze zdrojových 171\u00a0002 hran bylo odstraněno 179 smyček (<i>self-loops</i>) pro korektní výpočet metrik. "
+        "Analýza proběhla v jazyce Python (NetworkX, SciPy, NumPy, Pandas), grafy vznikly v Matplotlibu, PDF v ReportLabu a síť byla exportována do formátu GEXF pro Gephi.",
         body_style
     ))
 
@@ -348,17 +349,19 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(Paragraph(
         f"Průměrný lokální shlukovací koeficient činí <b><i>C</i><sup>(2)</sup> = {fmt_dec(stats_clust['avg_cc'], 4)}</b> "
         f"({fmt_dec(stats_clust['avg_cc']*100, 1)} %) a globální tranzitivita <b><i>C</i><sup>(1)</sup> = {fmt_dec(stats_clust['transitivity'], 4)}</b> "
-        f"({fmt_dec(stats_clust['transitivity']*100, 1)} %). Rozdíl je dán vahou uzlů: <i>C</i><sup>(2)</sup> více váží uzly s malým stupněm, kdežto <i>C</i><sup>(1)</sup> huby. "
+        f"({fmt_dec(stats_clust['transitivity']*100, 1)} %); vrcholům se stupněm <i>d</i> ≤ 1 byl přiřazen koeficient 0 (průměr zahrnuje všech {fmt_int(stats_basic['n_nodes'])} uzlů). "
+        f"Rozdíl plyne ze způsobu výpočtu: <i>C</i><sup>(2)</sup> dává stejnou váhu každému uzlu (převažují tedy početné malé uzly), "
+        f"zatímco <i>C</i><sup>(1)</sup> počítá přes všechny trojice a větší vliv v něm mají uzly s vysokým stupněm. "
         f"Oproti Erdősovu–Rényiho náhodnému grafu stejné hustoty (<i>C</i><sub>rand</sub> ≈ <i>H</i> = {fmt_dec(stats_basic['density'], 5)}) je shlukování "
         "více než <b>530× vyšší</b>, což dokládá silnou tendenci tvořit uzavřené trojice (trojúhelníky).",
         body_style
     ))
 
-    img_clust = get_proportional_image(os.path.join(output_dir, "3_shlukovaci_efekt.png"), max_w=505, max_h=170)
+    img_clust = get_proportional_image(os.path.join(output_dir, "3_shlukovaci_efekt.png"), max_w=505, max_h=165)
     if img_clust:
         elements.append(img_clust)
         elements.append(Paragraph(
-            "<b>Obrázek 2:</b> Shlukovací efekt <i>C(d)</i> v závislosti na stupni <i>d</i>. "
+            "<b>Obrázek 2:</b> Shlukovací efekt <i>C(d)</i> v závislosti na stupni <i>d</i> (tmavé body: průměr z ≥ 10 uzlů, světlé: z &lt; 10 uzlů). "
             "Vlevo: lineární měřítko s vyhlazeným trendem. Vpravo: logaritmická osa x zvýrazňující pokles shlukování u velkých hubů.",
             caption_style
         ))
@@ -422,7 +425,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(_make_table(make_top_rows(top_pr, "PageRank"), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#d62728', pad_v=2.2))
     elements.append(Spacer(1, 5))
 
-    img_cent = get_proportional_image(os.path.join(output_dir, "4_distribuce_centralit.png"), max_w=365, max_h=235)
+    img_cent = get_proportional_image(os.path.join(output_dir, "4_distribuce_centralit.png"), max_w=360, max_h=225)
     if img_cent:
         elements.append(img_cent)
         elements.append(Paragraph(
@@ -430,11 +433,14 @@ def build_pdf_report(stats_basic: Dict[str, Any],
             caption_style
         ))
 
+    bc_zero_cnt = int(centralities.get('bc_zero_count', 4990))
+    bc_zero_pct = float(centralities.get('bc_zero_pct', 22.21))
     elements.append(Paragraph("<b>Interpretace výsledků:</b>", body_style))
     elements.append(Paragraph(
-        "• <b>Rozdíl mezi Degree a Betweenness:</b> Stránka <i>U.S. Army</i> má nejvíce přímých vazeb (709), "
+        f"• <b>Rozdíl mezi Degree a Betweenness:</b> Stránka <i>U.S. Army</i> má nejvíce přímých vazeb (709), "
         "ale do první desítky Betweenness se nedostala – její kontakty leží převážně uvnitř armádních a vládních institucí. "
-        "V Betweenness naopak vedou <b>Facebook</b> (0,1118) a <b>Barack Obama</b> (0,0872), kteří propojují odlišné komunity.",
+        "V Betweenness naopak vedou <b>Facebook</b> (0,1118) a <b>Barack Obama</b> (0,0872), kteří propojují odlišné komunity; "
+        f"naopak <b>{fmt_int(bc_zero_cnt)} uzlů ({fmt_dec(bc_zero_pct, 1)} %)</b> má nulovou Betweenness (neleží na žádné nejkratší cestě mezi 250 vzorkovanými uzly).",
         bullet_style
     ))
     elements.append(Paragraph(
@@ -454,8 +460,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         "Protože exaktní či <i>O</i>(<i>n</i><sup>3</sup>) metody (např. Girvan–Newman, CPM) jsou pro 22\u00a0470 uzlů výpočetně nevhodné, porovnali jsme dva škálovatelné algoritmy:",
         body_style
     ))
-    elements.append(Paragraph("• <b>Algoritmus Louvain (<i>O</i>(<i>n</i> log <i>n</i>)):</b> Víceúrovňová hladová optimalizace modularity <i>Q</i>.", bullet_style))
-    elements.append(Paragraph("• <b>Label Propagation (LPA, <i>O</i>(<i>m</i>)):</b> Asynchronní lokální šíření nejčastějších štítků mezi sousedy.", bullet_style))
+    elements.append(Paragraph("• <b>Algoritmus Louvain (<i>O</i>(<i>n</i> log <i>n</i>), <i>resolution</i> = 1, <i>seed</i> = 42):</b> Víceúrovňová hladová optimalizace modularity <i>Q</i>.", bullet_style))
+    elements.append(Paragraph("• <b>Label Propagation (LPA, <i>O</i>(<i>m</i>), <i>seed</i> = 42):</b> Asynchronní lokální šíření nejčastějších štítků mezi sousedy.", bullet_style))
     elements.append(Spacer(1, 4))
 
     louv = communities.get('louvain', {})
@@ -473,11 +479,11 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(_make_table(comm_raw, [120, 95, 115, 177], [1, 2], th_style, td_style, td_center))
     elements.append(Spacer(1, 6))
 
-    img_comm = get_proportional_image(os.path.join(output_dir, "6_distribuce_komunit.png"), max_w=505, max_h=170)
+    img_comm = get_proportional_image(os.path.join(output_dir, "6_distribuce_komunit.png"), max_w=465, max_h=180)
     if img_comm:
         elements.append(img_comm)
         elements.append(Paragraph(
-            "<b>Obrázek 4:</b> Distribuce velikostí komunit seřazených sestupně podle počtu uzlů (vlevo Louvain s logaritmickou osou y, vpravo LPA v log-log měřítku).",
+            "<b>Obrázek 4:</b> Srovnání distribuce velikostí komunit obou algoritmů jako doplňková distribuční funkce CCDF (podíl komunit alespoň dané velikosti v log-log měřítku).",
             caption_style
         ))
 
@@ -505,7 +511,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_hubs:
         elements.append(img_hubs)
         elements.append(Paragraph(
-            "<b>Obrázek 5:</b> Jádro sítě – TOP 57 propojených hubů (výběr podle PageRanku) rozlišených podle kategorie stránky.",
+            "<b>Obrázek 5:</b> Jádro sítě – TOP 57 propojených hubů (výběr podle PageRanku; velikost uzlu = stupeň, barva = kategorie stránky).",
             caption_style
         ))
 
@@ -621,7 +627,9 @@ if __name__ == "__main__":
                 'top_deg': pd.DataFrame(data['top_deg']),
                 'top_bc': pd.DataFrame(data['top_bc']),
                 'top_cc': pd.DataFrame(data['top_cc']),
-                'top_pr': pd.DataFrame(data['top_pr'])
+                'top_pr': pd.DataFrame(data['top_pr']),
+                'bc_zero_count': data.get('stats_cent', {}).get('bc_zero_count', 4990),
+                'bc_zero_pct': data.get('stats_cent', {}).get('bc_zero_pct', 22.21)
             },
             communities=data['communities'],
             output_dir=args.output_dir,

@@ -24,6 +24,10 @@
     "avg_cc": 0.3597383824426949,
     "transitivity": 0.23232143653859755
   },
+  "stats_cent": {
+    "bc_zero_count": 4990,
+    "bc_zero_pct": 22.207387627948375
+  },
   "top_deg": [
     {
       "Pořadí": 1,

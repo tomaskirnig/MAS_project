@@ -176,7 +176,7 @@ def analyze_basic_properties(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     ax1.set_xscale('log')
     ax1.axvline(avg_degree, color='red', linestyle='--', linewidth=1.8, label=f'Průměr <d> ({fmt_dec(avg_degree, 1)})')
     ax1.axvline(median_degree, color='green', linestyle=':', linewidth=1.8, label=f'Medián ({fmt_dec(median_degree, 1)})')
-    ax1.set_title("Distribuce stupňů vrcholů (logaritmická osa x)")
+    ax1.set_title("Histogram stupňů")
     ax1.set_xlabel("Stupeň vrcholu d (log měřítko)")
     ax1.set_ylabel("Počet vrcholů")
     ax1.legend()
@@ -195,7 +195,7 @@ def analyze_basic_properties(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
                 label=rf'Práh $d_{{min}} = {best_xmin}$ ($n = {fmt_int(best_tail_n)}$)')
     ax2.set_xscale('log')
     ax2.set_yscale('log')
-    ax2.set_title(f"Doplňková distribuční funkce CCDF (log-log, α = {fmt_dec(best_alpha, 2)})")
+    ax2.set_title(f"CCDF (log-log, α = {fmt_dec(best_alpha, 2)})")
     ax2.set_xlabel("Stupeň vrcholu d (log)")
     ax2.set_ylabel("CCDF F(d) = P(D ≥ d) (log)")
     ax2.grid(True, which="both", ls="--", alpha=0.4)
@@ -311,30 +311,38 @@ def analyze_clustering(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
 
     deg_d = sorted(degree_to_cc.keys())
     avg_cc_d = [np.mean(degree_to_cc[d]) for d in deg_d]
+    counts_d = [len(degree_to_cc[d]) for d in deg_d]
 
-    # Vykreslení shlukovacího efektu
+    deg_arr = np.array(deg_d)
+    cc_arr = np.array(avg_cc_d)
+    mask_ge10 = np.array(counts_d) >= 10
+    mask_lt10 = ~mask_ge10
+
+    # Vykreslení shlukovacího efektu (s rozlišením stupňů s >= 10 vs. < 10 uzly)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
     s_cc = pd.Series(avg_cc_d, index=deg_d)
     trend_cc = s_cc.rolling(window=9, min_periods=1, center=True).mean()
 
-    # Lineární graf: scatter bodů s vyhlazenou trendovou křivkou
-    ax1.scatter(deg_d, avg_cc_d, color='#9467bd', alpha=0.45, s=25, edgecolors='none', label='Naměřené hodnoty C(d)')
-    ax1.plot(deg_d, trend_cc, color='#4a148c', linewidth=2.5, label='Vyhlazený trend (klouzavý průměr)')
+    # Lineární graf: scatter bodů s rozlišením četnosti a vyhlazenou trendovou křivkou
+    ax1.scatter(deg_arr[mask_lt10], cc_arr[mask_lt10], color='#b8a9c9', alpha=0.60, s=22, edgecolors='none', label='Průměr z < 10 uzlů')
+    ax1.scatter(deg_arr[mask_ge10], cc_arr[mask_ge10], color='#6a1b9a', alpha=0.80, s=26, edgecolors='none', label='Průměr z ≥ 10 uzlů')
+    ax1.plot(deg_d, trend_cc, color='#38006b', linewidth=2.2, label='Vyhlazený trend (klouzavý průměr)')
     ax1.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 3)})')
-    ax1.set_title("Shlukovací efekt: C(d) vůči stupni d (lineární měřítko)")
+    ax1.set_title("Lineární měřítko")
     ax1.set_xlabel("Stupeň vrcholu d")
     ax1.set_ylabel("Průměrný shlukovací koeficient C(d)")
     ax1.legend()
     ax1.grid(True, ls="--", alpha=0.4)
 
     # Semilog-x graf: přehledný pokles C(d) od malých stupňů k velkým hubům
-    ax2.scatter(deg_d, avg_cc_d, color='#9467bd', alpha=0.45, s=25, edgecolors='none', label='Naměřené hodnoty C(d)')
-    ax2.plot(deg_d, trend_cc, color='#4a148c', linewidth=2.5, label='Vyhlazený trend (klouzavý průměr)')
+    ax2.scatter(deg_arr[mask_lt10], cc_arr[mask_lt10], color='#b8a9c9', alpha=0.60, s=22, edgecolors='none', label='Průměr z < 10 uzlů')
+    ax2.scatter(deg_arr[mask_ge10], cc_arr[mask_ge10], color='#6a1b9a', alpha=0.80, s=26, edgecolors='none', label='Průměr z ≥ 10 uzlů')
+    ax2.plot(deg_d, trend_cc, color='#38006b', linewidth=2.2, label='Vyhlazený trend (klouzavý průměr)')
     ax2.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 3)})')
     ax2.set_xscale('log')
     ax2.set_ylim(-0.02, 1.02)
-    ax2.set_title("Shlukovací efekt: C(d) vůči d (logaritmická osa x)")
+    ax2.set_title("Logaritmická osa x")
     ax2.set_xlabel("Stupeň vrcholu d (log)")
     ax2.set_ylabel("Průměrný shlukovací koeficient C(d)")
     ax2.grid(True, which="both", ls="--", alpha=0.4)
@@ -392,7 +400,10 @@ def analyze_centralities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     t0 = time.time()
     print(f"[*] Vypočítávám Betweenness Centrality (aproximace se vzorkem {sample_bc} pivotů)...")
     between_cent = nx.betweenness_centrality(G, k=sample_bc, seed=42, normalized=True)
+    bc_zero_count = sum(1 for v in between_cent.values() if v == 0.0)
+    bc_zero_pct = (bc_zero_count / G.number_of_nodes()) * 100.0
     print(f"[*] Betweenness Centrality hotova za {time.time()-t0:.2f} s")
+    print(f"[*] Uzly s nulovou Betweenness (ve vzorku): {bc_zero_count:,} ({bc_zero_pct:.2f} %)")
 
     # 5. Closeness Centrality (odhad ze vzorku náhodných zdrojových uzlů pro celou síť)
     t0 = time.time()
@@ -467,6 +478,13 @@ def analyze_centralities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     axes[1, 0].set_title("Betweenness Centrality (log četnost)")
     axes[1, 0].set_xlabel("Hodnota centrality")
     axes[1, 0].set_ylabel("Počet vrcholů")
+    axes[1, 0].text(
+        0.97, 0.93,
+        f"BC = 0: {fmt_int(bc_zero_count)} uzlů ({fmt_dec(bc_zero_pct, 1)} %)",
+        transform=axes[1, 0].transAxes,
+        ha='right', va='top', fontsize=10,
+        bbox=dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.92, edgecolor='#cbd5e0')
+    )
 
     axes[1, 1].hist(list(closeness_cent.values()), bins=50, color='#d62728', edgecolor='black', alpha=0.7)
     axes[1, 1].set_title("Closeness Centrality (četnost)")
@@ -488,7 +506,9 @@ def analyze_centralities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
         "top_pr": top_pr,
         "top_bc": top_bc,
         "top_cc": top_cc,
-        "top_ec": top_ec
+        "top_ec": top_ec,
+        "bc_zero_count": int(bc_zero_count),
+        "bc_zero_pct": float(bc_zero_pct)
     }
 
 
@@ -736,7 +756,6 @@ def visualize_network_hubs(G: nx.Graph, df_target: pd.DataFrame,
     ]
     ax.legend(handles=legend_elements, loc='lower left', frameon=True, fontsize=10)
 
-    ax.set_title(f"Jádro sítě – TOP {subG.number_of_nodes()} propojených hubů\n(velikost uzlu = stupeň v síti, barva = kategorie stránky)", fontsize=14)
     ax.axis('off')
     ax.margins(0.08)
 
@@ -806,25 +825,34 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
         for n in comm_nodes:
             node_to_lpa[n] = comm_id
 
-    # Vykreslení distribuce velikostí komunit
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+    # Vykreslení distribuce velikostí komunit jako společná CCDF (Louvain vs. LPA)
+    from matplotlib.ticker import FuncFormatter
+    fig, ax = plt.subplots(figsize=(10.5, 4.6))
 
-    # Louvain distribuce velikostí
-    ax1.plot(range(1, len(louvain_sizes_sorted) + 1), louvain_sizes_sorted, 'o-', color='#1f77b4', markersize=4)
-    ax1.set_title(f"Louvain: pořadí vs. velikost komunity (Q = {fmt_dec(louvain_modularity, 3)})")
-    ax1.set_xlabel("Pořadí komunity (podle velikosti)")
-    ax1.set_ylabel("Počet uzlů v komunitě")
-    ax1.set_yscale('log')
-    ax1.grid(True, which="both", ls="--", alpha=0.5)
+    def compute_comm_ccdf(sizes_list):
+        u, c = np.unique(sizes_list, return_counts=True)
+        ccdf_pct = (np.cumsum(c[::-1])[::-1] / len(sizes_list)) * 100.0
+        return u, ccdf_pct
 
-    # LPA distribuce velikostí
-    ax2.plot(range(1, len(lpa_sizes_sorted) + 1), lpa_sizes_sorted, 's-', color='#2ca02c', markersize=3, alpha=0.7)
-    ax2.set_title(f"Label Propagation: pořadí vs. velikost komunity (Q = {fmt_dec(lpa_modularity, 3)})")
-    ax2.set_xlabel("Pořadí komunity (podle velikosti)")
-    ax2.set_ylabel("Počet uzlů v komunitě (log)")
-    ax2.set_yscale('log')
-    ax2.set_xscale('log')
-    ax2.grid(True, which="both", ls="--", alpha=0.5)
+    louv_u, louv_ccdf = compute_comm_ccdf(louvain_sizes)
+    lpa_u, lpa_ccdf = compute_comm_ccdf(lpa_sizes)
+
+    ax.plot(louv_u, louv_ccdf, color='#1f77b4', linewidth=2.2, drawstyle='steps-post',
+            label=f'Louvain ({len(louvain_comm)} komunit, Q = {fmt_dec(louvain_modularity, 4)})')
+    ax.scatter([louv_u[-1]], [louv_ccdf[-1]], color='#1f77b4', s=28, zorder=5)
+
+    ax.plot(lpa_u, lpa_ccdf, color='#d95f02', linewidth=2.2, linestyle='--', drawstyle='steps-post',
+            label=f'Label Propagation ({fmt_int(len(lpa_comm))} komunit, Q = {fmt_dec(lpa_modularity, 4)})')
+    ax.scatter([lpa_u[-1]], [lpa_ccdf[-1]], color='#d95f02', s=28, zorder=5)
+
+    ax.set_xscale('log')
+    ax.set_yscale('log')
+    ax.set_xlabel("Velikost komunity (počet uzlů, log)")
+    ax.set_ylabel("Podíl komunit alespoň této velikosti (%, log)")
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{int(round(y))} %" if y >= 1 else f"{y:g} %".replace(".", ",")))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: fmt_int(int(x)) if x >= 1 else str(x)))
+    ax.grid(True, which="both", ls="--", alpha=0.45)
+    ax.legend(loc='lower left', frameon=True, fontsize=10.5)
 
     plt.tight_layout()
     chart_path = os.path.join(output_dir, "6_distribuce_komunit.png")
@@ -882,7 +910,6 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     ]
     ax.legend(handles=legend_elements, loc='lower left', frameon=True, fontsize=10, title='Komunity v jádru (Louvain)')
 
-    ax.set_title(f"Komunitní struktura jádra sítě – Louvain (TOP {subG.number_of_nodes()} propojených hubů)", fontsize=14)
     ax.axis('off')
     ax.margins(0.08)
 
@@ -1111,6 +1138,10 @@ def generate_summary_report(stats_basic: Dict[str, Any],
             "avg_cc": stats_clust["avg_cc"],
             "transitivity": stats_clust["transitivity"]
         },
+        "stats_cent": {
+            "bc_zero_count": int(centralities.get("bc_zero_count", 4990)),
+            "bc_zero_pct": float(centralities.get("bc_zero_pct", 22.21))
+        },
         "top_deg": centralities["top_deg"].to_dict(orient="records"),
         "top_bc": centralities["top_bc"].to_dict(orient="records"),
         "top_cc": centralities["top_cc"].to_dict(orient="records"),
@@ -1158,6 +1189,7 @@ def generate_summary_report(stats_basic: Dict[str, Any],
 - **Vrcholy:** Ověřené facebookové stránky ze 4 kategorií (`politician`, `government`, `company`, `tvshow`).
 - **Hrany:** Vzájemná označení „To se mi líbí“ (*mutual likes*) – neorientovaný nevážený graf. Ze zdrojových 171 002 hran bylo odstraněno 179 smyček (*self-loops*).
 - **Atributy:** Kategorie stránky (`page_type`) a příznaky z popisků stránek.
+- **Nástroje:** Python (NetworkX, SciPy, NumPy, Pandas), Matplotlib, ReportLab (PDF) a export GEXF pro Gephi.
 
 ---
 
@@ -1181,7 +1213,7 @@ def generate_summary_report(stats_basic: Dict[str, Any],
 
 ### Interpretace distribuce stupňů a shlukovacího efektu
 1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \\ge {xmin_val}$, $n = {fmt_int(tail_n_val)}$ uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\\alpha = {alpha_str}$ s Kolmogorovovou–Smirnovovou odchylkou $D_{{KS}} = {ks_str}$ (oproti Poissonovu rozdělení s $D_{{KS}} = {pois_ks_str}$).
-2. **Shlukovací efekt $C(d)$:** Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \\approx 0{{,}}40\\text{{–}}0{{,}}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{{,}}10$), protože propojují vzájemně nesouvisející skupiny.
+2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \\le 1$ je lokální koeficient $0$ (do průměru $C^{{(2)}}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \\approx 0{{,}}40\\text{{–}}0{{,}}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{{,}}10$), protože propojují vzájemně nesouvisející skupiny.
 
 ---
 
@@ -1210,15 +1242,15 @@ def generate_summary_report(stats_basic: Dict[str, Any],
 
 ### Interpretace centralit
 - **Facebook (ID 701)** a **Barack Obama (ID 11003)** dominují v Betweenness Centrality a tvoří hlavní informační mosty mezi odlišnými částmi sítě.
-- V Degree Centrality vede **U.S. Army (ID 16895)** se 709 vazbami, ale v Betweenness se do první desítky nedostala — její vazby zůstávají převážně uvnitř armádních a vládních institucí.
+- V Degree Centrality vede **U.S. Army (ID 16895)** se 709 vazbami, ale v Betweenness se do první desítky nedostala — její vazby zůstávají převážně uvnitř armádních a vládních institucí. Nulovou Betweenness má **{fmt_int(centralities.get('bc_zero_count', 4990))} uzlů ({fmt_dec(centralities.get('bc_zero_pct', 22.21), 1)} %)**, přes které nevede žádná nejkratší cesta mezi 250 vzorkovanými uzly.
 
 ---
 
 ## 4. Analýza komunitní struktury (Krok 2.b)
 
 Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější metody jako Girvan–Newman $O(n^3)$ či CPM zde nejsou výpočetně vhodné):
-1. **Algoritmus Louvain:** Víceúrovňová hladová optimalizace modularity $Q$ ($O(n \\log n)$).
-2. **Label Propagation (LPA):** Asynchronní šíření lokálních štítků mezi sousedy ($O(m)$).
+1. **Algoritmus Louvain (`resolution = 1`, `seed = 42`):** Víceúrovňová hladová optimalizace modularity $Q$ ($O(n \\log n)$).
+2. **Label Propagation (LPA, `seed = 42`):** Asynchronní šíření lokálních štítků mezi sousedy ($O(m)$).
 
 | Metrika | Algoritmus 1: Louvain | Algoritmus 2: Label Propagation (LPA) |
 | :--- | :--- | :--- |
@@ -1245,7 +1277,7 @@ Všechny soubory jsou uloženy v adresáři `{output_dir}/`:
 2. `3_shlukovaci_efekt.png` – Závislost shlukovacího koeficientu $C(d)$ na stupni $d$ (lineární a semilog-x).
 3. `4_distribuce_centralit.png` – Rozdělení četností jednotlivých měr centralit.
 4. `5_vizualizace_center_hubu.png` – Podgraf jádra TOP 57 propojených hubů (výběr podle PageRanku) podle kategorií stránek.
-5. `6_distribuce_komunit.png` – Porovnání distribuce velikostí komunit (Louvain vs. LPA).
+5. `6_distribuce_komunit.png` – Společný CCDF graf distribuce velikostí komunit (Louvain vs. LPA).
 6. `7_vizualizace_komunit.png` – Totožný podgraf jádra (TOP 57 hubů) obarvený podle komunit algoritmu Louvain.
 7. `8_vizualizace_cele_site.png` – Schématická komunitní vizualizace celé sítě (22 470 uzlů, vzorek 45 000 hran).
 8. `facebook_network_full.gexf` – Export sítě pro Gephi se všemi vypočtenými atributy.
