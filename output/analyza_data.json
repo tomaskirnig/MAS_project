@@ -8,7 +8,11 @@
     "median_degree": 7.0,
     "min_degree": 1,
     "max_degree": 709,
-    "power_law_gamma": 2.282036037599733
+    "power_law_alpha": 3.1941741887695208,
+    "power_law_xmin": 56,
+    "power_law_tail_n": 1105,
+    "power_law_ks": 0.02158138400953935,
+    "poisson_ks": 0.529744666224537
   },
   "stats_conn": {
     "n_components": 1,
@@ -18,8 +22,7 @@
   },
   "stats_clust": {
     "avg_cc": 0.3597383824426949,
-    "transitivity": 0.23232143653859755,
-    "clustering_alpha": 0.6958917027442194
+    "transitivity": 0.23232143653859755
   },
   "top_deg": [
     {
@@ -374,8 +377,6 @@
     "cat_assortativity": 0.8206200407380531,
     "gov_internal_pct": 84.29015544041451,
     "pol_internal_pct": 76.72517782122208,
-    "louvain_purity_pct": 68.84290164663996,
-    "louvain_nmi": 0.2599505030837601,
     "top1_company_pct": 65.2219321148825,
     "top1_tvshow_pct": 33.23759791122715
   }

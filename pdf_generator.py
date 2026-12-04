@@ -224,13 +224,16 @@ def build_pdf_report(stats_basic: Dict[str, Any],
 
     elements = []
 
-    gamma_val = stats_basic.get('power_law_gamma', 2.28)
-    alpha_val = stats_clust.get('clustering_alpha', 0.70)
+    alpha_val = stats_basic.get('power_law_alpha', 3.19)
+    xmin_val = int(stats_basic.get('power_law_xmin', 56))
+    tail_n_val = int(stats_basic.get('power_law_tail_n', 1105))
+    ks_val = stats_basic.get('power_law_ks', 0.0216)
+    pois_ks_val = stats_basic.get('poisson_ks', 0.5297)
 
     # =========================================================================
     # STRANA 1: ÚVOD, METADATA, DATASET, ZÁKLADNÍ VLASTNOSTI
     # =========================================================================
-    elements.append(Paragraph("MAS1: Metody analýzy sítí – Analýza komplexní sítě", title_style))
+    elements.append(Paragraph("MAS1: Analýza komplexní sítě", title_style))
     elements.append(Paragraph("Strukturální a komunitní analýza sítě Facebook Large Page-Page Network", subtitle_style))
     elements.append(HRFlowable(width="100%", thickness=1.2, color=colors.HexColor('#1a365d'), spaceAfter=8))
 
@@ -273,11 +276,11 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         ["Metrika sítě", "Značení", "Naměřená hodnota", "Význam a interpretace"],
         ["Počet vrcholů", "|V|", fmt_int(stats_basic['n_nodes']), "Celkový počet analyzovaných facebookových stránek"],
         ["Počet hran", "|E|", fmt_int(stats_basic['n_edges']), "Celkový počet vzájemných propojení"],
-        ["Hustota sítě (density)", "ρ", fmt_dec(stats_basic['density'], 6), f"Velmi řídká síť (existuje jen {fmt_dec(stats_basic['density']*100, 3)} % možných hran)"],
-        ["Průměrný stupeň", "&lt;<i>k</i>&gt;", f"{fmt_dec(stats_basic['avg_degree'], 2)} ± {fmt_dec(stats_basic['std_degree'], 2)}", "Průměrná stránka má zhruba 15 přímých vazeb"],
-        ["Medián stupně", "<i>k</i><sub>med</sub>", fmt_dec(stats_basic['median_degree'], 1), "Polovina stránek má 7 a méně propojení (silná asymetrie)"],
-        ["Minimální stupeň", "<i>k</i><sub>min</sub>", fmt_int(stats_basic['min_degree']), "Nejméně propojený uzel sítě"],
-        ["Maximální stupeň (hub)", "<i>k</i><sub>max</sub>", fmt_int(stats_basic['max_degree']), f"Nejpropojenější uzel (<i>U.S. Army</i> se {fmt_int(stats_basic['max_degree'])} propojeními)"],
+        ["Hustota sítě (density)", "<i>H</i>", fmt_dec(stats_basic['density'], 6), f"Velmi řídká síť (existuje jen {fmt_dec(stats_basic['density']*100, 3)} % možných hran)"],
+        ["Průměrný stupeň", "&lt;<i>d</i>&gt;", f"{fmt_dec(stats_basic['avg_degree'], 2)} ± {fmt_dec(stats_basic['std_degree'], 2)}", "Průměrná stránka má zhruba 15 přímých vazeb"],
+        ["Medián stupně", "<i>d</i><sub>med</sub>", fmt_dec(stats_basic['median_degree'], 1), "Polovina stránek má 7 a méně propojení (silná asymetrie)"],
+        ["Minimální stupeň", "<i>d</i><sub>min</sub>", fmt_int(stats_basic['min_degree']), "Nejméně propojený uzel sítě"],
+        ["Maximální stupeň (hub)", "<i>d</i><sub>max</sub>", fmt_int(stats_basic['max_degree']), f"Nejpropojenější uzel (<i>U.S. Army</i> se {fmt_int(stats_basic['max_degree'])} propojeními)"],
     ]
     elements.append(_make_table(basic_raw, [115, 48, 105, 239], [1, 2], th_style, td_style, td_center))
     elements.append(Spacer(1, 6))
@@ -300,22 +303,21 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         elements.append(img_deg)
         elements.append(Paragraph(
             "<b>Obrázek 1:</b> Distribuce stupňů vrcholů. Vlevo: histogram s logaritmickým dělením osy x. "
-            "Vpravo: log-log měřítko s proloženou přímkou mocninného zákona.",
+            "Vpravo: doplňková distribuční funkce CCDF <i>F(d) = P(D ≥ d)</i> v log-log měřítku s odhadem mocninného rozdělení (MLE).",
             caption_style
         ))
 
     elements.append(Paragraph(
-        "<b>Mocninný zákon (power-law):</b> Zatímco běžné veličiny (např. tělesná výška) se řídí normálním rozdělením kolem průměru, "
-        "komplexní sítě sledují mocninný zákon <i>P(k)</i> ~ <i>k</i><sup>−γ</sup>. "
-        "Rozdělení je silně pravostranně zešikmené (<i>heavy-tail</i>): většina stránek má jen několik vazeb, ale malá skupina hubů "
+        "<b>Mocninné rozdělení (power-law):</b> Zatímco běžné veličiny nebo náhodný graf (Poissonovo rozdělení) se soustředí kolem průměru, "
+        "distribuce stupňů v této síti je silně pravostranně zešikmená (<i>heavy-tail</i>): většina stránek má jen několik vazeb, ale malá skupina hubů "
         "(<i>U.S. Army</i>, <i>The White House</i>, <i>Facebook</i>) jich má stovky.",
         body_style
     ))
     elements.append(Paragraph(
-        f"<b>Bezškálovost (graf vpravo):</b> V log-log měřítku data pro vyšší stupně (pro <i>k</i> od 5 do 200) "
-        f"dobře sledují přímku se směrnicí <b>γ ≈ {fmt_dec(gamma_val, 2)}</b>. "
-        "To potvrzuje bezškálovou (<i>scale-free</i>) strukturu sítě, která vzniká preferenčním připojováním – "
-        "nové stránky přednostně odkazují na již zavedené autority.",
+        f"<b>Odhad přes CCDF a test dobré shody (KS):</b> Odhad metodou maximální věrohodnosti (MLE) nad chvostem doplňkové distribuční funkce CCDF "
+        f"(pro <i>d</i> ≥ {xmin_val}, <i>n</i> = {fmt_int(tail_n_val)} uzlů) dává mocninný exponent <b>α ≈ {fmt_dec(alpha_val, 2)}</b> s velmi nízkou "
+        f"Kolmogorovovou–Smirnovovou odchylkou <b><i>D</i><sub>KS</sub> = {fmt_dec(ks_val, 4)}</b> (oproti Poissonovu rozdělení s <i>D</i><sub>KS</sub> = {fmt_dec(pois_ks_val, 4)}). "
+        "To potvrzuje bezškálový charakter konce distribuce vzniklý preferenčním připojováním k zavedeným stránkám.",
         body_style
     ))
 
@@ -323,16 +325,16 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     conn_raw = [
         ["Metrika souvislosti", "Naměřená hodnota", "Interpretace a význam v síti"],
         ["Počet souvislých komponent", fmt_int(stats_conn['n_components']), "Síť je 100% souvislá, netvoří izolované ostrovy"],
-        ["Velikost hlavní komponenty (LCC)", cz_nodes(stats_conn['largest_component_size']), f"Všech {fmt_int(stats_conn['largest_component_size'])} stránek je vzájemně propojeno"],
-        ["Odhad průměrné délky cesty (&lt;<i>d</i>&gt;)", f"{fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku", "Vlastnost malého světa (<i>Small-World</i>)"],
-        ["Odhad průměru sítě (diameter)", f"{fmt_int(stats_conn['approx_diameter'])} kroků", "Největší zjištěná nejkratší vzdálenost ve vzorku 150 uzlů"]
+        ["Obří komponenta (Giant Component)", cz_nodes(stats_conn['largest_component_size']), f"Všech {fmt_int(stats_conn['largest_component_size'])} stránek je vzájemně propojeno"],
+        ["Odhad průměrné vzdálenosti (<i>L</i>)", f"{fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku", "Vlastnost malého světa (<i>Small-World</i>, <i>L</i> ≈ log <i>n</i> / log &lt;<i>d</i>&gt;)"],
+        ["Odhad průměru sítě (<i>D</i>, diameter)", f"{fmt_int(stats_conn['approx_diameter'])} kroků", "Největší zjištěná nejkratší vzdálenost ve vzorku 150 uzlů"]
     ]
     elements.append(_make_table(conn_raw, [165, 95, 247], [1], th_style, td_style, td_center))
     elements.append(Spacer(1, 6))
 
     elements.append(Paragraph(
         f"<b>Interpretace:</b> Navzdory velkému rozsahu sítě a nízké hustotě ({fmt_dec(stats_basic['density']*100, 2)} %) "
-        f"dělí dvě náhodné stránky v průměru necelých <b>5 kliknutí</b> (&lt;<i>d</i>&gt; = {fmt_dec(stats_conn['avg_path_length_est'], 2)}). "
+        f"dělí dvě náhodné stránky v průměru necelých <b>5 kliknutí</b> (<i>L</i> = {fmt_dec(stats_conn['avg_path_length_est'], 2)}). "
         "To potvrzuje fenomén malého světa, kde centrální huby fungují jako zkratky mezi vzdálenými částmi sítě.",
         body_style
     ))
@@ -344,11 +346,11 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     # =========================================================================
     elements.append(Paragraph("4. Shlukovací koeficient a shlukovací efekt", h1_style))
     elements.append(Paragraph(
-        f"Průměrný shlukovací koeficient sítě činí <b>&lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 4)}</b> "
-        f"({fmt_dec(stats_clust['avg_cc']*100, 1)} %) a globální tranzitivita je <b>{fmt_dec(stats_clust['transitivity'], 4)}</b> "
-        f"({fmt_dec(stats_clust['transitivity']*100, 1)} %). V Erdősově–Rényiho náhodném grafu stejné hustoty by shlukování "
-        f"odpovídalo hodnotě <i>CC</i><sub>rand</sub> ≈ {fmt_dec(stats_basic['density'], 5)}. Naměřená hodnota je tedy více než "
-        "<b>530× vyšší než v náhodné síti</b>, což dokládá silnou tendenci stránek tvořit uzavřené trojice (trojúhelníky).",
+        f"Průměrný lokální shlukovací koeficient činí <b><i>C</i><sup>(2)</sup> = {fmt_dec(stats_clust['avg_cc'], 4)}</b> "
+        f"({fmt_dec(stats_clust['avg_cc']*100, 1)} %) a globální tranzitivita <b><i>C</i><sup>(1)</sup> = {fmt_dec(stats_clust['transitivity'], 4)}</b> "
+        f"({fmt_dec(stats_clust['transitivity']*100, 1)} %). Rozdíl je dán vahou uzlů: <i>C</i><sup>(2)</sup> více váží uzly s malým stupněm, kdežto <i>C</i><sup>(1)</sup> huby. "
+        f"Oproti Erdősovu–Rényiho náhodnému grafu stejné hustoty (<i>C</i><sub>rand</sub> ≈ <i>H</i> = {fmt_dec(stats_basic['density'], 5)}) je shlukování "
+        "více než <b>530× vyšší</b>, což dokládá silnou tendenci tvořit uzavřené trojice (trojúhelníky).",
         body_style
     ))
 
@@ -356,30 +358,33 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_clust:
         elements.append(img_clust)
         elements.append(Paragraph(
-            "<b>Obrázek 2:</b> Shlukovací efekt <i>C(k)</i> v závislosti na stupni <i>k</i>. "
-            "Vlevo: bodový graf s vyhlazeným trendem. Vpravo: log-log měřítko zachycující hierarchický pokles.",
+            "<b>Obrázek 2:</b> Shlukovací efekt <i>C(d)</i> v závislosti na stupni <i>d</i>. "
+            "Vlevo: lineární měřítko s vyhlazeným trendem. Vpravo: logaritmická osa x zvýrazňující pokles shlukování u velkých hubů.",
             caption_style
         ))
 
     elements.append(Paragraph("<b>Interpretace shlukovacího efektu:</b>", body_style))
     elements.append(Paragraph(
-        "• <b>Malé uzly (<i>k</i> &lt; 20):</b> Mají vysoké shlukování (<i>C</i> ≈ 0,40–0,50). "
+        "• <b>Malé uzly (<i>d</i> &lt; 20):</b> Mají vysoké shlukování (<i>C</i> ≈ 0,40–0,50). "
         "Patří do semknutých lokálních komunit (např. regionálních politiků), kde je většina sousedů propojena i mezi sebou.",
         bullet_style
     ))
     elements.append(Paragraph(
-        "• <b>Velké huby (<i>k</i> &gt; 150):</b> Vykazují výrazný pokles shlukování (<i>C</i> &lt; 0,10), "
+        "• <b>Velké huby (<i>d</i> &gt; 150):</b> Vykazují výrazný pokles shlukování (<i>C</i> &lt; 0,10), "
         "protože propojují navzájem nesouvisející skupiny (armádu, firmy, zahraniční politiky).",
         bullet_style
     ))
     elements.append(Paragraph(
-        f"Naměřený pokles shlukování (<b><i>C(k)</i> ~ <i>k</i><sup>−{fmt_dec(alpha_val, 2)}</sup></b>) ukazuje, "
-        "že síť má hierarchickou strukturu: malé stránky drží v těsných skupinách, které nahoře propojují velké huby.",
+        "Zřetelný klesající trend <i>C(d)</i> ukazuje, že malé stránky drží v těsných lokálních skupinách, zatímco velké huby slouží jako meziskupinové mosty.",
         body_style
     ))
 
     elements.append(Paragraph("5. Analýza centralit", h1_style))
-    elements.append(Paragraph("Centralita hodnotí strukturální význam uzlu ze čtyř různých hledisek:", body_style))
+    elements.append(Paragraph(
+        "Centralita hodnotí strukturální význam uzlu ze čtyř hledisek (Degree a PageRank jsou spočteny přesně; "
+        "výpočetně náročné cestovní centrality Betweenness a Closeness jsou odhadnuty ze vzorku 250, resp. 150 náhodných zdrojových uzlů):",
+        body_style
+    ))
     elements.append(Paragraph("• <b>Degree Centrality:</b> Počet přímých sousedů (okamžitá popularita a přímý dosah).", bullet_style))
     elements.append(Paragraph("• <b>Betweenness Centrality:</b> Podíl nejkratších cest procházejících uzlem (role informačního mostu).", bullet_style))
     elements.append(Paragraph("• <b>Closeness Centrality:</b> Převrácená průměrná vzdálenost ke všem ostatním uzlům (rychlost šíření zpráv).", bullet_style))
@@ -409,7 +414,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(_make_table(make_top_rows(top_deg, "Degree C."), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#2b6cb0', pad_v=2.2))
     elements.append(Spacer(1, 3))
 
-    elements.append(Paragraph("<b>TOP 5: Betweenness Centrality (klíčové mosty sítě)</b>", h2_style))
+    elements.append(Paragraph("<b>TOP 5: Betweenness Centrality (klíčové mosty, odhad z 250 uzlů)</b>", h2_style))
     elements.append(_make_table(make_top_rows(top_bc, "Betweenness"), [20, 235, 95, 52, 105], [0, 3, 4], th_style, td_style, td_center, '#2ca02c', pad_v=2.2))
     elements.append(Spacer(1, 3))
 
@@ -433,8 +438,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         bullet_style
     ))
     elements.append(Paragraph(
-        "• <b>Closeness Centrality:</b> Nejmenší průměrnou vzdálenost ke zbytku sítě sdílejí <i>The White House</i>, "
-        "<i>The Obama White House</i> a <i>Facebook</i> (shodně 0,323).",
+        "• <b>Closeness Centrality:</b> Hodnoty leží v úzkém intervalu kolem 0,30–0,32 (důsledek malého světa ~ log <i>n</i>); "
+        "shodu prvních tří stránek (<i>The White House</i>, <i>The Obama White House</i> a <i>Facebook</i> na 0,323) ovlivňuje i odhad ze vzorku 150 uzlů.",
         bullet_style
     ))
 
@@ -446,11 +451,11 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(Paragraph("6. Analýza komunitní struktury sítě", h1_style))
     elements.append(Paragraph(
         "Komunitní detekce vyhledává skupiny uzlů s hustými vnitřními a řídkými vnějšími vazbami. "
-        "Porovnali jsme dva odlišné algoritmy:",
+        "Protože exaktní či <i>O</i>(<i>n</i><sup>3</sup>) metody (např. Girvan–Newman, CPM) jsou pro 22\u00a0470 uzlů výpočetně nevhodné, porovnali jsme dva škálovatelné algoritmy:",
         body_style
     ))
-    elements.append(Paragraph("• <b>Algoritmus Louvain:</b> Víceúrovňová globální optimalizace modularity <i>Q</i>.", bullet_style))
-    elements.append(Paragraph("• <b>Label Propagation (LPA):</b> Asynchronní lokální šíření nejčastějších štítků mezi sousedy.", bullet_style))
+    elements.append(Paragraph("• <b>Algoritmus Louvain (<i>O</i>(<i>n</i> log <i>n</i>)):</b> Víceúrovňová hladová optimalizace modularity <i>Q</i>.", bullet_style))
+    elements.append(Paragraph("• <b>Label Propagation (LPA, <i>O</i>(<i>m</i>)):</b> Asynchronní lokální šíření nejčastějších štítků mezi sousedy.", bullet_style))
     elements.append(Spacer(1, 4))
 
     louv = communities.get('louvain', {})
@@ -472,15 +477,15 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_comm:
         elements.append(img_comm)
         elements.append(Paragraph(
-            "<b>Obrázek 4:</b> Distribuce velikostí komunit seřazených sestupně podle počtu uzlů (Louvain vs. LPA).",
+            "<b>Obrázek 4:</b> Distribuce velikostí komunit seřazených sestupně podle počtu uzlů (vlevo Louvain s logaritmickou osou y, vpravo LPA v log-log měřítku).",
             caption_style
         ))
 
     elements.append(Paragraph("<b>Interpretace komunitní struktury:</b>", body_style))
     elements.append(Paragraph(
         f"• <b>Vysoká modularita Louvainu (<i>Q</i> = {fmt_dec(louv.get('modularity', 0), 4)}):</b> "
-        "Hodnoty nad 0,7 značí mimořádně silnou komunitní strukturu. Facebookové stránky se přirozeně dělí do tematických celků "
-        "(státní správa USA, evropské instituce, média, komerční značky).",
+        "Modularita výrazně převyšuje nulu, tedy uvnitř komunit leží podstatně více hran než při náhodném přepojení se zachováním stupňů "
+        "(s vědomím tzv. <i>resolution limit</i>, kdy maximalizace <i>Q</i> na velkých sítích může slučovat menší komunity).",
         bullet_style
     ))
     elements.append(Paragraph(
@@ -500,7 +505,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_hubs:
         elements.append(img_hubs)
         elements.append(Paragraph(
-            "<b>Obrázek 5:</b> Jádro sítě – TOP 57 propojených hubů rozlišených podle kategorie stránky.",
+            "<b>Obrázek 5:</b> Jádro sítě – TOP 57 propojených hubů (výběr podle PageRanku) rozlišených podle kategorie stránky.",
             caption_style
         ))
 
@@ -508,16 +513,16 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_comm_core:
         elements.append(img_comm_core)
         elements.append(Paragraph(
-            "<b>Obrázek 6:</b> Vizualizace jádra sítě obarvená podle komunit algoritmu Louvain. "
-            "Uzly stejné barvy se přirozeně shlukují k sobě.",
+            "<b>Obrázek 6:</b> Totožný podgraf jádra (TOP 57 hubů ve stejném rozložení) obarvený podle komunit algoritmu Louvain.",
             caption_style
         ))
 
     elements.append(Paragraph(
         "<b>Vizuální interpretace jádra:</b> Grafy potvrzují těsnou provázanost amerických institucí "
         "(<i>The White House</i>, <i>U.S. Army</i>, <i>FEMA</i>) na levé straně jádra a evropských institucí "
-        "(<i>European Parliament</i>, <i>European Commission</i>) s politiky (<i>Barack Obama</i>, <i>Manfred Weber</i>, "
-        "<i>Joachim Herrmann</i>) napravo. Komerční stránka <i>Facebook</i> leží na okraji amerického jádra jako jediný zástupce své komunity – "
+        "(<i>European Parliament</i>, <i>European Commission</i>) s evropskými politiky (<i>Manfred Weber</i>, "
+        "<i>Joachim Herrmann</i>) napravo, přičemž <i>Barack Obama</i> propojuje střed směrem k americké komunitě. "
+        "Komerční stránka <i>Facebook</i> leží na horním okraji amerického jádra jako jediný zástupce své komunity – "
         "roli hlavního mostu plní v celé síti, kde propojuje vládní instituce se 187 firmami, politiky i TV pořady.",
         body_style
     ))
@@ -533,7 +538,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     if img_whole:
         elements.append(img_whole)
         elements.append(Paragraph(
-            f"<b>Obrázek 7:</b> Celá síť ({fmt_int(stats_basic['n_nodes'])} uzlů, {fmt_int(stats_basic['n_edges'])} hran) – barvy odpovídají komunitám algoritmu Louvain.",
+            f"<b>Obrázek 7:</b> Schématická komunitní vizualizace celé sítě ({fmt_int(stats_basic['n_nodes'])} uzlů, vzorek 45\u00a0000 hran) – barvy odpovídají komunitám algoritmu Louvain.",
             caption_style
         ))
 
@@ -541,19 +546,18 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(Paragraph("Analýza sítě Facebook Large Page-Page Network prokázala pět hlavních vlastností:", body_style))
 
     elements.append(Paragraph(
-        f"1. <b>Bezškálovost (scale-free):</b> Distribuce stupňů se řídí mocninným zákonem "
-        f"<i>P(k)</i> ~ <i>k</i><sup>−{fmt_dec(gamma_val, 2)}</sup>; konektivitu sítě zajišťuje úzká skupina hubů.",
+        f"1. <b>Bezškálový konec distribuce:</b> Odhad přes CCDF a MLE (<i>d</i> ≥ {xmin_val}) dává exponent "
+        f"<b>α = {fmt_dec(alpha_val, 2)}</b> (<i>D</i><sub>KS</sub> = {fmt_dec(ks_val, 4)} oproti Poissonu {fmt_dec(pois_ks_val, 4)}); konektivitu zajišťují huby.",
         bullet_style
     ))
     elements.append(Paragraph(
-        f"2. <b>Fenomén malého světa (small-world):</b> Při hustotě pouhých {fmt_dec(stats_basic['density']*100, 3)} % "
-        f"činí průměrná vzdálenost mezi stránkami {fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku a odhad průměru sítě je {fmt_int(stats_conn['approx_diameter'])}.",
+        f"2. <b>Fenomén malého světa (small-world):</b> Při hustotě pouhých <i>H</i> = {fmt_dec(stats_basic['density']*100, 3)} % "
+        f"činí odhad průměrné vzdálenosti <i>L</i> = {fmt_dec(stats_conn['avg_path_length_est'], 2)} kroku a odhad průměru <i>D</i> = {fmt_int(stats_conn['approx_diameter'])}.",
         bullet_style
     ))
     elements.append(Paragraph(
-        f"3. <b>Hierarchická struktura:</b> Průměrné shlukování &lt;<i>CC</i>&gt; = {fmt_dec(stats_clust['avg_cc'], 3)} je více než "
-        "530× vyšší než v náhodné síti. Pokles <i>C(k)</i> s rostoucím stupněm ukazuje, že malé uzly tvoří husté lokální shluky, "
-        "zatímco huby propojují různorodé skupiny.",
+        f"3. <b>Shlukování a pokles <i>C(d)</i>:</b> Průměrné shlukování <i>C</i><sup>(2)</sup> = {fmt_dec(stats_clust['avg_cc'], 3)} (<i>C</i><sup>(1)</sup> = {fmt_dec(stats_clust['transitivity'], 3)}) "
+        "je přes 530× vyšší než v náhodné síti. Pokles <i>C(d)</i> s rostoucím stupněm ukazuje, že malé uzly tvoří těsné shluky, zatímco huby propojují různé skupiny.",
         bullet_style
     ))
     elements.append(Paragraph(
@@ -579,9 +583,8 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     ))
     elements.append(Paragraph(
         f"• <b>2. Vztah komunit a kategorií:</b> <i>Kopírují komunity algoritmu Louvain pouze 4 kategorie stránek?</i> "
-        f"Částečně – čistota komunit vůči kategoriím činí <b>{fmt_dec(hyp.get('louvain_purity_pct', 68.84), 2)} %</b>, ale nízká vzájemná informace "
-        f"(<i>NMI</i> = <b>{fmt_dec(hyp.get('louvain_nmi', 0.2600), 4)}</b>) ukazuje na jemnější dělení. Největší komunita "
-        f"({cz_nodes(louv.get('max_size', 3830))}) spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady "
+        f"Ne – Louvain nalezl {fmt_int(louv.get('count', 60))} jemnějších komunit podle tématu a regionu, nikoliv jen 4 hrubé kategorie. "
+        f"Největší komunita ({cz_nodes(louv.get('max_size', 3830))}) spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady "
         f"({fmt_dec(hyp.get('top1_tvshow_pct', 33.2), 1)} %) a další mísí vládní instituce s politiky téhož regionu.",
         bullet_style
     ))
