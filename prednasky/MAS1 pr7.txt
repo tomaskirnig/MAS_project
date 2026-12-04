@@ -1,0 +1,579 @@
+Metody analýzy sítí I
+Modely – model náhodného grafu 
+(pokračování)
+
+
+Náhodné grafy
+• n=20, m=40, náhodně spojíme dvojici vrcholů s p=2m/(n(n-1))=0.2105
+• Relativní pozice vrcholů není důležitá (na rozdíl od např. krystalové mřížky)
+• Obr. A) náhodný graf: L=2.17, průměr D=5, C=0.134
+• Obr. B) pravidelný graf : L=2.22, D=4, C=0.15 
+
+
+Dvě definice náhodného grafu (sítě)
+• Gn,m model: n uzlů je spojeno právě m náhodnými hranami (zavedli Erdős a Rényi)
+• Model Gn,m určuje celkový počet hran m. 
+• Gn,p model: n uzlů, každá dvojice uzlů je spojena hranou s pravděpodobností p (model zavedený 
+Gilbertem).
+• Model Gn,p určuje pravděpodobnost p, že dva uzly jsou spojeny hranou
+• Zatímco v modelu Gn,m je průměrný stupeň jednoduše <d> = 2m / n, v modelu Gn,p lze jednodušeji 
+vypočítat jiné další charakteristiky sítě. 
+• Používá se model Gn,p zejména proto, že v reálných sítích není počet hran (tj. prům. stupeň uzlu) 
+pevně daný.
+• Paradoxně se model označuje jako Erdős–Rényi model náhodného grafu, přestože ho navrhl Gilbert. Ale vliv E+R na 
+vývoj byl mnohem důležitější, proto ER model
+
+
+Erdős–Rényi model náhodného grafu
+• „Opak“ pravidelné mřížky
+• Gn,p model je určen
+• n počtem vrcholů
+• 0 ≤ p ≤ 1
+• Pro každou dvojici vrcholů (i,j) se 
+generuje hrana (i,j) nezávisle s 
+pravděpodobností p, 
+• tj. každá hrana v grafu s n vrcholy 
+existuje s pravděpodobností p a 
+neexistuje s pravděpodobností 1-p.
+Paul Erdös a Alfréd Rényi
+
+
+Počet hran v Gn,p 
+• Počet hran se v náhodných sítích Gn,p liší mezi realizacemi. 
+• Nahoře p=1/6 and n=12, 
+• dole p=0.03 a n=100 (některé vrcholy mají stupeň d=0)
+
+
+p=0.01
+
+
+Generování Gn,p 
+
+
+Perkolace
+• Vývoj grafu (graph evolution) - která vlastnost grafu je zachována 
+roste-li p?
+• Perkolace, fázový přechod, perkolační práh, treshold phenomenon: 
+existuje pravděpodobnost pc taková, že pro p<pc téměř všechny grafy 
+Gn,p nějakou vlastnost nemají a pro p>pc vlastnost mají téměř všechny 
+Gn,p grafy. 
+• Prahová hodnota pc pochází z tzv. teorie perkolace.
+• Pro mřížky (pravidelné grafy) a náhodné grafy se pc analyzuje snadno
+
+
+Perkolace v mřížce
+<s> je průměrná velikost komponenty souvislosti. Pro výpočet <s> pro p > pc odstraníme největší shluk z 
+průměru!
+
+
+Vlastnosti Gn,p
+• Vlastnosti Gn,p:
+• průměr D a průměrná vzdálenost L – malé
+• koeficient shlukování  C – nízký
+• distribuce stupňů – Poissonovo rozdělení
+• Pracujeme stále s neorientovaným grafem 
+• Jak se na to přišlo?
+• Experimentálně 
+• i analyticky.
+
+
+Vlastnosti Gn,p
+• Vlastnosti Gn,p se obvykle vyjadřují ve vztahu k hodnotě průměrného 
+stupně <d>
+• Průměrný počet hran v grafu Gn,p je m=p*n*(n-1)/2, 
+• každá hrana je incidentní s dvěma vrcholy, proto je průměrný stupeň 
+vrcholu
+      což je asi <d>=np pro velká n.
+1)p
+(n
+ 
+n
+1)p
+-
+n(n
+−
+=
+>=
+< d
+
+
+Distribuce stupňů v Gn,p
+• Hodíme-li N krát poctivou mincí, padne orel i hlava se stejnou pravděpodobností 
+p = 1/2.
+• Binomické rozdělení udává pravděpodobnost px, že v posloupnosti N hodů padne 
+přesně x např. panna. 
+• Obecně binomické rozdělení popisuje počet úspěchů v N nezávislých 
+experimentech se dvěma možnými výsledky, v nichž pravděpodobnost jednoho 
+výsledku je p a druhého 1-p:
+• Pravděpodobnost p(d), že daný vrchol grafu o n vrcholech má stupeň d je 
+dána binomickým rozdělením
+(
+)
+d
+-1
+n
+d
+p
+1
+p
+d
+1
+-
+n
+p)
+d;
+B(n;
+ 
+ 
+p(d)
+−
+−
+
+
+
+
+
+
+=
+=
+
+
+Distribuce stupňů v Gn,p
+• Binomické rozdělení B(n,d,p) lze aproximovat Poissonovým rozdělením 
+• Poissonovo rozdělení lze obecně pro všechny hodnoty x = 0,1,2,... náhodné veličiny X vyjádřit 
+pomocí parametru λ>0 jako 
+Binomické a Poissonovo rozdělení
+
+
+Distribuce stupňů v Gn,p
+• Označme průměrný stupeň <d> jako c, tj. <d>=np = c, pak Poissonovo rozdělení
+• Distribuce je koncentrována kolem prům. stupně <d>, konec klesá exponenciálně, jako 
+1/d!, pro d > <d> 
+• Nejnižší resp. nejvyšší stupeň pro vrcholy náhodného grafu jsou určeny pro různá p
+• Jestliže p ≈ n-1-1/d, pak téměř žádný náhodný graf nemá vrcholy se stupněm 
+vyšším než d.
+• Pro dostatečně velké p, tj. je-li p ≈ n/log(n)→∞ mají náhodné grafy nejvyšší 
+stupeň řádově jako je stupeň průměrný, tedy mají poměrně homogenní 
+stupně.
+c
+d
+e
+d!
+c
+c)
+P(d;
+p(d)
+−
+=
+=
+
+
+Poissonovo rozdělení
+Scale-free graf (A) a náhodný graf (B)
+mocninné (C)        a Poissonovo rozdělení (D)
+Jen málo vrcholů v náhodném grafu 
+má velmi malý resp. velmi velký stupeň, 
+většina vrcholů má průměrný stupeň
+
+
+Souvislost a Gn,p
+• Pravidelná mřížka je vždy souvislá, 
+což neplatí pro náhodné grafy - u 
+těch potřebujeme nejméně n-1 
+hran
+• Erdős–Rényi – „ On Random 
+Graphs I”, 1959 – ukázali, že 
+náhodný graf je pravděpodobně 
+souvislý má-li nejméně n*log(n)/2 
+hran pro velká n.
+• Zformování velké komponenty 
+http://networksciencebook.com/images/ch-
+03/video-3-2.m4v
+•
+Pro p=0 máme diskrétní graf s n 
+komponentami a velikost komponenty je 
+řádově O(1/n).
+•
+Pro p=1 máme úplný graf s 1 komponentou a 
+největší komponenta (jediná) má n vrcholů.
+•
+A mezi tím?
+
+
+Souvislost a Gn,p
+• Jestliže je <d> < 1 (počet hran m je malý), pak 
+graf obsahuje mnoho malých komponent 
+(souvislých), největší komponenta má počet 
+vrcholů  nejvýše O(log n). Téměř všechny 
+komponenty jsou buď stromy nebo obsahují 
+právě jeden cyklus.
+• Jestliže <d> = 1, nastane změna, která vede ke 
+vzniku obrovské komponenty O(n2/3), ve které 
+platí mocninný zákon.
+• Je-li <d> > 1, největší komponenta má velikost 
+Θ(n) a druhá největší O(log n).
+• Jestliže <d> > log n, graf je souvislý.
+• <d> je průměrný stupeň
+S je velikost největší komponenty vyjádřená poměrem 
+k celkové velikosti sítě
+
+
+Vzdálenosti v Gn,p
+• Náhodné grafy mají tendenci mít malou průměrnou vzdálenost, zpravidla okolo log n/log<d>.
+• <d> < 1 – typický náhodný graf je složen z izolovaných stromů, průměrná vzdálenost 
+   pak odpovídá průměrné vzdálenosti stromu
+• <d> > 1 – v grafu ex. obrovská komponenta, rostoucí vzdálenost se začne klesat 
+• Je–li <d> > 3.5 je průměrná vzdálenost grafu rovna průměrné vzdálenosti této obrovské 
+komponenty a je úměrná L = log n/log<d>
+• <d> > log n, téměř každý náhodný graf je souvislý a průměrné vzdálenosti L těchto grafů 
+nabývají několika hodnot okolo L = log n/log<d>
+
+
+Shlukování v Gn,p
+• Mějme uzel, jeho sousedy, pak pravděpodobnost, že dva z těchto sousedů jsou spojeny 
+hranou je rovna pravděpodobnosti, že dva náhodně vybrané vrcholy jsou spojeny hranou, 
+tedy shlukovací koeficient   C = p.
+• Jinak: v náhodném grafu (na rozdíl od trojúhelníkové mřížky) není důvod, aby soused 
+souseda vrcholu i měl nějaký vztah k i. 
+• Náhodný graf s n vrcholy má p*n(n-1)/2 možných hran, pokud z nich máme M hran, 
+    C=2*M /n*(n-1) = <d> / (n-1) = p pro velká n
+
+
+Shlukování v Gn,p
+<d>
+<d>
+
+
+Gn,p
+p
+0
+0.045
+0.09
+1.0
+<d>
+0
+0.5
+1
+≈ n
+L
+0
+2.0
+4.2
+1.0
+D
+0.0
+4
+7
+1
+Počet vrcholů 
+v největší 
+komponentě
+1
+5
+11
+12
+
+
+Gn,p – efekt průměrného stupně <d>
+• Pro <d> < 1:
+• Malé, izolované shluky
+• Malý průměr D
+• Malá L
+• pro <d> = 1:
+• Objevuje se velká komponenta
+• Průměr D dosahuje vrcholu
+• L je velká
+• pro <d> > 1:
+• Téměř všechny vrcholy propojeny
+• Průměr D se snižuje
+• L klesá
+d
+
+
+Příklad - Zachary's karate club
+
+
+Závěr - Gn,p 
+• Model náhodného grafu nevyhovuje reálným sítím zejména proto, že:
+• Reálné grafy mají mocninné rozdělení distribuce stupňů (power-law), ne 
+Poissonovo.
+• Reálné sítě mají často vysoký shlukovací koeficient, náhodné grafy mají 
+obecně malý shlukovací koeficient, který se (při konstantní pravděpodobnosti 
+p) s rostoucím n blíží k 0.
+• Reálné sítě mají „komunitní“ strukturu 
+• Jiné modely sítí vyhovující reálným sítím lépe, začaly vznikat koncem 
+90. let m.s.
+
+
+Metody analýzy sítí I
+Model malého světa
+
+
+Literatura
+• Zaki, M. J., Meira Jr, W. (2014). Data Mining and Analysis: 
+Fundamental Concepts and Algorithms. Cambridge University Press. 
+[112-133]
+• Albert-László Barabási
+http://networksciencebook.com/chapter/3#small-worlds 
+
+
+Už víme, že …
+• Mřížka
+• Proti: pravidelný stupeň vrcholu
+• Proti: velké vzdálenosti
+• Pro: velký shlukovací koeficient pro např.  ∆ mřížku, ale C=0 pro čtvercovou mřížku
+• Řídké náhodné grafy Gn,p: 
+• průměrný stupeň <d> = n*p
+• Proti: distribuce stupňů podle Poissonova rozdělení (neododráží existenci center)
+• Proti: nejsou „místně strukturovány“ – všechny hrany jsou stejně pravděpodobné a k 
+sousedům vrcholů se nepřistupuje nijak „speciálně“  malý shlukovací koeficient (při 
+průměrném stupni vrcholů <d> a rostoucím n se p hrany snižuje, hodnota 
+shlukovacího koeficientu C klesá, C=p)
+• Pro: vzdálenosti v nich jsou malé, průměrně log n/log <d>
+
+
+Model malého světa
+• Existuje „řídký“ graf s velkým shlukovacím koeficientem C a malou 
+průměrnou vzdáleností L? 
+• Důležité v „lidských“ sítích, lidé se shlukují; je přirozené, že např. 
+lidské sítě mají velký C
+• Sítě malého světa vs. náhodné sítě srovnatelné velikosti
+• Csw >> Crand, 
+• Lsw ∼ Lrand (sw = small world)
+
+
+Fenomén malého světa
+• Vlastnost malého světa: 
+• je obvykle definována jako L ≈ log n /log ⟨d⟩, kde ⟨d⟩ je průměrný stupeň
+• Obecně (protože log n « n) pak průměrná vzdálenost L ≈ log n  
+vlastnost small world
+• Vlastnost ultra small world: L ≪ log n
+• Fenoménem „malého světa“ máme na mysli to, 
+• že průměrná vzdálenost (průměrná délka nejkratší cesty) nebo průměr 
+logaritmicky závisí na velikosti systému. 
+• Závislost L na log n znamená, že vzdálenosti v náhodné síti jsou řádově menší 
+než je velikost sítě. Proto „malý“ znamená, že L je úměrná log n, nikoliv 
+úměrná n nebo nějaké mocnině n.
+
+
+Experimenty
+• Stanley Milgram, 1967 – experiment s dopisy odeslanými z Nebrasky 
+příteli v Bostonu pojem „šest stupňů odloučení“.
+• 160 dopisů (odesílatelů) z Kansasu a Nebrasky mělo doručit dopis 
+adresátovi z Massachusetts:
+• neznáte-li adresáta, předejte dopis osobě, se kterou si tykáte, a o které 
+předpokl., že by adresáta znát mohla,
+• každá osoba měla odeslat potvrzující dopis zpět na Harvard (to umožnilo 
+sledovat cesty dopisů).
+• 42 dopisů dorazilo do cíle, průměr byl D = 12, průměrná vzdálenost L = 5.5 
+• U Gn,p víme, že je-li <d>=1, graf obsahuje obrovskou souvislou 
+komponentu,  kde se průměrná vzdálenost  zkracuje „malý svět“
+
+
+Experimenty
+• Erdősovo číslo – síť spolupráce – spoluautoři, viz 
+http://www.oakland.edu/enp/ 
+• P. Erdős má číslo 0, 
+• Ti, kdo s ním měli společný článek, mají číslo 1, ...
+• Př. Einstein má EČ dva, N.Chomsky má EČ čtyři, B.Gates také čtyři, S.Hawking 
+4, A.Turing 5
+• Baconovo číslo (http://oracleofbacon.org/)
+• Ch. Chaplin má BČ 3, E. Presley 2, R. Steiger 2
+• Průměrné Baconovo číslo (tj průměrná vzdálenost) k 11/2024 
+• 1. Eric Roberts (2.90848)
+• nejvyšší průměrné BČ bylo 13.057 
+• Viz http://oracleofbacon.org/center_list.php 
+
+
+Experimenty
+• E-maily
+• Tým z Kolumbijské university v New Yorku, autoři Dodds, Muhamad, Watts, (Science 
+301, 2003)
+• mezi 98847 registrovaných účastníků rozděleno 18 cílových adres ve 13 zemích (např. 
+profesor na univerzitě Ivy League, inspektor v Estonsku, technologický konzultant v 
+Indii, policista v Austrálii, veterinář v norské armádě)
+• úkolem bylo doručit zprávu jim přidělenému cíli předáním zprávy osobě, o které si 
+mysleli, že má k cíli blíže než oni sami
+• Cíl v Chorvatsku nebyl dosažen
+• 24163 cest pro jednotlivé zprávy, 384 dosáhlo cíle, +60,000 osob celkem, 166 zemí
+• L = 4.05
+• http://www.cis.upenn.edu/~mkearns/teaching/NetworkedLife/columbia.pdf
+
+
+Model malého světa
+• Topologie malého světa – malé vzdálenosti s velkým shlukovacím 
+koeficientem - nezávisle na velikosti sítě.
+• Model Watts-Strogatz – 1998, kruhová mřížka o n vrcholech, m 
+hranách, kde každý vrchol sousedí s prvními k sousedy a hrana je 
+„přepojena“ náhodně s pravděpodobností p (smyčky a multihrany 
+nejsou povoleny).
+• Pst p je tedy pst přepojení hrany
+
+
+Watts - Strogatz
+p=0
+p=1
+• WS model – sítě spoluprací (herci), biologické sítě (PPI                              
+síť, červ C.elegans)
+• Je-li p=0, máme pravidelnou mřížku 
+• Je-li p=1, model konverguje k náhodnému grafu
+• A mezi 0 a 1?
+
+
+Watts - Strogatz
+• n = 20, m = 40, <d> = 4
+• 0, 5, 200 přepojení (obr. A mřížka, B sw, C rand)
+• L =2.89, 2.35, 2.21, C = 0.5, 0.40, 0.23, D = 5,4,5
+
+
+Watts - Strogatz
+• Z p=0 a p=1 se může zdát, že vysoký C 
+je asociován s velkou L a naopak malý 
+C s malou L.
+• Ale Watts-Strogatz dokázali 
+(experimentálně), že existuje široký 
+interval p, pro který se L(p) blíží L(1) 
+zatímco C(p)>> C(1), (malé L a velké C 
+jsou vlastnosti reálných sítí).
+• Watts numericky simuloval, že s p 
+rostoucí od 0 k 1
+• se rychle snižuje L
+• pomalu snižuje C
+• a že existuje interval pro <p1,p2>, který 
+generuje síť s malou L a velkým C.
+36
+
+
+Watts - Newman
+• Watts-Newman 1999: kruhová mřížka o n vrcholech, m hranách, kde 
+každý vrchol sousedí s prvními k sousedy a náhodně je přidána hrana 
+(ale žádná původní hrana mřížky není přemístěna) s pstí p. 
+• Lépe se analyzuje, nevznikají izolované komponenty jako u WS 
+modelu (potravní sítě popisující vztahy v ekosystému, elektrorozvodná 
+síť v USA, schéma zapojení mikroprocesoru).
+
+
+Model malého světa
+• WN: shlukovací koeficient 
+• WS: shlukovací koeficient 
+• Určení průměrné nejkratší cesty obtížné 
+• Watts: L se nezačne snižovat dokud p < 2/n*<d> 
+  
+ 
+    
+• Není potřeba znát , jen ukázka, že je to složitější než u náhodných sítí
+2)
+(p
+*
+p
+*
+d
+4*
+ 
+ 
+-1)
+d
+(2*
+*
+2
+-1)
+d
+(
+*
+3
+ 
+C(p)
++
+>
+<
++
+>
+<
+>
+<
+=
+3)
+p
+1(
+*
+ 
+-1)
+d
+(2*
+*
+2
+-1)
+d
+(
+*
+3
+ 
+C(p)
+−
+>
+<
+>
+<
+=
+ )
+p
+d
+n
+(
+f
+*
+d
+n
+ 
+p)
+L(n,
+>
+<
+>
+<
+=
+kde
+
+
+Model malého světa
+• Distribuce stupňů u obou modelů malého světa neodpovídá distribuci u reálných sítí (což také 
+nebylo cílem modelů).  Přesná charakterizace je složitá, dostáváme však podobnou distribuci jako 
+pro náhodné grafy.
+• WS model, mřížka s <d>=3, n=1000, hodnoty pro různá p (přítomny jen pro d > <d>/2), na obr 
+stupeň je označen jako „k“
+
+
+Model malého světa
+N 
+m 
+<d>
+L
+D
+log n / log <d>
+Skutečná L
+Odhad L
+
+
+Existují v rand a sw grafech centra?
+• Malé vzdálenosti jsou charakteristické 
+pro rand a sw grafy
+• Distribuce stupňů má pro velký stupeň 
+d exponenciální charakter, nedovolují 
+existenci velkých center (vrcholů s 
+vysokým stupněm)
+• na obr. k je stupeň
+N = 10^6,<k>=4, Random Graph
+
+
+Nový model
+• Potřebujeme model, kde distribuce 
+stupňů bude mít „dlouhý konec“ 
+(bude heavy tailed, right skewed), 
+odrážející existenci center v reálných 
+sítích
+• Kandidát – mocninné rozdělení 
+(power law distribution)
+  
+p(k) ≈ k-α
+• kde k je stupeň
+N = 10^6,<k>=4, Random Graph & Scale-free

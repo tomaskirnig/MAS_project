@@ -1,0 +1,466 @@
+﻿Metody analýzy sítí I
+Info
+
+1
+
+
+
+Kontaktní údaje
+• RNDr. Eliška Ochodková, Ph.D.
+• Kancelář EA439
+• Kontakt
+
+• eliska.ochodkova@vsb.cz
+• Osobně
+• MS Teams (po předchozí domluvě)
+
+• Materiály, zadání, odevzdávárna atd. bude v LMS zde 
+https://lms.vsb.cz/course/view.php?id=142556 
+
+
+
+Hodnocení
+• Ukončeno klasifikovaným zápočtem
+• Bodování 
+
+• Průběžná aktivita: 17 - 33 bodů (každé cvičení 3 body)
+• Cvičení jsou povinná, omluvena bude jen nepřítomnost v rozsahu 20% proběhlých 
+
+cvičení, tj. max 2 cvičení. Nepřítomnost omlouvejte předem emailem.
+• Písemný test: 17 - 33 bodů 
+• Datová analýza: 17 - 34 bodů 
+• Termíny (datumy) viz LMS
+
+3
+
+
+
+Metody analýzy sítí I
+Úvod do sítí
+
+4
+
+
+
+Literatura
+• Albert-László Barabási. Network Science http://networksciencebook.com/ 
+
+kapitoly 1 a 2 
+• Zaki, M. J., Meira Jr, W. (2014). Data Mining and Analysis: Fundamental 
+
+Concepts and Algorithms. Cambridge University Press. [93-99] - v LMS
+• https://aaronclauset.github.io/courses/5352/  - Lecture 0, 1, 2
+• Teorie grafů - DIM https://homel.vsb.cz/~kov16/predmety_dm.php 
+• Leskovec, J., Rajaraman, A., Ullman, J. D. (2014). Mining of massive 
+
+datasets. Cambridge University Press. [341-346]
+• Newman, M. (2010). Networks: An Introduction. Oxford University Press. 
+
+[15-77]
+5
+
+
+
+Vektorová data
+• Tradiční paradigma v analýze dat předpokládá, že je každá datová 
+
+instance nezávislá na jiné. 
+
+6
+
+
+
+Vektorová data
+• Co můžeme s takovou sadou dělat? Tj. jak ji analyzovat (znáte ze ZSU)?
+• Explorativní analýza
+
+• Statistické shrnutí: Základní statistiky atributů (průměr, medián, min/max hodnoty 
+atd.).
+
+• Rozložení hodnot: Histogramy a rozložení vybraných atributů (věk, váha, krevní tlak, 
+glukóza atd.).
+
+• Korelace mezi markery: Korelační matice a scatterploty ukazující možné 
+vztahy mezi atributů, například mezi věkem, BMI a krevním tlakem.
+
+• Dále např. shlukování, klasifikace (pokud máme nějaký atribut, který lze 
+chápat jako třídu)
+
+7
+
+
+
+Vizualizace jednoduché analýzy
+
+8
+
+
+
+Co je síť, síťová data? 
+• Tradiční paradigma v analýze dat předpokládá, že je každá datová 
+
+instance (datový objekt, záznam, …) nezávislá na jiné. 
+• Ale, často mohou být instance spojeny s jinými prostřednictvím 
+
+různých typů vztahů. 
+• Jednotlivé instance mohou být popsány různými atributy. 
+• Vzniká síť instancí (uzlů), které jsou propojeny vazbami, odkazy 
+
+(hranami). 
+• Jak uzly tak hrany mohou mít různé atributy (číselné nebo 
+
+kategoriální, nebo složitější (např. časové řady).
+
+9
+
+
+
+Vektorová vs. síťová data?
+
+10
+
+
+
+Sociální sítě
+• Sociální sítě
+
+• V užším slova smyslu např. Facebook (neorient.) nebo Twitter (orient.), „online social 
+media“
+
+• V širším slova smyslu
+• kolekce entit
+• propojených odkazy, vazbami (! existuje alespoň jeden odkaz)
+• v mnoha případech sítě nejsou „náhodné“
+
+• Lidé, kteří jsou přáteli
+• Počítače, které jsou propojeny do poč. sítě
+• Webové stránky, které se odkazují na jiné
+• Interakce proteinů
+
+• Analýza sociálních sítí (Social Network Analysis, SNA), nyní Network Science
+
+11
+
+
+
+Terminologie
+• Terminologie (v různých oborech)
+
+points  lines   discipline
+
+vertices, nodes edges, arcs  math= graph theory
+routers  links   computer science
+sites  bonds   physics
+actors  ties, relations  sociology
+
+12
+
+
+
+Network Science
+• Co je Network Science (NS)? NS je věda o komplexních (tj. složitých,
+
+ale i složených) systémech reprezentovaných (typicky dynamickými) 
+sítěmi
+
+• Sociální, biologické, atd.
+• Opírá se o:
+
+• Síťová data, síťové modely, síťové algoritmy, statistické vlastnosti síťových dat, 
+…
+
+• Kořeny NS
+• Graph Theory, Statistical Mechanics, Nonlinear Dynamics, Games and 
+
+Learning, Data mining (“graph mining”) and machine learning, Algorithms, 
+Complexity theory
+
+13
+
+
+
+„Komplexní“ sítě
+• Komplexní systém: sbírka interagujících prvků projevujících globální 
+
+dynamiku, která vyplývá z činnosti (chování) jeho částí bez 
+organizovaného centralizovaného řízení.
+
+• „Complex networks - networks whose structure is irregular, complex 
+and dynamically evolving in time.“
+
+• Wikipedie: „In the context of network theory, a complex network is a 
+graph (network) with non-trivial topological features—features that 
+do not occur in simple networks such as lattices or random graphs 
+but often occur in real graphs.“
+
+14
+
+
+
+Aplikace NS
+• Social networks and social media
+• Economic networks
+• Biology
+• Ecology
+• Network medicine
+• Climate science
+• Brain Science and Neuroscience
+• Web
+• Internet and computer networks
+• Scientometrics
+• .. 
+
+15
+
+
+
+Proč se zabývat sítěmi?
+• Vektorová data a jejich analýza mohou přehlédnout důležité informace
+• Jsou všude kolem nás
+
+• Čím dál tím více systémů lze modelovat sítěmi
+• Chceme: 
+
+• Porozumět jejich topologii,
+• Měřit jejich vlastnosti,
+• Studovat jejich chování (vývoj, dynamiku změn),
+• Vytvářet realistické modely,
+• Vytvářet užitečné algoritmy, …
+
+• Stávající sítě ale „rostou“ 
+• Problém s velikostí sítí a složitostí algoritmů
+• Máme výpočetní prostředky pro jejich studium
+•  Úkolem je vyvinout nástroje pro práci s rozsáhlými sítěmi
+
+16
+
+
+
+Typy sítí
+• Sítě 
+
+• Sociální
+• Informační
+• Biologické
+• Technologické
+
+17
+
+
+
+Sociální sítě
+• Linky znamenají sociální vazby
+
+• Sítě známostí
+
+Newman: The structure and function of 
+complex networks, 18th page 18
+
+
+
+“Romantic relations” in highschool
+
+19
+
+
+
+Jiné sociální sítě
+• E-mailové sítě (také ozn. jako komunikační sítě)
+• Sítě spolupráce
+
+• Sítě autorů, resp. spoluautorů
+• Herecké sítě
+
+20
+
+
+
+Email exchanges in a company
+
+21
+
+
+
+Informační (znalostní) sítě
+• Entity představují informace, odkazy (linky) sdružují (spojují)
+
+informace
+• Citační sítě
+• The World Wide Web
+• http://moebio.com/datavisnetwork/ 
+
+22
+
+
+
+Informační (znalostní) sítě
+
+https://scholarlykitchen.sspnet.org/2016/09/26/visualizing-citation-cartels/ https://www.researchgate.net/figure/network-of-webpages-visited-through-the-most-frequent-queries_fig2_236944190 
+
+
+
+Sémantické sítě
+
+24
+
+
+
+Technologické sítě
+• Sítě vybudované pro účely distribuce určité komodity
+
+• Internet
+• Sítě aerolinií
+• Telefonní sítě
+• Transportní sítě
+
+• Silniční, železniční, energetické
+
+25
+
+
+
+US highway network & airline network
+
+26
+
+
+
+UUNET North America Internet Network
+
+UUNET North America 
+Internet Network
+
+27
+
+
+
+Biologické sítě
+• Interakce protein-protein • Potravinové sítě (řetězce)
+
+28
+
+
+
+Metabolic networks
+
+29
+
+
+
+Vizualizace
+• Komplexní sítě s miliardami uzlů nelze přesně zobrazit, musíme se 
+
+spokojit s vizualizací přibližné představy
+
+30
+
+
+
+Základní pojmy
+• Opakování z Bc. předmětu Diskrétní matematika  (základy Teorie 
+
+grafů)
+• Orientovaný (directed), neorientovaný (undirected) graf, hrany, 
+
+vrcholy, relace incidence
+• Smyčka (loop), izolovaný vrchol, multihrana, 
+• Stupeň (degree) 
+• Ohodnocený (weighted) graf (síť) - hranové, vrcholové, cena (váha, 
+
+ohodnocení) 
+• Multigraf, prostý (simple) graf, úplný (complete) graf, bipartitní graf 
+
+(2-mode graph), regulární graf, strom
+
+31
+
+
+
+Základní pojmy
+• Sled (walk), tah (trail), cesta (path), kružnice, cyklus, úplný uzavřený 
+
+s., t., c.
+• Dostupnost (dosažitelnost) vrcholu
+• Vzdálenost (distance)
+• Souvislost (connectedness), souvislá komponenta (component)
+• Algoritmy pro nejkratší cesty
+• Kostra grafu
+
+32
+
+
+
+Metody analýzy sítí I
+Reprezentace sítí (grafů) 
+
+33
+
+
+
+Reprezentace grafů
+• Obrázkem, nakreslením 
+
+34
+
+
+
+Matice sousednosti (adjacency matrix)
+
+35
+
+
+
+Matice incidence (incidence matrix)
+
+36
+
+
+
+Další maticové reprezentace
+• Vycházející z matice sousednosti
+
+• matice cen (máme-li nějaký 
+atribut reprezentující cenu 
+(ohodnocení) hrany)
+
+• matice vzdáleností (výsledek 
+algoritmů pro určení nejkratších 
+cest (jejich délek = vzdáleností))
+
+• Např. 
+https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm 
+
+37
+
+
+
+Seznam vrcholů a jejich sousedů (a příp. i cen, 
+vah atd.) (adjacency list)
+
+38
+
+
+
+Seznam hran (např. i s cenami)
+
+(v5, v4)
+
+39
+
+
+
+Výhody, nevýhody
+• Složitost (paměťová, časová)
+• Přístup vrcholu, ke hraně
+• Časová složitost operací typu přidej vrchol, hranu, „je dvojice vrcholů 
+
+spojená hranou?“, …
+• …..
+• Newman, M. (2010). Networks: an introduction. Oxford University 
+
+Press. [275-298]
+• https://homel.vsb.cz/~kud007/lectures/mas2_01.pdf 
+
+
+
+Složitost (paměťová, časová)

@@ -1,0 +1,264 @@
+Metody analýzy sítí I 
+Detekce komunit (dokončení)
+
+
+Louvain method
+• V.D. Blondel et. all. “Fast unfolding of communities in large networks“, 
+2008 
+• Heuristická metoda pro greedy optimalizaci modularity
+• O(n log n)
+• Vyhledá komunity s vysokou modularitou
+• Víceúrovňové hierarchické schéma 
+• Každý průchod se skládá ze dvou fází:
+1.
+(pouze) lokálními změnami komunit se optimalizuje modularita, 
+2.
+nalezené komunity jsou sloučeny (agregovány) za účelem vybudování nové 
+sítě komunit.
+• Průchody se opakují iterativně, dokud je možné zvýšení modularity.
+
+
+Louvain method
+• Algoritmus
+• Každý uzel představuje jednu komunitu
+• Fáze I
+• Pro každý uzel vyhodnoťte modularitu odebráním uzlu i z jeho komunity a jeho umístění do komunity souseda 
+j
+• Umístěte uzel do komunity, která maximalizuje modularitu
+• Končíme, pokud nedojde k dalšímu zlepšení (lokální maximum modularity)
+• Fáze II
+• Uzly z jednotlivých komunit jsou sloučeny do "super uzlů"
+• A jsou přepočítány váhy mezi superuzly
+• Opakuj dokud dochází ke změnám (pokud nedochází max modularita)
+• https://www.slideshare.net/keithpjolley/keith-jolley-project-report-final-rev-b snímky 20 – 30
+• https://www.youtube.com/watch?v=dGa-TXpoPz8
+• https://www.r-bloggers.com/2020/03/community-detection-with-louvain-and-infomap/
+
+
+Louvain method
+
+
+Metody založené na náhodné procházce -
+Walktrap
+• Náhodná procházka (Random walk https://en.wikipedia.org/wiki/Random_walk )
+• Náhodné procházky v grafech (sítích) mají tendenci zůstávat v lokálně hustých 
+podgrafech
+• Algoritmus Walktrap pracuje s délkou náhodné procházky
+• Algoritmus (hierarchické shlukování)
+• Přiřaďte každý vrchol k vlastní komunitě.
+• Vypočítejte vzdálenost mezi sousedními vrcholy.
+• Vyberte dvě „nejbližší“ komunity a slučte je.
+• Aktualizujte vzdálenost mezi komunitami.
+• Skončete u stanoveného počtu komunit 
+• (tj. po n - 1 krocích skončete s jednou komunitou).
+• Nejlepší počet komunit určete např. pomocí modularity.
+
+
+Walktrap
+
+
+Lokální metody
+•
+Začnou hledání z náhodného vrcholu (event. hrany) nebo množiny vrcholů a pak postupně 
+přidávají sousední vrcholy jeden po druhém na základě optimalizace měřené metriky (míry) nebo 
+heuristiky (obecně fitness funkce).
+•
+Tzv. lokální expanze. 
+•
+Lokální metody obvykle pracují s pojmy:
+• komunita D (discovered)
+• jádro komunity C (core) - vrcholy, jejichž 
+sousedé jsou jen z D, 
+• plášť S (shell) – vrcholy sousedící s vrcholy z D, 
+ale nepatřící do D
+• hranice B (boundary) - vrcholy z B mají alespoň 
+jeden sousední vrchol patřící do S. Neboli hranici B komunity D tvoří vrcholy s alespoň jedním    
+vrcholem z S.
+
+
+Lokální metody
+
+
+Zaiane et all, 2009
+• Intuitivně doufáme, že komunita bude mít „ostrou“ (jasnou) hranici, která bude mít 
+méně spojení z hranice do neznámé části grafu, zatímco bude mít větší počet spojení z 
+hraničních uzlů zpět do lokální komunity (do jádra (core) komunity). 
+• Komunita je určována podle fitness funkce, která určuje „ostrost“ (sharpness) hranice B.
+• Hranice B je ostrá, pokud má méně spojení mezi uzly z hranice B a neznámou částí grafu, 
+než je počet spojení uzlů z hranice B s uzly z komunity D.
+• Sharpness R se počítá jako
+• kde Bin_edge je počet hran spojujících vrcholy z B a D, 
+• Bout_edge je počet hran spojujících vrcholy z B a S (hrany s oběma krajními vrcholy z C se 
+nepočítají).
+• R ∈(0,1)
+
+
+Zaiane et all, 2009
+• Algoritmus
+• Algoritmus začíná od jednoho vrcholu, takže na začátku hranice B a komunita 
+D obsahuje pouze první vrchol vi a plášť S obsahuje všechny jeho sousedy.
+• V každém kroku algoritmus spočítá ostrost (sharpness) R pro každý vrchol v S 
+sousedící s vi (a v dalších krocích obdobně pro vrcholy, které se zařadí do 
+množiny B).
+• Poté se vrchol pro který získáme nejvyšší hodnotou R (v případě, že nová R je 
+vyšší než současná R) přidá ke komunitě a tři množiny vrcholů (D, B, S) jsou 
+aktualizovány. 
+• Algoritmus opakuje tento proces, dokud se R zvyšuje.
+
+
+Reference - lokální metody
+• Zaiane et all “Detecting communities in large networks by iterative local 
+expansion” 2009
+• A. Clauset, “Finding local community structure in networks,” 2005.
+• F. Luo, J. Z. Wang, and E. Promislow, “Exploring local community structures in 
+large networks,” 2006
+• J. P. Bagrow and E. M. Bollt, “Local method for detecting communities,” 2005.
+• A mnoho dalších
+
+
+Ego networks – jiný pohled na komunity
+
+
+Př. detekce komunit v ego-sítích
+•
+Discovering Social Circles in Ego Networks Julian McAuley and Jure Leskovec
+
+
+Metody analýzy sítí I 
+Konstrukce sítí
+
+
+Reference
+• Silva, T. C., Zhao, L. (2016). Machine learning in complex networks 
+(2016). Springer, str. [104-124]
+• Zaki, M. J., Meira Jr, W. Data Mining and Analysis: Fundamental 
+Concepts and Algorithms. Cambridge University Press. 2014. Str. [96 – 
+97, 148]
+• Huttenhower, C., Flamholz, A. I., Landis, J. N., Sahi, S., Myers, C. L., 
+Olszewski, K. L., ... Coller, H. A. (2007). Nearest Neighbor Networks: 
+clustering expression data based on gene neighborhoods. Bmc
+Bioinformatics, 8(1), 250.
+
+
+Motivace
+• Před použitím metod strojového učení je vždy dobré provést 
+průzkumnou analýzu dat (exploratory data analysis), například 
+vykreslení dat...
+
+
+Stanovení problému
+• Metody pro konstrukci sítí pracují se sítí, kde uzel představuje 
+datovou instanci a dvojice uzlů jsou spojeny váženou (ohodnocenou) 
+hranou.
+• Strojové učení (vektorová data)
+• Síťová analýza (síťová data)
+• Dva přístupy
+• Konstrukce sítě nezávislá na úloze (Task-independent Network Construction): 
+Tyto metody používají pro konstrukci sítě „unlabeled“ data, a proto jsou svou 
+povahou nezávislé na úloze nebo neřízené (unsupervised).
+• Konstrukce sítě závislá na úloze (Task-dependent Network Construction): 
+Algoritmy spadající do této kategorie využívají pro konstrukci sítě jak labeled, 
+tak unlabeled data. Labeled data lze použít pro přizpůsobení sítě dané úloze.
+
+
+Vektorová vs síťová data
+
+
+Proč sítě?
+• Vizualizace
+• Díky layoutovacím algoritmům existuje způsob, jak "promítnout" data 
+s vysokou dimenzionalitou do 2D.
+• Hrany mezi uzly reprezentující podobnost
+• Skupiny podobných uzlů (komunity, shluky).
+• Řazení / hodnocení uzlů
+
+
+Dva aspekty
+• Vhodná funkce podobnosti sim: funkce podobnosti sim nám 
+umožňuje kvantifikovat, jak odlišné nebo podobné jsou dva datové 
+objekty s ohledem na jejich atributy. Pokud aplikujeme funkci 
+podobnosti na všechny dvojice vrcholů (datových objektů), jsme 
+schopni zkonstruovat
+• matici podobnosti
+• matici nepodobnosti (vzdálenosti)
+• Technika tvorby sítě: rozhodujeme se, zda přidat či nepřidat htanu 
+mezi vrcholy vi a vj pomocí určitých pravidel aplikovaných na matici 
+podobnosti (nebo na matici nepodobnosti).
+
+
+Funkce podobnosti (vzdálenosti)
+• Gaussian kernel, kosinová podobnost,...
+• Korelační koeficient
+• Co-occurrence
+• Euklidovská vzdálenost
+• Podobnost (vzdálenost) mezi všemi dvojicemi datových instancí  
+symetrická matice představující úplný graf.
+•  Potřebujeme graf prořídnout (sparsifikace)
+
+
+Graf x síť
+• Graf: pokud mezi uzly neexistuje vazba (hrana), pak neexistuje žádné 
+propojení (matematika).
+• Síť: Pokud mezi uzly není vazba, pak si vazbou nejsme jisti (reálný 
+svět).
+• Graf je znázorněním sítě...
+• Vlastnosti sítí reálného světa 
+• malý svět: průměrná délka nejkratší cesty mezi uzly je log n nebo menší 
+• bezškálovost: rozdělení (distribuce) stupňů uzlů podle mocninného zákona
+• komunitní struktura
+
+
+Metoda k-nejbližších sousedů
+• W je symetrická matice a mezi uzly i a j je přidána hrana, pokud je i nejbližším 
+sousedem j nebo naopak.
+• Funkce podobnosti  - např. Gaussian kernel (Gaussian radial basis function (RBF) 
+kernel) je definována jako
+• kde σ >0 je parametr rozpětí (hraje stejnou roli jako směrodatná odchylka v 
+normální hustotě pravděpodobnosti normálního rozdělení)
+• K(x,x)= 1
+• hodnota kernelu je nepřímo úměrná vzdálenosti mezi x a y.
+
+
+Iris similarity graph
+• σ = 1/√2 (we do not allow loops, to 
+keep the graph simple). The mean 
+similarity between points was 
+0.197, with a standard deviation of 
+0.290.
+• Treshold τ = 0.777
+• The resulting Iris graph has 150 
+nodes and 753 edges
+• M. Zaki: DATA MINING AND 
+ANALYSIS, Fundamental Concepts 
+and Algorithms
+
+
+Příklad (Gaussian kernel)
+
+
+Metoda k-nejbližších sousedů (k-NN)
+• Každý uzel sousedí s svými k nejbližšími sousedy.
+• Některé uzly v síti mohou mít velmi velký počet sousedů (vysoký 
+stupeň), což vede k nepravidelným sítím (nepravidelnost nevadí ….).
+• Síť 1-NN s pěti uzly uspořádanými ve specifické konfiguraci:
+
+
+ε-radius (ε-okolí)
+• Metoda založená na poloměru ε (ε-okolí)
+• Neorientovaná hrana mezi dvěma uzly je přidána, pokud je vzdálenost mezi 
+nimi menší než ε, kde ε > 0 je předem definovaná konstanta.
+• Je dán uzel x, kolem něj je nakreslena koule/kružnice (specifická pro zvolenou 
+míru vzdálenosti) o poloměru ε a mezi uzel x a všechny uzly uvnitř této koule 
+jsou přidány neorientované hrany.
+
+
+Porovnání
+• (a) syntetický soubor dat,
+• (b) síť s poloměrem ε,
+• (c) síť k-NN (k = 10).
+• Metoda ε-okolí je poměrně citlivá na volbu ε a může vracet nesouvislé sítě, 
+viz (b).
+• Můžeme důvěřovat sítím sestrojeným z vektorových dat?
+
+
+Omezení / problémy

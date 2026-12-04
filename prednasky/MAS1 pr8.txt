@@ -1,0 +1,348 @@
+MAS I
+Model preferenčního připojování (BA model)
+
+
+Reference
+• http://networksciencebook.com/chapter/5
+• https://networksciencebook.com/chapter/4
+• https://networksciencebook.com/images/ch-04/video-4-1.mov
+• Zaki, M. J., Meira Jr, W. (2014). Data Mining and Analysis: 
+Fundamental Concepts and Algorithms. Cambridge University Press. 
+[125-133]
+
+
+Už víme, že …
+• Mřížka – pravidelný stupeň, velký shlukovací koeficient C, velká 
+průměrná délka nejkratší cesty L
+• Náhodné grafy – všechny hrany stejně pravděpodobné (s pstí p), malý 
+C, malá L pro řídkou síť, distribuce stupňů Poisson (tedy chybí centra)
+• Wats – Strogatzův model (Wats – Newmanův model ) – „velký“ C, 
+malá L pro řídkou síť, distribuce stupňů podobná Poissonovu
+rozdělení (opět tedy chybí centra)
+
+
+Experimenty
+• Centra (hubs)
+• 2000 Malcom Gladwell - The Tipping Point – existence prostředníků v sociální síti
+• 248 příjmení z tel. seznamu pro Manhattan, bod za každého známého s příjmením ze 
+seznamu
+• Různé skupiny dotazovaných lidí (cca 400 osob), různé výsledky (nejméně 2 body, nejvíce 
+118)
+• 1999 („zároveň“ s WS modelem (1998)) Barabási, Jeong, Albertová – zkoumali 
+WWW existence center v síti Webu (doména nd.edu)
+• z 325 000 stránek v doméně univerzity Notre Dame mělo 270 000 (82%) vstupní stupeň ≤3, 
+24 stránek vstupní stupeň cca 1000
+
+
+Experimenty
+• Web později
+• Z 203 mil. stránek mělo in stupeň ≤10 90% stránek, 3 měly vstupní stupeň cca milion
+• Kdyby zmíněné sítě byly n.g.:
+• Gladwell - <d> = 39, nejspolečenštější osoba by musela mít méně než 118 známých
+• Web – pravděpodobnost stránky s vstupním stupněm 500 by byla 10-99 tj. centra nemohou 
+existovat
+• Centra i v jiných sítích 
+• Buňka – centra v síti molekul spojených chem. vazbami (voda, ATP)
+• Studie AT&T – vysoký podíl hovorů připadá na malý počet tel. čísel (call centra apod.)
+• Objev shluků v sítích odporoval modelu n.g. WS model přizpůsobil model n.g. 
+faktu existence shluků objev center definitivně vedl k opuštění náhodného 
+pohledu na reálné sítě.
+
+
+Nový model
+• Potřebujeme model, kde distribuce 
+stupňů bude mít „dlouhý konec“ 
+(bude heavy tailed, right skewed), 
+odrážející existenci center v reálných 
+sítích
+• Kandidát – mocninné rozdělení
+(power law distribution)
+p(k) ≈k-α
+• kde k je stupeň
+N = 10^6,<k>=4, Random Graph & Scale-free
+
+
+Co znamená „heavy tailed“?
+• Distribuce stupňů
+• Normální rozdělení: Např. výška 
+mužské populace je vycentrována 
+okolo 180cm 
+• Mocninné rozdělení: např. městská 
+populace: NYC 8.3 mil. obyv., ale 
+mnoho malých měst (viz násl. obr.), 
+heavy tailed, také „right skew“
+• Vysoký poměr max k min
+• Výška: Nejvyšší muž 272cm, nejnižší: 
+74cm, poměr cca 3.7
+• Populace: NYC 8.3 mil. obyv., Duffield, 
+Virginia 52 obyv., poměr cca 153 000
+average 
+value close 
+to
+most typical
+distribution close 
+to 
+symmetric around
+average value 
+
+
+Mocninné rozdělení
+• Velmi šikmé (asymetrie)
+• Přímka v logaritmickém měřítku (rovnice přímky y=c+mx)
+• Mocninný zákon obecně:
+ 
+ f(x)=bxα , log(f(x))= log(b) + αlog(x) 
+8
+log-log měřítko
+lineární měřítko
+Sklon α 
+
+
+
+
+Model preferenčního připojování (BA model)
+• Barabási a Albertová – model s násl. principy: 
+• neustálý růst sítě - síť je dynamická a neustále se proměňuje, v každém kroku 
+časového vývoje se k síti přidá jeden uzel,
+• preferenční připojování nového uzlu k starším - nezáleží např. na obsahu 
+webové stránky, ale na počtu stránek, které na ni odkazují.
+• A použili pojem „bezškálový“ graf (scale-free) pro svůj generativní model
+bohatí bohatnou a chudí chudnou (a za určitých podmínek vítěz bere vše)
+
+
+BA model
+• BA model obecně pro neorientované grafy 
+• Mechanismy
+• Růst – sítě nejsou statické (na rozdíl od 
+modelu Gn,p), ale rostou (pro každé časové 
+období přidáme k síti jeden vrchol)
+• Preferenční připojování – nové vazby (hrany) 
+nejsou náhodné, ale preferují „zdatnější“ 
+vrcholy, 
+• pst, že se nový vrchol připojí k vrcholu i závisí 
+proporcionálně na stupni di přes sumu všech 
+dosud existujících stupňů
+
+
+BA model
+• BA model (neorientovaný graf)
+• vstup: 
+• počáteční (pod)graf G0 s n0 vrcholy (!souvislý, s tím, že každý vrchol má stupeň alespoň jedna)
+• a m (m ≤ n0) počet hran pro nový vrchol (m je stejné pro všechny nové vrcholy)
+• proces: 
+• Vrcholy přidávány jeden po druhém
+• Každý vrchol se připojí k m jiným vrcholům, vybere je s pstí úměrnou jejich stupni
+• jestliže [d1,…,dt] je posloupnost stupňů vrcholů v čase t, vrchol t+1 se připojí k vrcholu i s pstí
+• výstup:
+• Po t krocích máme graf s N= t+n0 vrcholy a s cca n0 + mt hranami
+2mt
+d
+d
+d
+i
+j
+j
+i
+=
+∑
+
+
+BA model
+• Experimentálně se zjistilo, že
+• výsledkem je mocninné rozdělení distribuce stupňů s    
+•   α = 3 (α = 2+1/m, pro m=1), kde mocninné rozdělení (power law 
+distribution) je aproximováno jako p(d) ≈ d-α
+• Exponent α je nezávislý na m, tedy na jediném parametru modelu
+• Růst je lineární (tzv. linear preferential attachment) 
+• což vede ke konstantnímu průměrnému stupni 
+• a k tomu, že distribuce stupňů je mocninná pro všechny stupně (což ale není v reálu příliš 
+časté (zpravidla mocninné na konci, obecně od nějakého minimálního stupně > 1), viz později)
+
+
+Simulace preferenčního připojování
+• Jednoduchý přístup, O(n) 
+• vrcholy uložíme do pole a prvek pole vybíráme náhodně
+• Pst výběru vrcholu je úměrná počtu výskytů prvku v poli (což koresponduje se 
+stupněm vrcholu)
+• Start každý vrchol má stejný stupeň (2), pst výběru vrcholu je 1/3
+1 1 2 2 2 3 3 4 5 6 6 7 8 ….
+1 1 2 2 3 3
+
+
+Simulace preferenčního připojování
+• Přidáme nový vrchol s m hranami, např. m = 2
+• Vybereme náhodně dva prvky z pole – např. 2 
+a 3 
+• Po přidání vrcholu 4 jsou psti výběru vrcholu 
+1, 2, 3 nebo 4 tyto: 1/5, 3/10, 3/10, 1/5
+• Přidej nový vrchol – náhodně vyber vrchol z 
+pole atd.
+1 1 2 2 2 3 3 3 4 4
+1 1 2 2 2 3 3 3 3 4 4 4 5 5
+
+
+Vlastnosti BA modelu
+• Graf je souvislý
+• Každý nový vrchol vzniká s vazbou nebo více 
+vazbami (podle toho zda m = 1 nebo m > 1)
+• Připojí se ke staršímu vrcholu, který je sám s 
+pojen s jiným vrcholem …
+• A začali jsme od souvislého grafu (podgrafu, 
+jádra)
+• Starší vrcholy jsou „bohatší“
+• Vrcholy postupem času shromažďují vazby, 
+což přináší starším vrcholům výhodu – nové 
+vrcholy se připojují preferenčně – a starší 
+vrcholy mají vyšší stupně
+• Struktura core-pheriphery 
+• vrcholy s vysokým stupněm mají často 
+vysokou closeness a betweenness centralitu
+
+
+
+
+Invariant
+• Co znamená scale-free?
+• Invariance - neměnnost, stálost jevů nebo 
+veličin vůči změnám 
+• Invariant - vztah nebo útvar neměnící se při 
+určité transformaci nebo neměnný v různých 
+variacích
+• Invariant vzhledem ke změně měřítka (scale 
+invariant) – př. fraktály, Kochova vločka
+  
+  
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+
+Mocninný zákon
+• Mocninný zákon je polynomiální závislost f(x) vyjadřující vlastnost invariance vzhledem k měřítku
+• závislá proměnná x obsahuje exponent α
+• Nejobvyklejší mocninný zákon má tvar 
+ 
+ 
+ 
+f(x) = bxα+o(xα) 
+• kde b, α jsou konstanty a o(xα) je vzhledem k bxα asymptoticky menší funkce.
+• Exponent α se nazývá „měřítkový exponent“. 
+• Měřítkový znamená, že mocninná funkce vyhovuje f(bx) ∝ f(x), kde b je konstanta 
+• To vyjadřuje fakt, že zvětšením argumentu konstantním poměrem se změní pouze měřítko funkce, 
+ne však její tvar.
+• Pro znázornění funkce v grafické podobě se často používá tzv. log-log tvar zápisu 
+ 
+ 
+ 
+log(f(x)) = log b + α *log x
+• Tento zápis představuje lineární závislost, kde α je parametr funkce určující její sklon (je vidět 
+nezávislost tvaru na násobící konstantě b argumentu, ta nijak neovlivňuje parametr α).
+
+
+Mocninné rozdělení (mocninný zákon)
+• Velmi šikmé (asymetrie)
+• Přímka v logaritmickém měřítku (rovnice přímky y = c + mx)
+• Mocninný zákon obecně (viz předchozí snímek):
+ 
+ f(x) = bxα , log(f(x)) = log(b) + αlog(x) 
+20
+log-log měřítko
+lineární měřítko
+Sklon α 
+
+
+Mocninný zákon
+• Nechť stupně d jsou d = 0, 1, 2, ..., mějme pravděpodobnost p(d), že uzel má přesně stupeň d jako 
+ 
+ 
+p(d) ≈ Cd-α
+• Konstanta C je určena normalizační podmínkou ∑pd=1, pro d=1,2,…,∞ 
+• Dostáváme tak C∑d-α=1 pro d=1,2,…,∞
+• Pro potřeby v bezškálových sítích (sítě s mocninným (scale-free) rozdělením distribuce stupňů) se 
+pak používá vztah m.z.  
+ 
+ 
+ 
+p(d) ≈ d-α 
+• U reálných bezškálových sítí je exponent α typicky v rozmezí 2 ≤ α ≤ 3 (ale není to pravidlem).
+• Mocninný zákon vypadá stejně, nezávisle na měřítku, ve kterém se na něj díváme
+• Transformace d →C*d způsobí v log–log zobrazení translaci, nikoli změnu sklonu
+log(d)
+log(p(d))
+d →C*d
+
+
+Mocninné zákony jsou všude
+Pro některé sítě platí m. z. od určitého min stupně
+
+
+Jak chápat „scale-free“ (bezškálovost)?
+• Náhodný graf
+• Stupně jsou vysoce koncentrované kolem průměru a pravděpodobnost výskytu uzlů s 
+velmi vysokým stupněm je exponenciálně malá
+• Uzly mají stupně v rozsahu d = <d>±<d>1/2. Jinými slovy, uzly v náhodné síti mají 
+srovnatelné stupně a průměrný stupeň <d> slouží jako „měřítko“ (scale) náhodné 
+sítě.
+• Síť s rozdělením stupňů podle mocninného zákona s α ≤3
+• Při náhodném výběru uzlu nevíme, co můžeme očekávat - stupeň vybraného uzlu 
+může být malý nebo libovolně velký. Proto sítě s α ≤ 3 (ne nutně) nemají smysluplné 
+vnitřní měřítko (škálu), ale jsou „bezškálové“, bez měřítka.
+• Right-skewed/Heavy-tail rozdělení zde představuje nezanedbatelnou část uzlů, které 
+mají velmi vysoký stupeň (centra, huby).
+• Scale-free: žádné charakteristické měřítko, tj. průměr nemá vypovídací hodnotu, což 
+je v ostrém kontrastu s modelem náhodného grafu!
+
+
+Jak je to se „scale-free“ sítěmi?
+• Síť je často nazývána bezškálovou, pokud distribuce stupňů odpovídá mocninnému zákonu.
+• !!! tento pojem původně jen pro generativní model Barabási-Albertová, Li: “Towards a Theory of Scale-
+Free Graphs”, Sec 3., (http://netlab.caltech.edu/publications/IM06.pdf)
+• Hlavní vlastnosti grafů SF (podle literatury)
+• SF sítě mají mocninné rozdělení distribuce stupňů
+• SF sítě mohou být generovány „náhodnými“ procesy, jako je např. preferenční připojování
+• SF sítě mají vysoce propojená centra, která „drží sítě pohromadě“ a činí SF sítě odolnými vůči chybám 
+ale zranitelnými cílenými útoky
+• SF sítě jsou obecné v tom smyslu že distribuce stupňů zůstává zachována i při náhodném přepojování 
+hran
+• SF sítě jsou univerzální v tom smyslu, že nezávisí na specifických detailech aplikační domény
+
+
+Pravděpodobnost
+• Pravděpodobnostní funkce (Probability Mass Function (PMF)) diskrétní 
+náhodné veličiny X
+• Rozložení pravděpodobnosti náhodné proměnné udává, jaká je pravděpodobnost, že 
+náhodná proměnná bude mít danou hodnotu. Součet pravděpodobností všech 
+možných hodnot diskrétní náhodné proměnné je roven 1.
+• Distribuční funkce (Cumulative Distribution Function (CDF)) náhodné 
+veličiny X je dána
+• CDF udává pravděpodobnost, že hodnota náhodné proměnné je menší než zadaná 
+hodnota (nerovnost může být i neostrá) .
+• Doplňková distribuční funkce (Complementary CDF, CCDF)
+
+
+Pro odhad distibuce stupňů
+• Pro odhad power law ale použijeme doplňkovou distribuční funkci 
+(CCDF) jako F(x) = P(X ≥ x) !!!
+26
+
+
+Příklady distribuce stupňů u reálných sítí
+• Sítě na obr. c, d, f jsou 
+bezškálové, mají mocninné 
+rozdělení stupňů
+• Síť na obr. b má jen konec 
+mocninný,
+• Síť na obr. a má asi dvě mocniná 
+rozdělení s různým exponentem
+• Síť na obr. e má exponenciální 
+rozdělení
+Taken from [Newman 2003]
+
+
+Statistiky (M. Newman 2003)

@@ -1,0 +1,390 @@
+Metody analýzy sítí I
+Odhad distribuce 
+
+
+Odhad distribuce
+1. Výběr vhodných kandidátů (vhodných rozdělení (př. Poissonovo, 
+mocninné, exponenciální, ...)) pro empirická data (např. z grafu 
+distribuce hodnot)
+2. Výběr nejlepšího kandidáta, tzv. fitting, různé metody pro odhad 
+parametrů kandidátů, např.
+a)
+maximum likelihood estimation (MLE).
+b) moment matching estimation (MME), …
+3. Ověření vhodnosti kandidáta, goodness-of-fit (minimum distance 
+estimation)
+a)
+Chí kvadrát - test dobré shody pro diskrétní data (Chi-squared statistic)
+b) Kolmogorov-Smirnov test pro spojitá data (ale i pro diskrétní)
+c)
+AIC (Akaike information criterion), BIC (Bayesian information criterion)
+d) …
+
+
+1. Odhad distribuce (Poisson)
+
+
+Odhad distribuce (Power law)
+•
+Počet spoluautorů jako CCDF (F(x) = P(X ≥ x))
+•
+V Pythonu např. knihovna powerlaw, v R-ku knihovna fitdistrplus nebo poweRlaw
+
+
+3. Kolmogorovův-Smirnovův test
+• Kolmogorovův-Smirnovův test je 
+statistická metoda, která umožňuje 
+testovat, zda dvě náhodné proměnné 
+pocházejí ze stejného rozdělení 
+pravděpodobnosti, případně zda náhodná 
+proměnná má předpokládané teoretické 
+rozdělení.
+• Použijeme dvouvýběrový test - srovnává 
+rozdělení dvou náhodných veličin, je to 
+neparametrická metoda porovnávání dvou 
+výběrů. 
+• Srovnává se rozdíl kumulativních nebo 
+relativních kumulativních četností  dvou 
+výběrů.
+• Nulová hypotéza říká, že 
+dva výběry odpovídají stejnému rozdělení 
+nebo náhodná proměnná má 
+předpokládané teoretické rozdělení.
+
+
+Kolmogorovův-Smirnovův test
+• Kolmogorovův-Smirnovův test je statistická metoda, která 
+umožňuje testovat, zda dvě náhodné proměnné pocházejí ze 
+stejného rozdělení pravděpodobnosti, případně zda náhodná 
+proměnná má předpokládané teoretické rozdělení.
+• Použijeme dvouvýběrový test, neparametrickou 
+metodu porovnávání dvou výběrů. Ten srovnává rozdělení dvou 
+náhodných veličin. Srovnává se rozdíl kumulativních nebo 
+relativních kumulativních četností  dvou výběrů.
+• Nulová hypotéza říká, že dva výběry odpovídají stejnému 
+rozdělení.
+
+
+Kolmogorovův-Smirnovův test
+• Počítáme D-value, která slouží jako kritérium pro zamítnutí nulové hypotézy. 
+D-hodnota je definována
+• kde P a Q jsou dvě kumulativní distribuční funkce a hodnota x je z množiny 
+vrcholů, která představuje x-ové hodnoty distribuce nějaké vlastnosti.
+• D-hodnota zachycuje největší odchylku na ose y mezi kumulativními 
+distribučními funkcemi P a Q. 
+• Může nabývat hodnot 0 ≤ D(P,Q) ≤ 1 a platí, že čím menší je D-hodnota pro 
+danou distribuci, tím jsou si distribuce (grafy) v dané vlastnosti podobnější. 
+• D(P,Q) = 0 značí totožné distribuce, tj. P = Q.
+S
+x
+)|},
+{|P(x)-Q(x
+D(P,Q)
+∈
+=
+ 
+max
+
+
+Metody analýzy sítí I
+Vzorkování (Sampling)
+
+
+Reference
+• https://www.researchgate.net/publication/310161978_Methods_
+and_Applications_of_Network_Sampling
+• https://cs.stanford.edu/~jure/pubs/sampling-kdd06.pdf
+• http://nesreenahmed.com/tutorials/NetworkSampling-KDD13.pdf
+• https://arxiv.org/ftp/arxiv/papers/1308/1308.5865.pdf
+• https://www.cs.upc.edu/~CSN/slides/10sampling.pdf
+• https://lovro.fri.uni-lj.si/papers/ssi.pdf 
+
+
+Sampling
+• Marketing - propagace, nabízení a distribuce vzorků nějakého 
+produktu.
+• Předvolební průzkumy, statistická šetření obecně, …
+• Zpracování signálů - proces diskretizace signálu v časové oblasti.
+• Analýza dat - proces, při kterém se snažíme získat část dat -
+vzorek (sample) – s cílem získat ze vzorku relevantní informace 
+o větším souboru dat.
+
+
+Proč sampling?
+(1)
+• Časová složitost algoritmů
+
+
+Proč sampling? 
+(2)
+
+
+Proč sampling? 
+(3)
+• Vizualizace 
+• pro vizualizaci je originální síť je příliš velká a zobrazení všech hran / vrcholů vede k nepřehlednosti. Tím se 
+ztrácí informace, která by mohla být vizualizací sítě poskytnuta. Pokud je vzorek „kvalitní“, lze například 
+vykreslit komunity sítě, které odpovídají i původnímu grafu.
+• Průzkum skryté populace 
+• používá se v sociologických průzkumech, kdy je nutné získat informace o skryté skupině osob, například 
+skupina drogově závislých lidí. Přímý přístup k těmto skupinám je většinou nemožný. Začíná se s malým 
+počtem osob, od kterých se získávají informace o dalších členech skupiny. Typickou metodou je Snow Ball
+Sampling, ve kterém se na vrcholy postupně nabalují další vrcholy podle vazeb mezi předchozími vrcholy.
+• Sparsifikace grafu
+• mnoho sítí je příliš velkých a manipulace s nimi je obtížná. Řešením je aproximovat husté sítě řidšími sítěmi. To 
+zahrnuje redukci hran a někdy i redukci vrcholů. Často jsou na výsledný graf procesu sparsifikace kladeny 
+přísné požadavky. Například, že všechny vrcholové řezy původního grafu musí být zachovány.
+
+
+Dělení metod
+• Podle toho, co je oblastí našeho zájmu, tedy jaké objekty chceme 
+vzorkovat
+• Obecně vrcholy a/nebo hrany 
+• Nebo souvislé indukované podsítě (podgrafy) - obecně lokální substruktury
+• např. trojúhelníky, motivy nebo graphlets. 
+• Jedná se však obecně o podgrafy o malém počtu vrcholů (3 - 5). 
+• Můžeme „vzorkovat“ lokální substruktury s cílem odhadnou četnost jejich výskytů apod. 
+• Druhým aspektem je předpoklad přístupu k datům
+• Plný přístup
+• Omezený přístup
+• Streamová data
+
+
+Vzorkování vzhledem k dostupnosti sítě
+•
+Plný přístup
+•
+Celá rozsáhlá síť je viditelná a uložená v hlavní paměti. 
+•
+Uživatel má úplné znalosti o počtu vrcholů a počtu hran v síti.
+•
+Je možný náhodný výběr vrcholu nebo hrany z celé sítě v konstantním čase. 
+•
+Předpokl., že síť je reprezentovaná seznamem vrcholů a jejich sousedů. Pokud jsou sousedé setříděni, pak nalezení souseda vrcholu u 
+bude mít složitost  O (lg n) (pomocí binárního vyhledávání).
+•
+Pro graf s plným přístupem je možné použít metody založené na náhodném výběru vrcholů nebo náhodném výběru hran, případně 
+kombinací.
+•
+Omezený přístup
+•
+Síť je skryta, nicméně umožňuje procházení vrchol po vrcholu a prozkoumávání sousedů aktuálního (náhodného) vrcholu. 
+•
+Předpokladem je, že síť je souvislá.
+•
+Tento způsob je vhodný v případě velmi rozsáhlé sítě, která se nevejde do hlavní paměti. 
+•
+V paměti je pouze část sítě, ale zbývající části sítě jsou na nějakém paměťovém médiu (disku, …) nebo v nějaké grafové databázi.
+•
+Metody vhodné pro tento způsob jsou založeny na procházení grafu.
+•
+Stream dat 
+•
+se používá tam, kde je omezena hlavní paměť a data se rychle přesouvají. Tento způsob je vhodný pro dynamické sítě. 
+•
+Hrany přicházejí ke zpracování buď v určeném pořadí, nebo hrany incidentní s jedním vrcholem přicházejí spolu. Stream hran je tak 
+masivní, že není možné všechna data uložit do hlavní paměti. U tohoto způsobu je důležité efektivní zpracování v reálném čase. 
+•
+Většina algoritmů pro vzorkování streamovaných sítí je založena na náhodném ukládání do paměti pevné velikosti. Každá přicházející 
+hrana je s určitou pravděpodobností vybrána a uložena do kontejneru pevné velikosti. Pokud je kontejner plný, nová hrana nahradí již 
+dříve uloženou starší hranu.
+
+
+Lokální substruktury - graphlets
+• K-graphlets jsou souborem všech možných 
+souvislých grafů na k vrcholech. 
+• Počet různých k-graphlets se 
+exponenciálně zvyšuje s rostoucím k. 
+• Můžeme určit jakýsi fingerprint sítě pomocí 
+počtu jednotlivých k-graphlets v síti
+• Použití např při detekci anomálií (např v 
+bezpečnostních aplikacích) nebo pro 
+rozlišení sítí z různých aplikačních domén 
+(biologické, komunikační a jiné sítě)
+• Bylo např. ukázáno, že malé graphlets jsou 
+stavebními kameny biologických sítí a hrají 
+klíčovou roli v jejich funkcionalitě
+
+
+Lokální substruktury - motifs
+• Motifs jsou lokální podgrafy, které se v 
+určitých typech sítí vyskytují častěji než v 
+náhodných sítích se stejnými vlastnostmi.
+• Nalezení a určení počtu určitých motifs ve 
+velké síti je výpočetně obtížný úkol. 
+Efektivní algoritmy jsou známy pouze pro 
+určité třídy podgrafů, jako jsou cykly a kliky.
+
+
+Metody dle obecného cíle samplingu
+• Scaledown sampling: Pro originální síť (graf) G s n vrcholy chceme vytvořit vzorek S s n‘ vrcholy, kde n‘ 
+<< n.  Cílem je, aby vzorek S měl vlastnosti co nejvíce podobné vlastnostem původního grafu G
+• např. průměrný stupeň, distribuce stupňů, asortativita (příště), shlukovací koef., komunitní struktura, Pagerank…
+• Pokud mají  vrcholy a/nebo hrany atributy, můžeme vzorkovat síť vzhledem k atributům (např. nás zajímá ta část 
+uživatelů Facebooku, kteří jsou single).
+• Některé vzorkovací metody preferují (jsou založeny na) určitou vlastnost, proto je výsledek vzorkování zkreslený.  
+• Pokud je velikost grafu měřena počtem vrcholů n, musíme nějak zjistit, při jaké velikosti n‘ je ještě vzorek 
+podobný původnímu grafu.
+• Back-in-time sampling: Cílem je vrátit se „zpět v čase“ a napodobit minulé verze G, z nichž pouze 
+pozorujeme konečný, statický snapshot. Nechť Gn‘ označuje graf G v určitém okamžiku, kdy měl n‘ uzlů. 
+Nyní chceme najít vzorek S na n‘ uzlech, který je nejvíce podobný grafu Gn‘
+• Local substructures: Můžeme „vzorkovat“ lokální substruktury s cílem odhadnou četnost jejich 
+výskytů apod. 
+
+
+Hodnocení
+• Pro vyhodnocení kvality metody vzorkování můžeme nejprve analyticky 
+dokázat, že metoda vzorkování získává vzorky z požadovaného rozdělení. 
+Když je  však našim cílem odhadnout očekávané statistiky sítě, musíme 
+ukázat, že metoda poskytuje nezkreslený odhad zájmových statistik. 
+• Můžeme také např. empiricky vypočítat průměr a rozptyl ze vzorku a poté 
+tvrdit, že odhad je pravděpodobně nezkreslený, když ukážeme, že průměr 
+vzorku je téměř stejný jako očekáváný. 
+• Někdy chceme generovat distribuci měr a metrik (vlastností) pro vzorky. Pro 
+takový úkol můžeme použít známé metriky, které porovnávají dvě distribuce, 
+například Kolmogorov-Smirnov (KS) D-Statistics. 
+• (U mnoha úkolů vzorkování je důležité znát vhodný počet vrcholů 
+(kardinatiltu) vzorku, které jsou potřebné k získání požadované aproximace 
+pro odhad nějaké statistiky. K tomu můžeme použít odhady, např. Hoeffding
+bounds a Chernoff bounds.)
+
+
+Vzorkování vrcholů a/nebo hran
+• Jakou použít metodu pro vzorkování? Jak nastavit její parametry? Jak velký 
+vzorek vytvořit?
+• Správný výběr záleží také na typu původního grafu (aplikační doména, 
+souvislost, temporální graf, …). 
+• Lze použít metody založené na:
+• Náhodném výběru vrcholů nebo hran (pravděpodobnostní metody) – pokud máme 
+přístup k celé síti 
+• Node Selection (Random Node Sampling, Random Degree Node Sampling, Random Pagerank Node 
+Sampling, …), 
+• Edge Selection (Random Edge Sampling, Random Node‐Edge Sampling, …) 
+• Prohledávání grafu – zejména pokud máme omezený přístup k síti
+• Procházení grafem - BFS, DFS, Snowball Sampling, Forest Fire Sampling – každý vrchol (hrana) je 
+navštíven jen jednou
+• Sampling by Exploration (prozkoumávání grafu) - Random Walk Sampling, Random Walk Sampling with 
+Restart, Random Jump Sampling, MHRW Sampling – vrchol (hrana) může být navštívena víckrát
+
+
+Random Node Sampling (RN)
+• Na počátku musíme stanovit velikost vzorku S.
+• Vyber (zahrň) do vzorku S náhodně vybraný vrchol i. 
+• Každý vrchol je do vzorku zařazen s uniformní pravděpodobností 
+1/n.
+• Následně do vzorku přidej hrany ES = {(u, v) ∈E|u ∈VS, v ∈VS} (tedy 
+z původního grafu jsou ponechány pouze hrany mezi vrcholy z 
+množiny VS).
+• Metodu je vhodná k poskytnutí objektivního odhadu průměrného 
+stupně nebo distribuce stupňů velké sítě.
+
+
+Random Degree Node Sampling (RDN)
+• Random Degree Node Sampling
+• Metoda je založena na výběru vrcholů proporčně vůči stupni daného vrcholu.
+• Pravděpodobnost, že bude vrchol u vybrán je úměrná d(u)/2m, kde d(u) je stupeň 
+vrcholu u a m je počet hran v síti. 
+• Čím větší stupeň vrchol má, tím je větší šance, že bude ve vzorku. 
+• Odhad průměrného stupně ze vzorkovaných uzlů je vyšší než skutečný a 
+distribuce stupňů je zkreslená ve prospěch uzlů s vysokým stupněm. Jakýkoli 
+odhad lokálních vlastností uzlů je také zkreslen ve prospěch uzlů s vysokým 
+stupněm.
+• Varianta Random Pagerank Node Sampling (RPN) 
+• vybírá uzel v poměru k hodnotě jeho PageRanku
+• pro orient. i neorient. sítě
+• vyšší pravděpodobnost výběru mají uzly s vysokým stupněm
+• Nicméně zkreslení odhadu některých vlastností není tak velké jako u RDN.
+
+
+Random Edge Sampling (RE)
+• Provádí výběr hran s uniformní pravděpodobností ∼d(u)/2m a 
+přidává je do vzorku ES ⊆E tak dlouho, dokud vzorek není 
+dostatečně velký. 
+• Výběr vrcholů není nezávislý, protože do vzorku jsou vybrány oba 
+krajní vrcholy hrany. 
+• Kvůli zkreslení stupně vrcholů je statistika uzlů zkreslená ve 
+prospěch uzlů s vysokým stupněm. 
+• Statistiky hran zkreslené nejsou (kvůli uniformnímu výběru hran). 
+• RE nedokáže zachovat mnoho požadovaných vlastností, např. 
+nezachová komunitní strukturu a souvislost. 
+
+
+Random Node-Edge Selection (RNE)
+• Metoda RNE je variantou metody RE. 
+• Nejprve se s uniformní pravděpodobností vybere vrchol, následně 
+se vybere náhodně hrana s ním incidentní.
+• Pomocí RNE je vzorkování hran neuniformní, hrany incidentní s 
+uzly vysokého stupně jsou nedostatečně vzorkovány 
+(podhodnocené) a hrany incidentní s uzly nízkého stupně jsou 
+vzorkovány nadměrně.
+
+
+Procházení grafem (Graph Traversal), BFS, 
+DFS
+• Breadth-first Search (BFS)
+• během procházení je každý uzel v jednom ze stavů stavů: non-discovered ND, discovered
+D, visited V. 
+• Vybere se seed,  je ve stavu D, ostatní vrcholy ve stavu ND.
+• Kdykoli je uzel navštíven, tedy V, všechny jeho sousední vrcholy se dostanou do stavu D. 
+• V každé iteraci se vybere nejdříve discovered ale dosud nenavštívený uzel. 
+• Vzorkování BFS je velmi efektivní, protože běží v lineárním čase ve vztahu k 
+požadovanému počtu vrcholů ve vzorku
+• Problém - vzorkuje uzly ze specifické oblasti sítě, zjistí všechny uzly v určité vzdálenosti 
+od počátečního uzlu. 
+• Toto vzorkování je zkreslené, protože uzly s vysokým stupněm mají vyšší šanci být 
+vzorkovány.
+• Depth-first Search (DFS)
+• Podobně jako BFS, ale v každé iteraci DFS vybírá nejpozději discovered uzel, který dosud 
+nebyl navštíven.
+• DFS obecně prochází uzly, které jsou daleko od seedu.
+
+
+Procházení grafem - Snowball Sampling
+• Snowball Sampling (SBS) 
+• Podobné BFS
+• Má parametr k - při návštěvě uzlu v nejsou náhodně vybráni všichni jeho 
+sousedé, ale přesně k sousedů vrcholu v a jsou zařazeni do seznamu 
+vrcholů k navštívení. 
+• Soused je vybrán pouze pokud ještě nebyl navštíven. 
+• Při odhadování vlastností uzlů SBS podobný BFS.
+
+
+Procházení grafem - Forest Fire Sampling
+• Forest Fire Sampling (FFS)
+• je kombinací Showball samplingu a RWS, resp. je to pravděpodobnostní verze 
+BFS
+• FF začíná výběrem náhodného seedu v0, následně se začne „zapalovat“ část 
+hran vrcholu v0 a vrcholy s nimi incidentní.
+• Proces se rekurzivně opakuje pro každý „zapálený“ vrchol. 
+• Sousedé navštíveného vrcholu jsou navštíveni s pstí p. 
+• Autoři doporučují p = 0,7, což znamená, že každý vrchol spálí v průměru 2.33 
+sousedů... Pro p = 1 z FFS dostaneme BFS
+• Počet spálených sousedů k je náhodné číslo generované z geometrického 
+rozdělení k ∼Geom(p) s průměrem x , kde x je  x = p/(1-p)
+• Proto je u FFS šance, že algoritmus skončí dřív, než se vybere dostatečný počet 
+vrcholů do vzorku.
+• Metoda je inspirovaná FF modelem pro generování sítí.
+
+
+Random Walk
+• Náhodná procházka 
+• je algoritmus, ve kterém volíme následující krok zcela náhodně. Jedná se o základní model 
+pro simulaci náhodného procesu v mnoha aplikačních doménách.
+• Obecně lze říci, že náhodná procházka je proces, kde daná konkrétní pozice závisí pouze na 
+předchozí pozici a pravděpodobnostní funkci, která určuje následující směr.
+• https://en.wikipedia.org/wiki/Random_walk
+• Náhodná procházka v grafu 
+• Nechť G = (V, E) je graf na n vrcholech s m hranami. Náhodná procházka je proces, který 
+začíná ve vrcholu v0 a po k-tém kroku se dostane do vrcholu vk. 
+• Každý ze sousedů vk má pravděpodobnost 1/d(vk), že bude vybrán, kde d(vk) je stupeň vrcholu 
+vk
+• Počáteční vrchol v0 může být buď fixní, nebo vybrán z počátečního rozložení 
+pravděpodobnosti vrcholů P0. P0 je vektor, který každému vrcholu přiřazuje pravděpodobnost 
+s jakou v něm bude náhodná procházka začínat. 
+• Pk je potom vektor rozložení pravděpodobnosti, s jakou se bude náhodná procházka nacházet 
+v daných vrcholech s počátečním rozložením P0 po k krocích.
+
+
+Vizuální porovnání distribucí
+• Ukázka porovnání distribucí stupňů pro citační síť a její vzorky 
+získané různými metodami

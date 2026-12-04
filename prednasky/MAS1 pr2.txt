@@ -1,0 +1,431 @@
+﻿Metody analýzy sítí I
+Míry a metriky
+
+
+
+Literatura
+• Albert-László Barabási. Network Science http://networksciencebook.com/ kapitola 2 
+• Zaki, M. J., Meira Jr, W. (2014). Data Mining and Analysis: Fundamental Concepts and Algorithms. 
+
+Cambridge University Press. [98 - 112] 
+• csci5352_L2.pdf
+• Teorie grafů - DIM https://homel.vsb.cz/~kov16/predmety_dm.php
+• Newman, M. (2010). Networks: an introduction. Oxford University Press. [168-193] 
+• YouTube – animace pro centrality (vyberte si)
+
+
+
+Základní (strukturální) vlastnosti sítí
+• Mnoho reálných sítí vykazuje určité společné rysy, bez ohledu na to z 
+
+jak diametrálně odlišných oblastí (jako jsou sociální sítě, 
+telekomunikačních sítě atp.) pocházejí.
+
+• Jednoduchá měření struktury sítě jsou základem téměř každé síťové 
+analýzy či modelování sítí. 
+
+• Tj. pro danou síť existuje mnoho vlastností  jejichž analýzou 
+(měřením) můžeme charakterizovat její strukturu.
+
+
+
+První kroky analýzy
+• Preprocessing
+
+• zjistit zda s daty pracovat jako s orientovanou nebo neorientovanou sítí. 
+• Je graf jednoduchý (simple) nebo obsahuje multihrany a/nebo smyčky ? odstranit 
+
+případné duplicity, smyčky apod.
+• Hustota grafu 
+
+• Určit, důležité vzhledem k zamýšlené analýze, pro husté grafy mohou být některé 
+algoritmy časově neefektivní
+
+• Souvislost grafu
+• pracovat event. jen s největší komponentou souvislosti
+• Jsou komponenty souvislosti přibližně stejně velké (měřeno počtem vrcholů)? 
+
+Musíme pracovat se všemi
+• Měření základních strukturálních vlastností – prům. stupeň, distribuce 
+
+stupňů, prům. vzdálenost ….
+
+
+
+Hustota
+• Velikost sítě – sítě jsou zpravidla velké, tj. počet vrcholů je velký
+• Počet hran n, počet vrcholů n 
+• V jednoduchém grafu (bez smyček a multihran) je m ≤ n (n - 1)/2
+• Hustota sítě – sítě jsou zpravidla řídké
+
+• Řídký vs. hustý graf (síť), rozlišení je často vágní, liší se podle kontextu
+• Nejčastěji
+
+• Řídký graf: n ≈ km, m = O(n)
+• Hustý graf: m = Θ(n2)
+
+• Hustota (density) H 
+• průměrný stupeň pro neorientovaný graf je <d> = 2m/n 
+• po vydělení největším stupněm (n-1) 2m/n*(n-1) 
+•  H = m / 0.5*n*(n-1), H∈<0,1>
+
+
+
+Základní (strukturální) vlastnosti sítí
+• Lokální x globální
+• Souvislost – sítě jsou zpravidla nesouvislé a v mnoha sítích existuje jedna 
+
+velká komponenta (giant component) s řádově O(n) vrcholy.
+• Stupně vrcholů a jejich distribuce – rozsáhlé reálné sítě mají tu vlastnost, 
+
+že mnoho uzlů má malý počet sousedů (malý stupeň), ale některé mají 
+velmi vysoký počet sousedů (vysoký stupeň) – distribuce stupňů odpovídá 
+tzv. mocninnému rozdělení - power-law degree distribution. 
+
+• Vzdálenosti - průměr (diameter) - mnoho rozsáhlých reálných sítí má malý 
+průměr - small-world phenomenon
+
+• Existence shluků - je-li uzel a spojen s uzlem b, a je-li zároveň uzel b spojen 
+s uzlem c, je pravděpodobné, že uzel c bude spojen také s uzlem a. Mnoho 
+rozsáhlých reálných sítí má vysoký shlukovací koeficient (clustering 
+coefficient).
+
+
+
+Degree centrality
+• Degree centrality
+
+• Stupeň vrcholu - počet neor. hran incidentních s vrcholem
+• In/out stupeň – počet orient. hran vstupujících/vystupujících z vrcholu
+
+• Sociální síť – čím větší stupeň tím např. vlivnější člověk
+• Citační síť – čím větší in stupeň (více citací), tím „větší vliv měla 
+
+publikace na vědecký výzkum“
+• Lokální - stupeň každého jednotlivého vrcholu di, kde A je matice 
+
+sousednosti 
+• Globální - průměrný stupeň
+
+
+
+Degree centrality 
+(viz. první přednáška)
+• Minule - Zachary’s karate club
+
+https://en.wikipedia.org/wiki/Zachary%27s_karate_club
+
+
+
+Nejkratší cesty (opakování z DIM)
+
+
+
+Nejkratší cesty
+
+
+
+Nejkratší cesty
+
+• https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm
+• https://www.youtube.com/watch?v=4OQeCuLYj-4
+
+
+
+Vlastnosti sítí vzhledem k cestám
+• Lokální - excentricita (Eccentricity) vrcholu vi je nejdelší vzdálenost d 
+
+(délka nejkratší cesty) z vi do jiného vrcholu grafu
+
+• Globální – průměr (diameter) grafu G je největší excentricita jeho 
+vrcholů neboli nejdelší vzdálenost mezi všemi dvojicemi vrcholů grafu
+
+• Globální – průměrná vzdálenost (mean (average) distance)
+
+
+
+Strukturální (topologické) vlastnosti
+• Stupňová posloupnost (4,4,4,3,2,2,2,1)
+• Průměrný stupeň je 2.75
+• Distribuce četnosti stupňů (N0,N1,N2,N3,N4) = (0, 1, 3, 1, 3)
+• Pravděpodobnostní funkce f(k) = P(X = k) = Nk/n
+•     (f(0), f(1), f(2), f(3), f(4))=(0, 0.125, 0.375, 0.125, 0.375)
+• Excentricita vrcholu v4 je 3, protože nejdelší vzdálenost ze všech vrcholů má do 
+
+vrcholu v6. 
+• Průměr grafu je 4, nejdelší vzdálenost mezi všemi dvojicemi vrcholů má dvojice 
+
+(v6,v7).
+
+
+
+Míry a metriky
+• Mnohé pocházejí z oblasti sociologie, v některých případech použitá 
+
+terminologie odráží sociologický původ.
+• Nyní jsou široce používané i v analýze dalších sítí, nejen sociálních
+• Metrika viz https://cs.wikipedia.org/wiki/Metrick%C3%BD_prostor 
+• The terms metric and measure have some overlap. We use measure 
+
+for more concrete or objective attributes and metric for more 
+abstract, higher-level, or somewhat subjective attributes.
+
+
+
+Míry a metriky
+• Existuje řada měr a metrik, zachycujících jednotlivé topologické 
+
+vlastnosti sítí:
+• Centralita - Degree, Eignevector, Katz, PageRank, Closeness, Betweeness, 
+• Tranzitivita
+• Reciprocita
+• Structural balance
+• Assortative mixing
+• …
+
+
+
+Důležitost, významnost
+• Structural importance – • Existuje řada definic pojmu 
+
+strukturální význam (důležitost) „důležitost, významnost“ a tedy 
+• Dynamical importance – „e.g. mnoho měr (metrik) k jejich 
+
+vertex u could be important if kvantifikaci.
+changes to u produce changes to 
+many other vertices (a behavior 
+one might be tempted to call 
+influence"), as in the case of 
+spreading diseases.“
+
+
+
+Centrality
+• Centralita – míra určující, které uzly jsou nejdůležitější nebo centrální 
+
+v síti – z hlediska struktury sítě.
+• Každá centralita je založena na určitých předpokladech, a proto je 
+
+důležité zvážit, zda tyto předpoklady „zapadají“ do naší oblasti zájmu.
+• Protože se většina centralit počítá z matice sousednosti, umíme je 
+
+vždy spočítat.
+• Centrality založené na 
+
+• Stupních vrcholů (Degree c., Eignevector c., PageRank c.)
+• Cestách mezi vrcholy (Closeness c., Betweeness c.)
+
+
+
+Centrality založené na cestách
+• Centrality založené na nejkratších cestách nejsou metriky, nesplňují 
+
+např. axiom symetrie nebo trojúhelníkovou nerovnost (pro 
+orientované sítě), viz 
+https://cs.wikipedia.org/wiki/Metrick%C3%BD_prostor#Definice .
+
+• Často obdržíme jiné výsledky (tj. jiné pořadí důležitosti vrcholů) než 
+mírami, které určují důležitost vzhledem ke stupňům vrcholů
+
+• Closeness centrality
+• Betweenness centrality (a varianty Flow Betweenness, Random Walk 
+
+Betweenness)
+
+
+
+Eccentricity Centrality
+
+• Pokud e(vi) == průměru grafu  outlier
+• Moc se nepoužívá
+
+
+
+Průměrná vzdálenost
+• Mean distance – průměrná vzdálenost vrcholů od daného vrcholu i.
+• Nechť dij  reprezentuje délku nejkratší cesty (měřenou počtem hran) 
+
+mezi vrcholy i a j. Průměrná délka li nejkratší cesty z vrcholu i do všech 
+ostatních je pak     
+
+l 1
+i = ∑d
+
+n ij
+j
+
+• To dává malé hodnoty pro vrcholy málo vzdálené od ostatních (tj 
+důležité). Např. taková entita má lepší přístup k informacím, které 
+poskytují jiné entity, nebo např. osoby jejichž názor ovlivní ostatní v 
+komunitě rychleji než názor osoby vzdálenější.
+
+
+
+Průměrná vzdálenost
+• 1. problém
+
+• Typická avg. vzdálenost se s rostoucím n zvětšuje jako log n, poměr mezi nejmenší avg. 
+vzdáleností (1) a největší (cca log n) je malý a interval možných hodnot pro li je malý
+
+• Tj. touto mírou nelze dobře rozlišit vrcholy více a méně centrální, hodnoty li jsou si velmi 
+blízké, malé změny sítě podstatně ovlivňují hodnoty
+
+• Př. herecká databáze IMDB (k 1/2025) – v největší komponentě (98 % vrcholů): 
+
+1. Eric Roberts (2.90841)
+2. Michael Madsen (2.92200)
+3. Willem Dafoe (2.92898)
+4. Samuel L. Jackson (2.92926)
+
+• Poměr min li a max li cca 3.6
+• S malou změnou databáze se lídři budou měnit často
+• https://oracleofbacon.org/ , https://oracleofbacon.org/center_list.php 
+
+
+
+Closeness centrality
+• Průměrná vzdálenost dává poněkud odlišné výsledky od ostatních 
+
+diskutovaných centralit.
+• Dává malé hodnoty pro „centrálnější“ (důležitější) uzly a větší hodnoty pro 
+
+vrcholy „méně centrální“, tj. proporcionálně jiné, než centrality ostatní
+• Proto (zejména sociologové) používají tzv. inverzi výpočtu průměrné 
+
+vzdálenosti li, což je tzv. closeness centrality Ci
+
+C 1 n
+i = =
+
+li ∑dij
+j
+
+
+
+Closeness centrality
+• 2. problém
+
+• V síti s více komponentami bude dij =∞ a Ci =0, proto můžeme tuto míru 
+použít jen na jednotlivé komponenty. To ale vede k tomu, že vrcholy v malých 
+komponentách mají vyšší centralitu Ci než jejich protějšky ve velkých 
+komponentách, a to ale neodpovídá realitě.
+
+• Lepším řešením je použít harmonickou střední hodnotu vzdálenosti (harmonic 
+closeness), tj. C ' 1
+
+i = n − ∑ 1
+1 j (≠i)dij
+
+• Pokud  d ij = ∞ , korespondující člen v sumě je 0. Dále se nepracuje s dii = 0. 
+• Tato míra dává přirozeně větší váhu vrcholům, které jsou blízko vrcholu i. 
+• Prakticky se ale moc nepoužívá!
+
+
+
+Degree c. x Closeness c.  
+
+
+
+Betweenness centrality
+• Od ostatních centralit se liší tím, že neměří jaká je konektivita 
+
+(dostupnost) vrcholu, ale měří jak dobře vrchol „zapadne“ mezi 
+ostatní
+
+A
+
+• BC obecně nabývá hodnot z velkého intervalu. Např. pro hvězdu a její 
+centrální vrchol je BC maximální = n2 – n + 1
+
+
+
+Betweenness centrality
+• Mějme neorient. graf s nejvýše jednou nejkratší cestou mezi každou 
+
+dvojicí vrcholů. Betweenness centrality vrcholu i je počet nejkratších 
+cest procházejících vrcholem i.
+
+• n is  t bude 1, jestli-že vrchol i leží na nejkratší cestě mezi s a t, nebo 0, jestliže i 
+na takové cestě neleží. Pak BC xi vrcholu i bude
+
+xi = ∑ni
+st
+
+• Každá hrana dvakrát, můžeme vystdělit 2. Pro orient. graf výpočet bez 
+modifikace. Můžeme také snížit o 1 (nebudeme započítávat smyčku incidentní 
+s vrcholem s=t). 
+
+• Jde ale o pořadí…
+
+
+
+Betweenness centrality
+• Mezi dvojicí vrcholů s a t ale může ležet více nejkratších cest 
+
+(nejkratších vzhledem k počtu hran), pak lze každé cestě přiřadit váhu 
+1/gst, kde gst je počet nejkratších cest mezi s, t (všech).
+
+•  Množina nejkratších cest mezi s, t není vrcholově disjunktní, mezi 
+vrcholy s a t může procházet více nejkr. cest. Nechť gst je počet nejkr. 
+cest mezi s, t, pak
+
+i
+x = ∑ nst
+
+i
+st gst
+
+• Pro orient graf stejně.
+
+
+
+Betweenness centrality
+• Nejmenší BC v grafu s jednou komp. souvislosti je 2n-1 
+
+• připusťme s=i nebo i=t, ex. n-1 cest z daného vrcholu do ostatních, n-1 cest z 
+ostatních vrcholů do daného vrcholu a jedna smyčka incidentní z daným 
+vrcholem (2(n-1)+1)= 2n-1
+
+• Poměr max a min BC je obecně velký, cca ≅ ½ n 
+• zpravidla je menší než tato hodnota
+
+• Herci: Fernando Rey – max BC=7.47x108, ale min bylo 8.91x105 
+• Údaje k r. 2008
+• poměr je cca 1000 (v porovnání s closenness c. =3.6)
+• Na čele pořadí podle BC se změny dějí málo často
+   (v porovnání s closenness c.)
+
+
+
+Betweenness centrality
+• Často se provádí normalizace, např.
+
+i
+              x  1
+
+= ∑ nst
+i                           (*)   
+
+n2
+st gst
+
+• Karate club – porovnání centralit
+
+(*)
+
+
+
+Degree c. x Betweenness c.
+
+• Na Zachary’s klubu DC, CC a BC korelují 
+• tj. jako významné se ukazují „tytéž“ vrcholy 
+• ale být to tak nemusí - obecně korelace centralit neplatí
+
+
+
+Porovnání
+• Degree centrality, 
+• Closeness centrality, 
+• Betweenness centrality, 
+• Eigenvector centrality,
+• Katz centrality (varianta E.C.)

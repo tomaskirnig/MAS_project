@@ -1,0 +1,363 @@
+﻿Metody analýzy sítí I
+Míry a metriky (pokračování)
+
+
+
+Tranzitivita - shlukovací koeficient
+• Shlukovací koeficient (clustering coefficient) měří hustotu 
+
+trojúhelníků (lokálních shluků) v grafu, tj. měří existenci 
+trojúhelníků, (resp. existenci hrany soused-soused daného 
+vrcholu) 
+
+• Opakování z ULM – co je to tranzitivní relace?
+• https://cs.wikipedia.org/wiki/Bin%C3%A1rn%C3%AD_relace
+
+
+
+Shlukovací koeficient
+•
+
+• Podgraf trojúhelníkové mřížky indukovaný vrcholem i (s centrem ve 
+vrcholu) i: 2*6/6*5= =12/30=0.4=Ci
+
+• Globální CC – průměrný CC 
+C(2) 1
+
+= ∑C
+n i
+
+i
+
+
+
+Příklad
+1 4 C(2) 1 (1 1 1 6) 13
+
+= + + =
+5 30
+
+3
+2 5
+
+• Lokální koeficienty vrcholů jsou 1,1,1/6,0,0.
+
+
+
+Globální CC jinak
+
+C(1) 3*number of  triangles in the network
+=
+
+number of  connected triples of  vertices
+1 4
+
+C(1) 3 3
+= =
+
+3 1+1+6 8
+2 5
+
+• Jeden trojúhelník a osm „ spojených“ trojic vrcholů
+
+• Dva různé výpočty globálního CC ( C(1), C(2) ) dávají různé výsledky (je potřeba číst 
+dokumentaci).
+
+• C(2) roste s počtem vrcholů s nízkým stupněm (přikládá větší váhu uzlům s nízkým 
+stupněm),  zatímco C(1) dává větší váhu uzlům s vysokým stupněm.
+
+
+
+Reciprocity
+• Má smysl se zabývat také jinými cykly než trojúhelníky 
+• V orient. grafu se často měří výskyt orient. cyklu délky 2 –
+
+reciprocity
+
+r 1
+i = ∑ Aij Ad ji
+
+• Nebo lokální reciprocita (di je stupeň vrcholu i) i j
+
+• Dvojice takových hran se také nazývá co-links (zejména v kontextu 
+webu)
+
+
+
+Souvislost
+
+• Důležitá zejména v první fázi analýzy – např. rozhodování zda zanedbat případné 
+některé (malé) komponenty souvislosti
+
+• Souvislost lze určit kterýmkoliv algoritmem na principu procházení grafem (Floyd, 
+...)
+
+
+
+Souvislost
+
+
+
+Podobnost (strukturální)
+• Podobnost 
+
+• Structural equivalence – dva vrcholy jsou SE, jestliže „sdílejí mnoho“ ze 
+svých sousedů
+
+• Nejjednodušší SE – počet společných sousedů (moc toho ale 
+nevypovídá) nij = ∑ Aik Akj
+
+k
+
+• Cosinová podobnost n
+σ 3
+
+= ij
+ij = = 0.671
+
+di d j 4×5
+• Další - Spearmanův korelační koeficient, Pearsonův korelační 
+
+koeficient, Jaccardův index
+
+
+
+Cosine similarity
+• Pro neorient. graf
+
+• V geometrii skalární součin dvou vektorů x, y: x*y=|x|*|y|*cos θ  cos θ = 
+x*y/|x|*|y| ∑ Aik Akj
+
+• Matice sousednosti Aσ i = = k
+j cosθ
+
+∑ A2
+ik ∑ A2
+
+jk
+k k
+
+• Protože v matici sousednosti jsou jen 0 nebo 1, A 2
+ij =Aij pro∀ i,j, pak 
+
+kde di je stupeň vrcholu i
+∑ A2
+
+ik =∑ Aik = di
+k k
+
+∑ Aik Akj
+k n
+
+σ ij
+ij = =
+
+di d j di d j
+
+
+
+Shlukování na základě podobnosti
+
+
+
+Metody analýzy sítí I
+Detekce komunit
+
+
+
+Literatura
+• http://networksciencebook.com/chapter/9
+• http://www.uvm.edu/pdodds/teaching/courses/2009-08UVM-
+
+300/docs/others/everything/fortunato2010a.pdf
+• https://arxiv.org/pdf/1608.00163.pdf
+• https://aaronclauset.github.io/courses/5352/csci5352_L7.pdf
+• https://aaronclauset.github.io/courses/5352/csci5352_L8.pdf
+
+
+
+Zachary’s club, Collaboration network in Santa Fe Institute, Lusseau’s network of Bottlenose 
+Dolphins, Web Pages & overlaping communities of word associations 
+
+
+
+Komunity
+• Sítě se tedy přirozeně dělí na skupiny vrcholů, komunity. 
+• Komunity jsou (neformální definice, žádná exaktní a všeobecně 
+
+akceptovaná definice není):
+• skupiny vrcholů, mezi kterými jsou spojení hustá (dense), ale mezi jednotlivými 
+
+komunitami jsou spojení řídká (sparse)
+• skupiny vrcholů, které mají vyšší pravděpodobnost vzájemného propojení než je 
+
+pst propojení s vrcholy z jiných komunit
+• jsou lokálně husté souvislé podgrafy grafu (sítě)
+• jsou skupiny navzájem podobných vrcholů.
+
+• Co můžeme chápat jako komunitu?
+• kliky a jim podobné struktury, souvislé komponenty  
+• slabé a silné komunity (viz přednáška o Community Network Models příští rok)
+• a strukturálně mnohem složitější skupiny vrcholů 
+
+
+
+Komunity
+• Sociální (i další) sítě mají přirozenou komunitní strukturu
+
+• Biologické sítě: např. proteiny, které se podílejí na stejné nemoci, se vzájemně ovlivňují
+• Sociální sítě: např.  skupiny osob se stejným koníčkem, komunity vědců pracujících na 
+
+podobném tématu, …
+• Chceme zjistit
+
+• zda má síť komunitní strukturu
+• a pak např. 
+
+• konkrétní velikost komunity, 
+• určit počet komunit
+• příslušnost vrcholů ke komunitě 
+
+
+
+Dense x sparse
+• Možná interpretace hustá x řídká 
+
+• V reálných sítích je m mnohem menší než mmax, což odráží skutečnost, že 
+většina reálných sítí je řídkých. Říkáme, že síť je řídká pokud m ‹‹ mmax
+
+• Nebo pro řídkou síť platí, že ‹d› ‹‹ n, kde ‹d› je průměrný stupeň
+• Detekce komunit je snadná pouze v případě řídkých grafů, tj. 
+
+pokud počet hran m je v řádu počtu n uzlů grafu. 
+• Pokud m >> n, rozdělení hran mezi uzly je příliš homogenní a 
+
+dostáváme se spíše k problému klasického shlukování na základě 
+podobnosti. 
+
+
+
+Přístupy
+• Mnoho různých přístupů
+
+• Např. spektrální metody (spectral bisection) (otázka je, zda ji budeme letos 
+probírat)
+
+• Metody používající kliky nebo podobné podgrafy (např. CPM)
+• Metody založené na heuristikách (jako je např. modularita)
+• „grafové“ shlukování …
+
+• Obecně je lze rozdělit na metody, které určují skupiny vrcholů
+• shora dolů
+• zdola nahoru
+
+• Nebo na metody kdy výsledkem jsou
+• nepřekrývající se komunity
+• překrývající se komunity
+
+
+
+Metody zdola nahoru
+• V jistém smyslu jsou všechny sítě tvořeny skupinami  vrcholů (resp. podgrafy). 
+
+• Každá hrana spojuje dva vrcholy, tj. tvoří „skupinu“ (podgraf) tzv. dyádu, K2
+(úplný graf na dvou vrcholech) .
+
+• O struktuře sítě vzhledem ke skupinám vrcholů můžeme přemýšlet tak, že se 
+budeme snažit zjistit, jak daleko lze tento druh blízkého vztahu rozšířit 
+(propagovat) – např. z K2 na K3 atd.
+
+• Celou síť tedy můžeme zkoumat např. vzhledem k velikosti různých klik, klikám 
+podobných struktur, jejich překryvům apod.
+
+• Tento přístup k myšlení o dílčích strukturách sítí se snaží odkrýt jak může vzniknout 
+„makrostruktura“ z „mikrostruktur“. 
+
+• Nejprve se zaměří na jednotlivce a zkoumá jak jsou „zakotveni“ v překrývajících se 
+skupinách, ze kterých vzniknou větší struktury.
+
+
+
+Metody shora dolů
+• Přístupy tohoto typu mají tendenci dívat se na „celé" sítě a 
+
+identifikovat podsítě jako součásti, které jsou lokálně hustšími  
+sítěmi.
+
+• Tento pohled shora může např. hledat „slabá místa“ (např. 
+hranové řezy) v celé síti vzhledem k soudržnosti sítě. 
+
+• Slabá místa mohou vést k rozdělení sítě na podsítě. 
+
+
+
+Detekce komunit pomocí shlukování
+• Postup:
+
+• Nastav každý uzel jako komunitu a vyhodnoťte simij pro všechny dvojice uzlů i, j.
+• Najdi dvojici komunit s nejvyšší podobností a sluč je do jedné komunity.
+• Vypočítejte podobnost mezi novou komunitou a všemi ostatními komunitami.
+• Opakujte kroky 2 a 3, dokud všechny uzly nevytvoří jednu komunitu. 
+• Výsledkem jsou (vnořené) shluky, na kterékoliv úrovni můžeme „provést řez“
+
+
+
+Podobnost (strukturální)
+• Podobnost 
+
+• Structural equivalence – dva vrcholy jsou SE, jestliže „sdílejí mnoho“ ze 
+svých sousedů
+
+• Nejjednodušší SE – počet společných sousedů (moc toho ale 
+nevypovídá) nij = ∑ Aik Akj
+
+k
+
+• Cosinová podobnost n
+σ 3
+
+= ij
+ij = = 0.671
+
+di d j 4×5
+• Další - Spearmanův korelační koeficient, Pearsonův korelační 
+
+koeficient, Jaccardův index
+
+
+
+Cosine similarity
+• Pro neorient. graf
+
+• V geometrii skalární součin dvou vektorů x, y: x*y=|x|*|y|*cos θ  cos θ = 
+x*y/|x|*|y| ∑ Aik Akj
+
+• Matice sousednosti Aσ i = = k
+j cosθ
+
+∑ A2
+ik ∑ A2
+
+jk
+k k
+
+• Protože v matici sousednosti jsou jen 0 nebo 1, A 2
+ij =Aij pro∀ i,j, pak 
+
+kde di je stupeň vrcholu i
+∑ A2
+
+ik =∑ Aik = di
+k k
+
+∑ Aik Akj
+k n
+
+σ ij
+ij = =
+
+di d j di d j
+
+
+
+Shlukování na základě podobnosti

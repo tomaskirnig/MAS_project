@@ -1,0 +1,241 @@
+Metody analýzy sítí I
+Procesy v sítích – odolnost sítí
+
+
+Reference
+• Albert R., Jeong H., Barabasi A.: Error and attack tolerance of
+complex networks https://arxiv.org/pdf/cond-mat/0008064.pdf
+• http://arxiv.org/pdf/cond-mat/0301086.pdf
+• http://networksciencebook.com/chapter/8
+• http://networksciencebook.com/images/ch-08/video-8-1.mov
+• http://networksciencebook.com/images/ch-08/video-8-2.webm
+
+
+Motivace
+• Chyby a selhání mají vliv na mnoho oblastí lidské činnosti - porucha některé komponenty v motoru 
+našeho vozu ho může vyřadit z provozu, vadný čip může vést k nefunkčnosti počítače atd. 
+• Mnoho např. přírodních a sociálních systémů je ale schopno udržovat své základní funkce i když jsou 
+některé z jejich složek nefunkční. 
+• Robustnost je ústřední otázkou 
+• V biologii a medicíně - což nám pomáhá pochopit, proč některé mutace vedou k 
+nemocem a jiné ne.
+• V sociologii  a ekonomii - výzkum stability lidské společnosti a institucí tváří v tvář 
+takovému narušení sil, jako je hladomor, války a změny v sociálním a ekonomickém 
+řádu.
+• V ekologii a oblasti životního prostředí - předpovědi selhání ekosystémů v důsledku 
+rušivých vlivů lidské činnosti.
+• V oblast technologické – např. pro design komunikačních systémů, dopravních 
+systémů a prostředků  je klíčové, aby tyto mohly vykonávat své základní funkce i přes 
+občasné výpadky některých komponent.
+• Dále pro předvídání a prevenci šíření nemocí, porozumění trendům, šíření zpráv, …
+
+
+Cíl zkoumání odolnosti sítí
+• Netwrok resillience – porozumění šíření poruch, …
+• Obecně
+• Pochopit roli sítí, kterou hrají při zajišťování robustnosti složitého 
+systému. 
+• Ukázat, že struktura sítí hraje zásadní roli ve schopnosti systému přežít 
+náhodná selhání nebo záměrné útoky. 
+• Zkoumání role sítí při vzniku kaskádových poruch jako zničujících jevů, 
+které se často vyskytují v reálných systémech. 
+• Ukázat, že principy které řídí odolnost proti chybám a útokům v složitých 
+systémech (komplexních sítích) jsou univerzální. 
+
+
+Perkolace (inverzní)
+
+
+Perkolace (inverzní)
+• Odstranění jednoho uzlu má jen omezený dopad na celistvost 
+(souvislost sítě). Odstranění několika uzlů ale může rozbít síť na 
+několik izolovaných celků (podsítí, podgrafů). 
+• Čím více uzlů odstraníme, tím vyšší je pst, že poškodíme síť. Proto 
+se musíme ptát: 
+• Kolik uzlů musíme odstranit abychom fragmentovali síť do izolovaných 
+skupin vrcholů? 
+• Např. jakou část směrovačů je potřeba vyřadit z provozu, aby se Internet 
+proměnil ve shluky počítačů, které nejsou schopny vzájemně 
+komunikovat? 
+• Matematický základ robustnosti nabízí teorie perkolace.
+
+
+Perkolace ve čtvercové mřížce 
+• Obecně
+• Site Percolation: každý vrchol sítě je náhodně nastaven jako „volný“ nebo „obsazený“, zajímá 
+nás velikost shluku tvořené obsazenými vrcholy 
+• Bond Percolation: každá hrana sítě je náhodně nastavena jako „volná“ nebo „obsazená“, 
+zajímá nás velikost shluku tvořené obsazenými hranami
+
+
+Perkolace v náhodném grafu Gn,p
+average degree
+size of giant component
+av deg = 0.99
+av deg = 1.18
+av deg = 3.96
+•
+S tím jak stoupá průměrný stupeň k 1, vzniká náhle 
+obrovská komponenta
+•
+Odstranění hran je opačný (inverzní) proces – v určitém 
+bodě klesne průměrný stupeň pod 1 a graf se stane 
+nesouvislým
+•
+Kolik hran musíme odstranit aby zmizla velká 
+komponenta?
+
+
+„Inverze“ perkolace
+• Jaký dopad má na celistvost sítě 
+selhání vrcholu (nebo hrany)?
+• Měřeno ve vztahu k části f 
+odstraněných vrcholů (hran), jaká 
+je – kritická hodnota fc?
+• Malé f - chybějící uzly příliš 
+neuškodí. 
+• Zvyšováním f se však postupně od 
+největší komponenty oddělují 
+vrcholy.
+• Pro dostatečně velké f se graf 
+rozpadne na množství malých 
+souvislých komponent.
+
+
+„Inverze“ perkolace
+• Odstranění hran nebo vrcholů
+• Náhodný útok (selhání): každá hrana/vrchol odstraněna s pstí (1-p)
+• Odpovídá náhodným poruchám spojení
+• Cílený útok: největší škody způsobí odstranění několika hran / vrcholů
+• strategie: odstraň hrany / vrcholy, které nejpravděpodobněji  způsobí rozdělení grafu 
+nebo prodlouží průměrnou vzdálenost
+• Obvykle hrany které leží na velkém počtu nejkratších cest – které mají  největší edge 
+betweenness centralitu
+• Vrcholy s největší degree centralitou
+
+
+Hranová perkolace v Gn,p
+• 50 vrcholů, 116 hran, z = 4.64
+• Po náhodném odstranění 25 % hran 76 hran je průměrný stupeň = 3.04 (je stále > 
+1) – stále pod fc
+
+
+Perkolace v Gn,p
+• Na obr je vidět, že náhodné odstranění vrcholu v náhodném grafu vede k rychlejšímu rozpadu 
+největší komponenty, než náhodným odstraněním hrany, ale v obou případech je rozpad 
+velmi pomalý.
+
+
+Perkolace v bezškálových sítích
+• Teorie perkolace se zaměřuje především na pravidelné mřížky, jejichž uzly 
+mají identické stupně, nebo na náhodné sítě (grafy), jejichž uzly mají 
+srovnatelné stupně. 
+• Co se ale stane v případě, že síť je bezškálová? Jak centra ovlivní robustnost 
+sítě?
+• Náhodné poruchy 
+• bezškálové sítě se nerozpadají po náhodném odstranění nějaké konečné podmnožiny 
+vrcholů. Náhodně musíme odstranit téměř všechny uzly (tj. fc = 1), aby došlo k rozpadu 
+největší komponenty. Tj. k rozpadu dochází velmi pomalu.
+• V bezškálové síti máme mnohem více vrcholů s malým stupněm než hubů (center). Proto 
+náhodné odstranění vrcholu vede k tomu, že se odstraňují převážně vrcholy s malým 
+stupněm a šance na náhodné odstranění hubu je zanedbatelná. 
+• Vrcholy s malým stupněm přispívají k robustnosti sítě.
+
+
+Perkolace a reálné sítě (bezškálové)
+• Síť „perkoluje“ když se zformuje obrovský shluk.
+• Reálné sítě jsou odolné proti selháním
+• Např. Gnutella (P2P síť), odstraněno 20% vrcholů
+574 nodes in giant 
+component
+427 nodes in giant 
+component
+
+
+Útok v bezškálové síti
+• Odstraňování vrcholů s nejvyšším stupněm (center, hubů) napodobuje útok na síť, který však 
+předpokládá detailní znalost topologie sítě a schopnost zaměřit se na centra.
+• Je nepravděpodobné, že odstraněním jediného centra se síť rozpadne, protože ji mohou 
+zbývající centra ještě držet pohromadě. Nicméně po odstranění několika málo center se síť 
+rozpadne do malých shluků.
+• Na obr. vidíme, jak nízkou hodnotu má fc oproti náhodnému odstranění vrcholu
+
+
+Útok v reálné síti
+• Bezškálové sítě nejsou odolné cílenému útoku 
+• Např. Gnutella, odstraněno 22 vrcholů (2,8%) s nejvyšším stupněm
+301 nodes in giant component
+574 nodes in giant component
+
+
+fc pro náhodné selhání  vs. útok
+
+
+•
+Relativní velikost S největší komponenty a průměrná vzdálenost, na obr. ozn. jako l
+•
+(a, c) náhodný graf, N = 10 000, <d> = 4
+•
+(b, d) bezškálový graf N = 10 000, <d> = 4
+•
+Čtverce – náhodné odstranění 
+•
+Kolečka cílené odstranění vrcholů s nejvyšším stupněm
+
+
+•
+Relativní velikost S a průměrná vzdálenost, na obr. ozn. jako l
+•
+(a, c) Internet, N = 6209, <d> = 3.93
+•
+(b, d) Web, N = 325729, <d> = 4.59
+•
+Čtverce – náhodné odstranění 
+•
+Kolečka cílené odstranění vrcholů s nejvyšším stupněm
+
+
+Kaskádová selhání (poruchy)
+• Předpokládali jsme, že uzly sítě selhávají nezávisle na sobě. Ve skutečnosti, v 
+sítích aktivita každého uzlu závisí na aktivitě jeho sousedních uzlů. Selhání 
+uzlu proto může vyvolat selhání uzlů sousedních.
+• Výpadky elektrické sítě
+• Útoky typu Denial of Service
+• Finanční krize
+• Šíření informací
+• Zemětřesení
+• relationship between structure and robustness in gene networks using a cascading 
+failure model based on betweenness centrality.
+• ………..
+• Tyto příklady mají několik společných vlastností
+• počáteční selhání má pouze omezený vliv na strukturu sítě, 
+• počáteční selhání nezůstane lokalizované, ale šíří se sítí a vyvolává další poruchy,
+• Nakonec sítě ztratí takové množství uzlů, že nemohou vykonávat svou normální funkci
+
+
+Příklady 
+Rozložení energetických ztrát u všech 
+výpadků v Severní Americe v letech 1984 až 
+1998
+Rozložení velikostí kaskád na Twitteru. Zatímco 
+většina tweetů zůstane bez povšimnutí, 
+nepatrný zlomek tweetů je sdílen tisíckrát.
+
+
+Kaskádová selhání
+• Každý vrchol má „zatížení“ (tok) Lj a kapacitu, Cj která říká, jak velké 
+zatížení snese, 
+kde α≥0 je parameter tolerance, and N je počet vrcholů
+• Pokud je vrchol ze sítě odstraněn, jeho zatížení je redistribuováno na 
+zbývající vrcholy
+• Pokud zatížení vrcholu přesáhne jeho kapacitu,  vrchol selže.
+• Viz např. „Cascade-based attacks on complex networks“ 
+http://arxiv.org/pdf/cond-mat/0301086.pdf
+• Dále např. https://networksciencebook.com/chapter/8#buildin-
+robustness
+
+
+North American Blackout, 13.8.2003 
+Před a 5 hodin po blackoutu
+
+

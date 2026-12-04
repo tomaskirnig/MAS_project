@@ -1,0 +1,526 @@
+Metody analýzy sítí I
+Detekce komunit
+(pokračování)
+
+
+Kliky
+• Maximální klika je klika, kterou nelze rozšířit o další sousední vrchol
+• Největší klika je klika největší možné velikosti v daném grafu
+• Klikovost grafu je velikost největší kliky
+• Výpočetní složitost (pro řídké grafy):
+• Nalezení kliky dané velikosti k - O(nkk2)
+• Hledání největší kliky O(3n/3)
+• V řídkých grafech by to šlo...
+
+
+Clique Percolation method (CPM)
+• Výsledkem algoritmu jsou překrývající se 
+komunity, jejichž podgrafy jsou klikami, tzv. 
+k-clique-comunity
+• Konkrétní k-klika může patřit jen do jedné k-
+clique-comunity, ale k-kliky z různých 
+komunit se mohou překrývat (sdílet vrcholy)
+• Dvě k-kliky jsou považovány za sousedící, 
+pokud sdílejí k - 1 uzlů.
+• Komunita je definována jako maximální 
+spojení k-klik, kterého lze dosáhnout 
+navzájem pomocí řady sousedních k-klik. 
+• Palla et. all
+https://arxiv.org/pdf/physics/0506133.pdf
+Překrývající se komunity 
+obecně
+k-clique-comunity pro k=4
+
+
+CPM
+• Algoritmus nejprve odstraní 
+všechny úplné podgrafy (kliky), 
+které nejsou součástí větších 
+klik, tedy musíme nalézt 
+všechny maximální kliky 
+Doplnit O()
+• Pak se vytvoří “clique-clique
+overlap matrix“
+• Po úpravách se naleznou tzv. 
+„k-clique komunity“ (souvislé 
+komponenty)
+
+
+CPM
+• Nevhodné pro velké grafy, jedná se spíše o pattern matching
+• Přesouvání vzoru
+• Není 3-clique komunita 
+• Tohle nebude metodou CPM jako komunita nalezeno, ale jako komunita to 
+vypadá 
+
+
+Kliky
+• Maximální klika je klika, kterou nelze rozšířit o další sousední vrchol
+• Největší klika je klika největší možné velikosti v daném grafu
+• Klikovost grafu je velikost největší kliky
+• Výpočetní složitost (pro řídké grafy):
+• Nalezení kliky dané velikosti k - O(nkk2)
+• Hledání maximální kliky O(3n/3) (algoritmus Bron–Kerbosch s pivotováním)
+• V řídkých grafech by to šlo...
+
+
+Kliky
+• Karate Club – maximální kliky
+• Největší kliky
+
+
+Clique Percolation method (CPM)
+• Výsledkem algoritmu jsou překrývající se 
+komunity, jejichž podgrafy jsou klikami, tzv. 
+k-clique-comunity
+• Konkrétní k-klika může patřit jen do jedné k-
+clique-comunity, ale k-kliky z různých 
+komunit se mohou překrývat (sdílet vrcholy)
+• Dvě k-kliky jsou považovány za sousedící, 
+pokud sdílejí k - 1 uzlů.
+• Komunita je definována jako maximální 
+spojení k-klik, kterého lze dosáhnout 
+navzájem pomocí řady sousedních k-klik. 
+• Palla et. all
+https://arxiv.org/pdf/physics/0506133.pdf
+Překrývající se komunity 
+obecně
+k-clique-comunity pro k=4
+
+
+CPM
+• Algoritmus nejprve odstraní 
+všechny úplné podgrafy (kliky), 
+které nejsou součástí větších 
+klik, tedy musíme nalézt 
+všechny maximální kliky
+• Pak se vytvoří “clique-clique
+overlap matrix“
+• Po úpravách se naleznou tzv. 
+„k-clique komunity“ (souvislé 
+komponenty)
+
+
+CPM
+• Nevhodné pro velké grafy, jedná se spíše o pattern matching
+• Přesouvání vzoru
+• Není 3-clique komunita 
+• Tohle nebude metodou CPM jako komunita nalezeno, ale jako komunita to 
+vypadá 
+
+
+Dělení grafu
+• Graph partitioning (dělení grafu) – rozdělení vrcholů sítě na určitý počet g skupin zhruba 
+stejné velikosti (někdy je úloha formulována se striktním požadavkem, aby se jejich velikost 
+lišila maximálně o jeden vrchol ) se současnou minimalizací počtu hran mezi vrcholy z 
+různých skupin tj. hledání minimálního řezu
+• Výsledkem jsou nepřekrývající se komunity
+• Většina algoritmů používá princip tzv. iterative bisection
+• najdeme nejlepší rozdělení celého grafu do dvou skupin, 
+• a pak dále dělíme dvě získané skupiny, dokud nemáme potřebný počet skupin
+• Kernighan–Lin algoritmus
+• Spectral bisection (spektrální dělení)
+• …
+
+
+Dělení grafu
+• Uvažujeme pouze řídké grafy
+• Každá komunita by měla být souvislým grafem
+• Kombinatorický problém (kritérium a metoda optimalizace)
+• Přesné řešení NP-těžký problém 
+• bi-partition: n = n1 + n2, n!/(n1!n2!) kombinací
+• Řešíme pomocí hladových, přibližných nebo heuristických algoritmů
+• Rekurzivní bi-partition (shora dolů), nebo multi-partition
+• Problém vyvážené shluky (vzhledem k velikosti) vs. reálné komunity
+
+
+Dělení grafu
+• Kombinatorický problém
+• Stirlingova čísla druhého druhu 
+S(n,k) udávají počet rozkladů n-
+prvkové množiny na k tříd
+•
+https://cs.wikipedia.org/wiki/Stirlingova_%C4%8D%C3%ADsla
+• Bellovo číslo Bn udává počet různých 
+způsobů rozdělení množiny, která má 
+přesně n prvků
+• https://en.wikipedia.org/wiki/Bell_number
+k! / (j! (k-j)!)
+
+
+Řezy
+
+
+Minimální řez
+•
+Minimální řez (hranový, vrcholový) – opakování DIM
+•
+Minimální řez (min-cut) – hranový řez s min počtem hran, jejichž odstraněním graf přestane 
+být souvislý 
+•
+není to vždy dobrý přístup
+(
+) ∑∑
+∈
+−
+∈
+=
+−
+U
+i
+U
+V
+j
+ij
+U
+A
+U
+V
+U,
+E
+ 
+min
+U
+V-U
+U
+V-U
+
+
+Řezy (minimalizace)
+k je stupeň
+
+
+Minimální řez pomocí maximálního toku
+• Známá úloha z TG (http://homel.vsb.cz/~kov16/files/uvod_do_teorie_grafu.pdf)
+• Maximální tok mezi vrcholy Z (zdroj) a S (spotřebič) v grafu je cena (váha) 
+minimálního řezu (slabé místo) rozdělujícího graf na dva podgrafy s 
+vrcholy Z a S v různých podgrafech.
+• Výhoda: pracuje na orientovaných grafech
+• Nevýhoda:
+• potřebujeme vědět, jak si vybrat zdroje a spotřebiče ve dvou různých podgrafech 
+(komunitách)
+• jak zajistit stejnou velikost výsledných skupin (podgrafů)? 
+• předem neznáme požadovaný počet podgrafů (komunit)
+
+
+Kernighan-Lin algoritmus
+• Heuristický alg., Brian Kernighan & Shen Lin, 1970, 
+https://en.wikipedia.org/wiki/Kernighan%E2%80%93Lin_algorithm
+• Animace viz https://www.youtube.com/watch?v=GsMZYDBFJv4, od 23 min 40 s
+• Dělení pomocí optimalizace hodnoty účelové funkce g(). Hodnota funkce g() je počet hran, které 
+spadají do dvou komunit minus počet hran ležících mezi komunitami. 
+• Poté pro každé i a j, kde i je vrchol jedné skupiny a j je vrchol druhé, počítáme změnu ∆g v případě, že 
+bychom tyto vrcholy vzájemně mezi skupinami vyměnili.  Přitom se vždy snažíme nalézt takový pár 
+vrcholů, který maximalizuje ∆g a provedeme jeho trvalou záměnu.
+
+
+Kernighan-Lin algoritmus
+• Postup:
+• Začneme jakýmkoliv rozdělením vrcholů naší sítě do dvou skupin požadovaných 
+velikostí. Např. náhodně.
+• Pro každou dvojici (i, j) vrcholů takovou, že i leží v jedné ze skupin a j v druhé, 
+vypočítáme, jak moc by se velikost řezu mezi skupinami změnila, kdybychom 
+vyměnili i a j tak, že každý by byl umístěn v druhé skupině.
+• Mezi všemi dvojicemi (i, j) najdeme dvojici, která nejvíce zmenší velikost řezu (funkci 
+g), nebo, pokud ji žádná nezmění, najdeme dvojici, která ho zvětší nejméně. 
+• Pak jsme vyměníme tuto dvojici vrcholů.
+• Proces se pak opakuje, ale s důležitým omezením, že každý vrchol v síti lze 
+přesunout pouze jednou. Jakmile je vrchol zaměněn za jiný, není znovu zaměněn 
+(alespoň ne v aktuální iteraci algoritmu).
+• Ve druhé iteraci algoritmu tedy uvažujeme všechny dvojice vrcholů s vyloučením 
+dvou vrcholů zaměněných v prvním kroku.
+
+
+Kernighan-Lin algoritmus
+
+
+Kernighan-Lin algoritmus
+• Tento proces zachovává velikosti dvou skupin vrcholů, protože jeden vrchol opouští každou 
+skupinu a jeden se do každé přidává.
+• Tím že zaměňujeme v každém kroku dvojici vrcholů, která nejvíce snižuje nebo nejméně 
+zvyšuje hodnotu g (tedy velikost řezu), počet hran mezi našimi dvěma skupinami se snižuje 
+dokud nakonec nezůstanou žádné dvojice vrcholů, které by měly být zaměněny (a v tomto 
+bodě skončíme).
+• Pokud jsou velikosti skupin nerovnoměrné, pak budou ve větší skupině vrcholy, které se nikdy 
+nevymění, což se rovná rozdílu mezi velikostmi skupin.
+• Po dokončení všech swapů se vracíme zpět do všech stavů, kterými síť prošla během výměny 
+a vybereme mezi nimi stav, ve kterém velikost řezu (hodnota funkce g) nabývá nejmenší 
+hodnoty.
+• Nakonec je celý tento proces prováděn opakovaně (pro každé dělení), kdykoli se začíná s 
+nejlepším rozdělením sítě, které bylo nalezeno naposledy. 
+• Dělení s nejlepší velikostí řezu v poslední iteraci je konečné dělení vrácené algoritmem.
+
+
+Girvan & Newman - betweenness clustering
+• Finding and evaluating community structure in networks, M.E.J. Newman, M. Girvan, 
+Phys. Rev E, 69, 2004
+• Spočítej edge betweenness všech hran – tj. počet nejkratších cest mezi dvojicí 
+vrcholů procházejících danou hranou e
+• Dokud (betweenness hrany < threshold):
+• odstraň hranu s nejvyšší betweenness
+• přepočti betweenness
+• Betweenness musí být přepočítána při každém kroku
+• odstranění hrany může mít dopad na betweenness jiné hrany
+• časově velmi náročné - pro všechny dvojice počítáme nejkratší cestu O(n3), použitelné jen 
+pro několik set uzlů, a to i při použití těch nejrychlejších dílčích algoritmů
+• může být potřeba opakovat až m krát
+
+
+Girvan & Newman - betweenness clustering
+• Betweenness musí být přepočítána při každém kroku
+• odstranění hrany může mít dopad na betweenness jiné hrany
+• časově velmi náročné - pro všechny dvojice počítáme nejkratší cestu 
+O(n3), použitelné jen pro několik set uzlů, a to i při použití těch 
+nejrychlejších dílčích algoritmů
+• může být potřeba opakovat až m krát
+• Neznáme předem počet komunit, jaký počet komunit je ten 
+„nejlepší“ - použijeme modularitu, numerické vyjádření toho, jak 
+je jednotlivé rozdělení „dobré“. Poprvé (2004) jako ukončovací 
+podmínka pro divisivní algoritmus.
+
+
+Zachary’s club
+
+
+rozdělení kompletní, 
+vrchol 3 není určen „správně“
+
+
+Dendrogram pro Zachary’s karate club´a 
+betweenness clustering
+
+
+Karate club, betweenness clustering
+• Neznáme předem počet komunit, jaký počet komunit je ten „nejlepší“ 
+• použijeme modularitu, numerické vyjádření toho, jak je jednotlivé 
+rozdělení „dobré“.
+• Poprvé (2004) jako ukončovací podmínka pro divisivní algoritmus.
+Modularita Q = 0.4012985
+
+
+
+
+Kvalita komunitní struktury
+• Jak změřit kvalitu komunitní struktury?
+• Jak určit nejlepší počet komunit (např. u metod založených na 
+shlukování nebo dělení)
+• Modularita 
+• často používaná míra k efektivnímu měření kvality komunitní struktury (získané 
+detekčními algoritmy, které nejsou přímo založené na optimalizaci modularity)
+• používá se přímo v optimalizačních metodách pro detekci komunit s tím, že 
+cílem je najít extrém (obvykle maximum) modularity označující kvalitu komunitní 
+struktury v prostoru všech možných komunitních struktur
+• v metodách, které vracejí překrývající se komunity, musíme použít jiné míry, 
+nebo modifikovanou modularitu, jako je popsána např. zde 
+https://arxiv.org/pdf/0910.5072.pdf
+
+
+Modularita
+• Různé detekční algoritmy mají jinou modularitu pro výslednou 
+komunitní strukturu (protože různá komunitní struktura)
+• Maximální modularita grafu obecně roste, pokud se zvětší velikost sítě 
+a / nebo počet (dobře oddělených) komunit. Modularita by proto 
+neměla být použita ke srovnání kvality komunitní struktury sítí, které se 
+velmi liší velikostí.
+• Pozn.: maximalizace modularity má však dva protikladné, ale souběžné 
+problémy:
+• v některých případech má tendenci rozdělit velké komunity na menší komunity, 
+• v jiných případech má tendenci tvořit velké komunity sloučením komunit, které 
+jsou menší než určité prahová hodnota, která závisí na celkovém počtu hran v síti 
+a na stupni vzájemného propojení mezi komunitami. Tento problém se nazývá 
+„resolution limit problem“.
+
+
+Modularita
+
+
+Modularita
+• Modularita Q = (hrany spojujících vrcholy uvnitř komunity) – (hrany, které by spojovaly vrcholy 
+náhodně bez ohledu příslušnost ke komunitě)
+• „náhodně“ - v náhodné síti se stejným počtem uzlů jako má reálná síť a při zachování 
+stupňů vrcholů
+
+
+Modularita
+• Nechť A je matice sosusednosti, nc je počet komunit, ci je komunita do které 
+patří vrchol i,  i∈{1,…, nc}. Potom je celkový počet hran mezi vrcholy z jedné 
+komunity
+kde δ(ci, cj) je Korneckerovo delta (a ½ proto, že každou hranu mezi i,j 
+počítáme dvakrát (neorient. graf)). 
+• https://en.wikipedia.org/wiki/Kronecker_delta
+)
+,
+(
+2
+1
+)
+,
+(
+)
+,
+(
+j
+i
+ij
+ij
+j
+i
+edges
+j
+i
+c
+c
+A
+c
+c
+δ
+δ
+∑
+∑
+=
+
+
+Modularita
+• Očekávaný počet náhodných hran:
+• Předpokl. jednotlivé hrany incidentní s vrcholem i, který má stupeň ki
+• Máme m hran, ale každou dvakrát (neorient. graf), takže 2m hran
+• Šance, že druhý konec hrany je jedním z kj „konců“ připojených k vrcholu j je kj/2m
+• Počítejme se všemi ki hranami incid. s vrcholem i, pak očekávaný počet hran mezi i, j je 
+kikj/2m (v náhodném grafu)
+• A počet hran mezi všemi dvojicemi vrcholů v takovém grafu je
+• Pozn.
+)
+,
+(
+2
+2
+1
+j
+i
+ij
+j
+i
+c
+c
+m
+k
+k
+δ
+∑
+∑
+∑
+=
+=
+=
+ij
+ij
+n
+i
+i
+A
+k
+m
+2
+1
+2
+1
+1
+
+
+Modularita
+• Celkově dostáváme
+• Obvykle nepočítáme počet hran ale jejich část, tedy
+• Q ∈ <-0,5, 1)
+• Pokud jsou všechny vrcholy v jedné komunitě, pak δ(ci; cj ) = 1 a Q = 0
+• Čím vyšší je modularita - tím „lepší“ je komunitní struktura
+)
+,
+(
+2
+2
+1
+)
+,
+(
+2
+2
+1
+)
+,
+(
+2
+1
+j
+i
+ij
+j
+i
+ij
+j
+i
+ij
+j
+i
+j
+i
+ij
+ij
+c
+c
+m
+k
+k
+A
+c
+c
+m
+k
+k
+c
+c
+A
+δ
+δ
+δ
+∑
+∑
+∑
+
+
+
+
+
+
+−
+=
+−
+)
+,
+(
+2
+2
+1
+j
+i
+ij
+j
+i
+ij
+c
+c
+m
+k
+k
+A
+m
+Q
+δ
+∑
+
+
+
+
+
+
+−
+=

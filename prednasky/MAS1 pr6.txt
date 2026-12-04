@@ -1,0 +1,226 @@
+Metody analýzy sítí I 
+Konstrukce sítí
+(Pokračování)
+
+
+Omezení / problémy
+
+
+Kombinovaná metoda
+• Oba přístupy mají svá omezení, pokud je problémem hustota. 
+• V řídkých oblastech nutí metoda k-NN vrchol spojit se s k nejbližšími vrcholy, i 
+když jsou od sebe vzdáleny. V tomto případě lze říci, že okolí tohoto vrcholu by 
+obsahovalo nepodobné body. 
+• Ekvivalentně by nesprávné hodnoty ε mohly snadno vést k nesouvislým 
+komponentám, podgrafům nebo izolovaným vrcholům.
+
+
+Poznámky
+• Síť k-nejbližších sousedů (k-NN): obecně se jedná o orientovanou síť. Hrana 
+z vi do vj existuje tehdy a jen tehdy, když vjpatří mezi k nejpodobnějších 
+prvků k vi. Z výpočetního hlediska musíme nezávisle na sobě seřadit 
+všechny řádky matice W. Po seřazení se pro daný řádek i vytvoří vazby mezi 
+vrcholem i a prvními k položkami v seřazeném seznamu (který odpovídá 
+prvkům v i-tém řádku matice W). 
+• Síť s k nejbližšími sousedy je obecně orientovaná síť, protože vj může být jedním z k
+nejbližších sousedů vi, ale naopak to nemusí být pravda. 
+• Naproti tomu síť ε-radius je obecně neorientovaná síť, protože Wij = Wji
+(protože každý prvek matice vzdáleností vyhodnocujeme pomocí funkce 
+vzdálenosti). Jestliže Wij < ε, musí platit, že Wji < ε . Z toho vyplývá, že 
+existence hran je vždy vyskytuje v obou směrech.
+
+
+Metoda b-matching
+• Na rozdíl od sítě získané metodou k-NN zajišťuje síť obdržená 
+metodou b-matching, že každý uzel v síti má stejný počet b sousedů
+• Proto vytváří vyváženou nebo pravidelnou síť
+• Zkonstruovaná síť však nemá vlastnosti reálných sítí (reálné sítě 
+nejsou pravidelné)
+
+
+Nearest Neighbor Networks (NNN)
+• Konstrukce sítě v kombinaci se shlukováním
+• Algoritmus
+• Pro každý objekt o se na základě míry podobnosti vypočítá n nejbližších 
+sousedů.
+• Pokud jsou objekty považovány za uzly sítě, vznikne orientovaná síť, kde má 
+každý vrchol výstupní stupeň n.
+• Neorientovaná síť se pak sestrojí propojením libovolných dvou objektů oi a oj
+tak, že oi ∈N(oj) a oj ∈N(oi), tj. tyto dva objekty (vrcholy) jsou vzájemně 
+nejbližšími sousedy.   Zde N(u) je okolí uzlu u.
+• V této síti jsou identifikovány všechny kliky (úplné podgrafy) o velikosti g a 
+překrývající se kliky jsou sloučeny, aby vznikly sítě představující potenciální 
+shluky.
+
+
+Příklad (NNN)
+
+
+LRNet algoritmus
+• Algoritmus LRNet pro konstrukci ohodnoceného (váženého) grafu využívá lokální
+reprezentativnost a se skládá ze čtyř kroků:
+• Vytvořit matici podobnosti S datasetu D.
+• Vypočítat reprezentativnost všech objektů oi.
+• Vytvořit množinu V uzlů grafu G tak, aby uzel vi of grafu G reprezentoval objekt oi datasetu D.
+• Vytvořit množinu hran E grafu G tak, aby E obsahovala hranu eij mezi uzly vi a vj (i ≠j) pokud je oj
+• reprezentativním sousedem oi. Uzly přidávají do sítě různý počet hran.
+• Reprezentativnost je jádrová (kernel) funkce f(N, NN). Pro uzel v je N počet jeho sousedů
+(stupeň), NN je počet uzlů, pro které je v nejbližším sousedem.
+Ochodkova, E., Zehnalova, S., Kudelka, M. (2017). Graph Construction Based on Local Representativeness. In International Computing and Combinatorics Conference
+(pp. 654-665). Springer
+
+
+Příklad 1 – Iris dataset
+K-means pro k=3 a dva atributy
+LRNet (přes všechny atributy), 
+obarveno podle třídy
+LRNet (přes všechny atributy), 
+obarveno podle komunity (Louvain)
+
+
+Příklad 2 - pacientská síť
+
+
+Kvalita shlukování
+• Modularita (algoritmus Louvain)
+• Silueta (silhouette score) - je míra toho, jak dobře je objekt přiřazen ke 
+svému shluku ve srovnání s ostatními shluky (tj. jak blízko je objekt k 
+ostatním objektům ve svém shluku resp. jak daleko je od ostatních shluků). 
+• Nabývá hodnot od –1 do 1 
+• blízko 1 → objekt je ve správném shluku (dobře oddělené skupiny)
+• blízko 0 → shluky se překrývají 
+• méně než 0 → objekt je možná přiřazen špatně
+• Výpočet siluety viz https://en.wikipedia.org/wiki/Silhouette_(clustering) 
+• Průměrné hodnoty  atributů (markerů) (konfidenční intervaly (intervaly 
+spolehlivosti))
+
+
+Profily
+
+
+Silueta
+
+
+Shrnutí
+• Existují různé metody konstrukce sítí s různými výsledky 
+(pravidelné x reálné vlastnosti)
+• Kombinace konstrukce sítí a shlukování na sítích (detekce komunit) je 
+vhodným nástrojem pro vizuální data mining. Existují však určitá 
+omezení (časová složitost).
+• Asymptotická časová složitost je minimálně O(n2), O(n3) v případě 
+vysoké dimenze.
+
+
+Metody analýzy sítí I
+Modely – model náhodného grafu 
+
+
+Literatura
+• Zaki, M. J., Meira Jr, W. (2014). Data Mining and Analysis: Fundamental Concepts and 
+Algorithms. Cambridge University Press. [112-133]
+• http://arxiv.org/pdf/cond-mat/0405123v1.pdf
+• https://aaronclauset.github.io/courses/5352/csci5352_L3.pdf
+• http://networksciencebook.com/chapter/3 
+
+
+Modely
+• Pokud umíme určit např. průměr D, průměrnou nejkratší cestu L, shlukovací koeficient C 
+nebo třeba distribuci stupňů, můžeme se ptát jaký vliv to má na chování sítě. 
+• Odpovědi mohou dát modely, které reprodukují vlastnosti reálných sítí.
+• Modelů je mnoho
+• Popisné 
+• Generativní
+• Pro šíření jevů (např. https://www.youtube.com/watch?v=gxAaO2rsdIs&ab_channel=3Blue1Brown )
+• Atd. 
+• Základní modely:
+• Náhodný graf – Random graph
+• Model malého světa – Small-world graph
+• Bezškálový graf (Barabási-Albertové model, model preferenčního připojování) – Scale-free graph
+
+
+Pravidelné grafy (mřížky) 
+• Nejjednodušší pohled - pravidelný 
+(regulární) graf – všechny vrcholy 
+stejného stupně
+• (Eukleidovské) mřížky (lattices)
+• např. pevné látky a jejich krystalová 
+mřížka (vrcholy – atomy, hrany – 
+nejdůležitější vazby)
+• Vlastnosti pravidelných grafů
+• Průměr D – velký
+• Shlukovací koeficient C – vysoký 
+(nebo 0 u čtvercové mřížky)
+• distribuce stupňů – konstantní
+• souvislé 
+• Reálné sítě nejsou pravidelné grafy
+
+
+Pravidelné grafy a nakreslení 
+• Na obou obr. je pravidelný graf s n=20, m=40, m=2n (řídký graf), 
+• různé nakreslení 
+• pro obr. C) L=2.32, průměr D=4, C=0
+
+
+Náhodné grafy
+• Z hlediska modelování je síť relativně jednoduchý objekt, skládající se 
+pouze z uzlů a hran. 
+• Jak ale rozhodnout, kam umístit hrany mezi uzly tak, abychom 
+reprodukovali složitost skutečného systému? 
+• Jednoduchá je filozofie náhodného grafu: Předpokládáme, že tento cíl 
+dosáhneme nejlépe tak, že hrany umístíme náhodně mezi uzly.
+• Náhodný graf (síť, random network) se skládá z n uzlů a každá dvojice 
+uzlů je spojena hranou s pravděpodobností p.
+
+
+Náhodné grafy
+• Od r. 1959 do 90. let 20. století sítě modelovány jako náhodné grafy 
+• Náhodný graf 
+• máme množinu n vrcholů, pravděpodobnost hrany je p
+• každá hrana je „stejně pravděpodobná“
+• rozdílné modely náhodných grafů mají různé rozdělení pravděpodobnosti 
+(nějakého jevu)
+• Research questions, eg: 
+• Vyberu-li zcela náhodně jeden uzel grafu, jaká je pravděpodobnost P(d), že 
+bude mít stupeň právě d? 
+• …
+
+
+Náhodné grafy
+• n=20, m=40, náhodně spojíme dvojici vrcholů s p=2m/(n(n-1))=0.2105
+• Relativní pozice vrcholů není důležitá (na rozdíl od např. krystalové mřížky)
+• Obr. A) náhodný graf: L=2.17, průměr D=5, C=0.134
+• Obr. B) pravidelný graf : L=2.22, D=4, C=0.15 
+
+
+Dvě definice náhodného grafu (sítě)
+• Gn,m model: n uzlů je spojeno právě m náhodnými hranami (zavedli Erdős a Rényi)
+• Model Gn,m určuje celkový počet hran m. 
+• Gn,p model: n uzlů, každá dvojice uzlů je spojena hranou s pravděpodobností p (model zavedený 
+Gilbertem).
+• Model Gn,p určuje pravděpodobnost p, že dva uzly jsou spojeny hranou
+• Zatímco v modelu Gn,m je průměrný stupeň jednoduše <d> = 2m / n, v modelu Gn,p lze jednodušeji 
+vypočítat jiné další charakteristiky sítě. 
+• Používá se model Gn,p zejména proto, že v reálných sítích není počet hran (tj. prům. stupeň uzlu) 
+pevně daný.
+• Paradoxně se model označuje jako Erdős–Rényi model náhodného grafu, přestože ho navrhl Gilbert. Ale vliv E+R na 
+vývoj byl mnohem důležitější, proto ER model
+
+
+Erdős–Rényi model náhodného grafu
+• „Opak“ pravidelné mřížky
+• Gn,p model je určen
+• n počtem vrcholů
+• 0 ≤ p ≤ 1
+• Pro každou dvojici vrcholů (i,j) se 
+generuje hrana (i,j) nezávisle s 
+pravděpodobností p, 
+• tj. každá hrana v grafu s n vrcholy 
+existuje s pravděpodobností p a 
+neexistuje s pravděpodobností 1-p.
+Paul Erdös a Alfréd Rényi
+
+
+Počet hran v Gn,p 
+• Počet hran se v náhodných sítích Gn,p liší mezi realizacemi. 
+• Nahoře p=1/6 and n=12, 
+• dole p=0.03 a n=100 (některé vrcholy mají stupeň d=0)

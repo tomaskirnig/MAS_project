@@ -1,0 +1,2 @@
+z vlastních zkušeností chtěla podrobně složitosti (např byla otázka reprezentace grafu matice vs list, složitosti, výhody nevýhody), algoritmy (co dělají (jednotlivé "kroky"), složitost, co používají na optimalizace/co hledají), všechny vzorečky co se v prezentacích objevují (modularita mohla být vysvětlena tím "jednodušším" způsobem), vlastnosti modelů 
+pak byla super otázka "jaké vlastnosti (lokální i globální) sítí můžeme zkoumat, jak (vzoreček) a proč jsou zajímavé"

@@ -1,0 +1,853 @@
+Metody analýzy sítí I
+Vzorkování (Sampling)
+pokračování
+
+
+Random Walk
+• Náhodná procházka 
+• je algoritmus, ve kterém volíme následující krok zcela náhodně. Jedná se o základní model 
+pro simulaci náhodného procesu v mnoha aplikačních doménách.
+• Obecně lze říci, že náhodná procházka je proces, kde daná konkrétní pozice závisí pouze na 
+předchozí pozici a pravděpodobnostní funkci, která určuje následující směr.
+• https://en.wikipedia.org/wiki/Random_walk
+• Náhodná procházka v grafu 
+• Nechť G = (V, E) je graf na n vrcholech s m hranami. Náhodná procházka je proces, který 
+začíná ve vrcholu v0 a po k-tém kroku se dostane do vrcholu vk. 
+• Každý ze sousedů vk má pravděpodobnost 1/d(vk), že bude vybrán, kde d(vk) je stupeň vrcholu 
+vk
+• Počáteční vrchol v0 může být buď fixní, nebo vybrán z počátečního rozložení 
+pravděpodobnosti vrcholů P0. P0 je vektor, který každému vrcholu přiřazuje pravděpodobnost 
+s jakou v něm bude náhodná procházka začínat. 
+• Pk je potom vektor rozložení pravděpodobnosti, s jakou se bude náhodná procházka nacházet 
+v daných vrcholech s počátečním rozložením P0 po k krocích.
+
+
+Prozkoumávání grafu - Random Walk
+Sampling (RWS)
+• V prvním kroku RWS se vybere s uniformní pstí počáteční vrchol v0 , po k-tém 
+kroku skončí ve vrcholu vk. 
+• Následující navštívený vrchol je volen zcela náhodně z množiny sousedních 
+vrcholů aktuálního vrcholu
+• v každém kroku k se vybere jeden vrchol u z množiny sousedů vrcholu vk−1. 
+• v každém kroku k je pravděpodobnost p přechodu z vrcholu vk do sousedního vrcholu 
+dána p=1/d(vk), kde d(vk) je stupeň vrcholu vk 
+• Nechť je další vrchol vk ← u a do vzorku se uloží hrana (vk−1, vk). 
+• Kroky se opakují, dokud nemá vzorek požadovanou velikost.
+
+
+Random Walk Sampling
+• Výsledný vzorek je tvořen jen z jedné souvislé komponenty - jestliže počáteční 
+vrchol v0 leží v malé izolované komponentě, nemusí vzorek dosáhnout 
+požadované velikosti.
+• Je tedy dobré kontrolovat velikost vzorku v každém kroku a pokud po 
+dostatečném počtu kroků (např. 100 *n, n je počet vrcholů) nemá vzorek 
+požadovanou velikost, algoritmus se restartuje a vybere se jiný počáteční 
+vrchol (vlastně varianta RWJ). 
+• Pravděpodobnost, že vrchol u bude ve vzorku, je dána vztahem pd = d(u) / 2m, 
+kde d(u) je stupeň vrcholu u a m je počet hran grafu. 
+• Toto vzorkování je zkreslené, protože uzly s vysokým stupněm mají vyšší šanci 
+být vzorkovány.
+
+
+Prozkoumávání grafu - varianty RWS
+• Random Walk Sampling with Restart (RWR ) 
+• v každém kroku se s pravděpodobností c algoritmus vrátí do v0 a začne 
+novou cestu. Obvykle c = 0.15
+• RWS přednostně vzorkuje uzly v sousedství vrcholu v0, takže statistika 
+uzlů je zkreslená vzhledem k uzlům v tomto sousedství.
+• Random Walk Sampling with Random Jump (RWJ) 
+• Random Jump pracuje podobně jako RWR, ale s pravděpodobností c se 
+algoritmus nevrátí na počáteční místo, ale náhodně vybere jakýkoliv jiný 
+vrchol v ∈V, ze kterého pokračuje v procházení. 
+• Tato metoda nemá problémy s uváznutím v malé izolované komponentě. 
+• RWJ opět upřednostňuje vrcholy s vysokým stupněm.
+
+
+Prozkoumávání grafu - RWMH
+• Metropolis-Hastings Random Walk Sampling (RWMH)
+• metody založené na náhodných procházkách upřednostňují vrcholy s 
+vysokým stupněm a tak distribuce stupňů původního grafu není 
+zachována.
+• Je možné zajistit to, aby algoritmus náhodné procházky navštívil každý 
+vrchol s uniformní pravděpodobností za předpokladu, že není znám celý 
+graf a v každém kroku je dosažitelný pouze aktuální vrchol a jeho 
+sousedé? 
+• Řešením je RWMH, kde Metropolisův-Hastingsův algoritmus je metoda 
+typu Markov chain Monte Carlo pro získávání posloupností náhodných 
+vzorků z nějakého pravděpodobnostního rozdělení. 
+• Markovův řetězec v tomto případě představuje posloupnost navštívených 
+vrcholů, které mají požadovanou distribuci stupňů. 
+
+
+Prozkoumávání grafu - RWMH
+• Na začátku algoritmu se s uniformní pravděpodobností 1/n vybere počáteční vrchol v s 
+nenulovým stupněm.
+• Následně se ze sousedů vrcholu v vybere jeden vrchol u a poté se vygeneruje náhodné číslo 
+p z uniformní distribuce U(0, 1). Pokud pro náhodné číslo p platí že p ≤ d(v)/d(u), navržený 
+vrchol je akceptován a algoritmus se přesune do vrcholu u. Jinak zůstane v původním vrcholu 
+v.
+• Jestliže je stupeň d(u) vrcholu u malý, vrchol u bude vybrán ze seznamu sousedů v jako 
+kandidát jen s malou pravděpodobností. Ale pokud se tak stane, s velkou pravděpodobností 
+bude návrh přijat a algoritmus se přesune do vrcholu u. 
+• Vrcholy s malým stupněm jsou akceptovány a některé vrcholy s velkým stupněm jsou 
+zamítány. Výsledkem je eliminace upřednostňování vrcholů s velkým stupněm.
+
+
+Vizuální porovnání distribucí
+• Ukázka porovnání distribucí stupňů pro citační síť a její vzorky 
+získané různými metodami
+
+
+K-S test, normalizace
+• Porovnávané distribuce nemají stejné měřítko, maximální hodnoty na ose x 
+pro vzorek jsou mnohem menší než maximální hodnoty na ose x původního 
+grafu. 
+• D-hodnota porovnává spíše tvar distribucí než jejich hodnoty. Proto je nutné 
+data distribucí znormalizovat.
+• Nejprve se obě porovnávané distribuce převedou na kumulativní distribuce. 
+• Kumulativní distribuce = distribuční funkce rozdělení
+• Následně je osa x převedena na logaritmické měřítko a hodnoty se 
+znormalizují do intervalu 0 ≤ x ≤ 1 vydělením všech hodnot největší hodnotou 
+v dané ose.
+
+
+BA model
+•
+Hodnoty D-value pro různé vlastnosti vzorků získaných různými metodami z bezškálové sítě
+
+
+Metody analýzy sítí I
+Korelace v sítích
+
+
+Reference
+• http://networksciencebook.com/chapter/7
+
+
+Assotrative mixing
+• Asortativní míchání znamená, že atributy vrcholů se shodují napříč hranami. 
+• Tj. předpokládejme, že vrcholy i a j mají atributy xi a xj . Pokud pozorujeme hranu (i, j), pak atributy xi a xj budou 
+mít tendenci být podobnější než atributy náhodně vybraná dvojice vrcholů (ne nutně spojených hranou).
+• Podobné se spojuje s podobným.
+• Assotrative mixing (homophily) – výběrové slučování (míchání) (nebo také homofilní 
+(homotypické) vazby)
+• Sociální sítě – lidé mají tendenci se sdružovat se sobě podobnými lidmi (podobnost je založena na různých 
+charakteristikách (atributech) – věk, vzdělání, …). 
+• Nebo citační sítě – citují se články ze stejné oblasti.
+• Opak disassorative mixing (heterofilní (heterotypické) vazby) – Internet
+• Můžeme hovořit obecně o korelaci
+Síť reprezentující americkou politickou blogosfér
+
+
+Korelace stupňů
+• Tři sítě 
+• mají stejné rozdělení distribuce stupňů (Poissonovo), průměrný stupeň je <k>=10. 
+• Vykazují různé korelace stupňů. 
+• Zobrazena je jen největší komponenta 
+• Korelační matice stupňů 
+• Barvy odpovídají pravděpodobnosti, že náhodně vybraná hrana spojuje uzly se stupni k1
+a k2.
+• Neutrální (náhodná) síť (oranžové jsou vrcholy s nejvyšším stupněm)
+
+
+Korelace stupňů
+• Assoratativní síť
+• Disassortativní síť
+
+
+Assotrative mixing
+• Jak kvantifikovat tento jev? Je třeba rozlišovat 
+a) diskrétní (kategoriální) atributy jako jsou pohlaví, národnost, rasa, jazyk webové 
+stránky…
+b) a skalární (spojité) atributy jako jsou věk, plat, …
+• Síť je assortative (výběrová, nenáhodná), pokud významná část hran spojuje 
+vrcholy stejného typu, tj. např. se stejnou hodnotou atributu, s obdobným 
+stupněm, apod.
+• Jak to určit?
+• Jednoduše - můžeme tedy změřit jen tuto část hran (je 1 pokud jsou všechny vrcholy 
+stejného typu)
+• Lépe – určíme část hran spojujících vrcholy stejného typu a odečteme od něj 
+předpokládanou část hran, které by spojovaly vrcholy náhodně bez ohledu na typ 
+vrcholu.
+
+
+Kategoriální (diskrétní) atributy 
+• Nechť ci je typ vrcholu i vyjádřený jako číslo 1,…, nc, kde nc je celkový počet 
+typů vrcholů (hodnot atributu). Potom je celkový počet hran mezi dvojicemi 
+vrcholů stejného typu
+kde δ(m,n) je Korneckerovo delta (a ½ proto, že každou hranu mezi i,j 
+počítáme dvakrát (neorient. graf)).
+)
+,
+(
+2
+1
+)
+,
+(
+)
+,
+(
+j
+i
+ij
+ij
+j
+i
+edges
+j
+i
+c
+c
+A
+c
+c
+δ
+δ
+∑
+∑
+=
+
+
+Kategoriální atributy 
+• Očekávaný počet náhodných hran:
+• Předpokl. jednotlivé hrany incidentní s vrcholem i, který má stupeň ki
+• Máme m hran, ale každou dvakrát (neorient. graf), takže 2m hran
+• Šance, že druhý konec hrany je jedním z kj „konců“ připojených k vrcholu j je kj/2m
+• Počítejme se všemi ki hranami incid. s vrcholem i, pak očekávaný počet hran mezi i, j je 
+kikj/2m (v náhodném grafu)
+• A počet hran mezi všemi dvojicemi vrcholů je 
+• Pozn.
+)
+,
+(
+2
+2
+1
+j
+i
+ij
+j
+i
+c
+c
+m
+k
+k
+δ
+∑
+∑
+∑
+=
+=
+=
+ij
+ij
+n
+i
+i
+A
+k
+m
+2
+1
+2
+1
+1
+
+
+Kategoriální atributy 
+• Celkově dostáváme
+• Obvykle nepočítáme počet hran ale jejich část, tedy
+(*)
+• Q se nazývá modularita a určuje míru propojenosti podobných vrcholů 
+(vrcholů stejného typu). Už jsme viděli u komunit 
+)
+,
+(
+2
+2
+1
+)
+,
+(
+2
+2
+1
+)
+,
+(
+2
+1
+j
+i
+ij
+j
+i
+ij
+j
+i
+ij
+j
+i
+j
+i
+ij
+ij
+c
+c
+m
+k
+k
+A
+c
+c
+m
+k
+k
+c
+c
+A
+δ
+δ
+δ
+∑
+∑
+∑
+
+
+
+
+
+
+−
+=
+−
+)
+,
+(
+2
+2
+1
+j
+i
+ij
+j
+i
+ij
+c
+c
+m
+k
+k
+A
+m
+Q
+δ
+∑
+
+
+
+
+
+
+−
+=
+
+
+Kategoriální atributy 
+• Nabývá hodnot <1
+• Pozitivní hodnoty – pokud existuje více hran mezi vrcholy stejného typu 
+než očekáváme náhodných
+• Negativní, je-li jich méně (např. každý vrchol je sám o sobě komunitou; 
+žádná skupina s kladnou modularitou neex. komunitní struktura; 
+skupiny s velkou zápornou modularitou existují podgrafy s malým 
+množstvím vnitřních hran, ale velkým množstvím hran mezi podgrafy. 
+Totéž platí pro jiné kategoriální atributy než je komunita (reprez. pomocí 
+např jejího ID)).
+• Př., na obr. 470 vrcholů, studenti SŠ v USA, 
+Q=0.305
+
+
+Kategoriální atributy 
+• Q nebude nikdy =1, a to ani v případech, kdy jsou všechny vrcholy stejného typu, což může 
+někdy být nežádoucí.
+• Proto normalizujeme Q vydělením Qmax, což je Q pro sítě s vrcholy stejného typu. 
+• Pro sítě s vrcholy pouze jediného stejného typu je δ(i,j) =1 když Aij=1. Dostaneme:
+• Normalizovaná hodnota 
+modularity Q je pak 
+a nazývá se assortative coefficient (pro diskrétní char.).  Pro síť se stejnými vrcholy je pak =1.
+)
+,
+(
+2
+2
+)
+,
+(
+2
+max
+j
+i
+ij
+j
+i
+j
+i
+ij
+j
+i
+ij
+c
+c
+m
+k
+k
+m
+c
+c
+m
+k
+k
+A
+Q
+Q
+δ
+δ
+∑
+∑
+−
+
+
+
+
+
+
+−
+=
+
+
+
+
+
+
+−
+=
+∑
+)
+,
+(
+2
+2
+2
+1
+max
+j
+i
+ij
+j
+i
+c
+c
+m
+k
+k
+m
+m
+Q
+δ
+
+
+Spojité atributy 
+• Např. přátelé jsou přibližně stejného věku (jistěže ex. lidé narození přesně ve 
+stejný den (dd.mm.rr), ale obecně jsou většinou naši přátelé jen přibližně 
+stejného věku jako my).
+• Pokud jsou vrcholy s podobnými hodnotami dané atributy (např. věk) spojeny 
+hranami častěji než jsou spojeny vrcholy s různými hodnotami tohoto 
+atributu, pak je taková síť ozn. jako assortative mixed nebo rozvrstvená 
+(stratified) podle daného atributu.
+
+
+Spojité atributy 
+• Použijeme kovarianci (kovariance je střední hodnota součinu 
+odchylek dvou náhodných veličin X,Y od jejich středních hodnot)
+• Nechť xi je hodnota atributu pro vrchol i. Mějme dvojici hodnot 
+atributů (xi, xj) pro dvojici sousedních vrcholů (i,j). 
+• Střední hodnota µ pro xi je def:
+∑
+∑
+∑
+∑
+∑
+=
+=
+=
+i
+i
+i
+i
+i
+i
+i
+i
+ij
+ij
+ij
+i
+ij
+x
+k
+m
+k
+x
+k
+A
+x
+A
+2
+1
+µ
+
+
+Spojité atributy 
+• Pak kovariance hodnot xi, xj
+∑
+∑
+∑
+∑
+∑
+∑
+∑
+
+
+
+
+
+
+−
+=
+=
+−
+=
+−
+=
+=
++
+−
+−
+=
+=
+−
+−
+=
+ij
+j
+i
+j
+i
+ij
+ij
+j
+i
+j
+i
+ij
+j
+i
+ij
+ij
+j
+i
+ij
+j
+i
+j
+i
+ij
+ij
+ij
+ij
+ij
+j
+i
+ij
+j
+i
+x
+x
+m
+k
+k
+A
+m
+x
+x
+k
+k
+m
+x
+x
+A
+m
+x
+x
+A
+m
+x
+x
+x
+x
+A
+m
+A
+x
+x
+A
+x
+x
+2
+2
+1
+)
+2
+(
+1
+2
+1
+2
+1
+)
+(
+2
+1
+)
+)(
+(
+)
+,
+cov(
+2
+2
+2
+µ
+µ
+µ
+µ
+µ
+µ
+(**)    Porovnejme se vztahem (*)
+
+
+Spojité atributy 
+• Kovariance bude
+• Pozitivní, jestliže obě hodnoty xi, xj pro sousední vrcholy i, j jsou buď obě 
+„velké“ nebo obě „malé“ (assortative mixing)
+• Negativní, jestliže se hodnoty liší („jedna malá, druhá velká“) 
+(disassortative mixing)
+• Pro sítě s vrcholy pouze s jedinou hodnotou xi ((xi=xj, cov(xi,xj)=1) :
+j
+i
+ij
+j
+i
+ij
+i
+ij
+j
+i
+j
+i
+i
+ij
+x
+x
+m
+k
+k
+k
+m
+x
+x
+m
+k
+k
+x
+A
+m
+∑
+∑
+
+
+
+
+
+
+−
+=
+
+
+
+
+
+
+−
+2
+2
+1
+2
+2
+1
+2
+δ
+
+
+Spojité atributy 
+• Normalizovaná hodnota 
+modularity r je pak
+a opět se nazývá assortative coefficient
+• Pro obr. ze slidu 26 dostaneme r=0.616
+• Pozn., je to varianta Pearsonova korel. koef., kde čitatel je kovariance a jmenovatel odchylka
+j
+i
+ij
+j
+i
+ij
+i
+j
+i
+ij
+j
+i
+ij
+x
+x
+m
+k
+k
+k
+x
+x
+m
+k
+k
+A
+r
+∑
+∑
+
+
+
+
+
+
+−
+
+
+
+
+
+
+−
+=
+2
+2
+δ
+
+
+A.M. podle stupňů – korelace stupňů
+• Mají vrcholy s vysokým stupněm tendenci se spojovat s jinými vrcholy s vysokým stupněm (a 
+vrcholy s malým stupněm obdobně)?
+• Viz snímky 4 a 5 
+• Na rozdíl od charakteristik jako je věk, rasa, … je stupeň vrcholu přímo vlastností sítě
+• Sítě, ve kterých stupně korelují (jsou a.m.), mají jádra vrcholů s vysokým stupněm a periferii 
+tvořenou vrcholy nízkého stupně (obr. a)
+• A naopak sítě vypadající jako hvězda (obr. b) – jsou diass.m.
+
+
+Korelace stupňů
+• Kovarianci spočítáme podobně jako (**), jen místo hodnoty atributu x 
+použijeme stupeň vrcholu k
+• Opět můžeme normalizovat pomocí největší kovariance a dostaneme 
+koeficient assortativity
+∑
+
+
+
+
+
+
+−
+=
+ij
+j
+i
+j
+i
+ij
+j
+i
+k
+k
+m
+k
+k
+A
+m
+k
+k
+2
+2
+1
+)
+,
+cov(
+j
+i
+ij
+j
+i
+ij
+i
+j
+i
+ij
+j
+i
+ij
+k
+k
+m
+k
+k
+k
+k
+k
+m
+k
+k
+A
+r
+∑
+∑
+
+
+
+
+
+
+−
+
+
+
+
+
+
+−
+=
+2
+2
+δ
+
+
+Statistiky (M. Newman 2003)
