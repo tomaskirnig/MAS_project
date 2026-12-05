@@ -128,7 +128,7 @@ Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější m
 
 ### Ověření výzkumných otázek
 - **Propojování uvnitř kategorií (asortativita):** **88,53 %** všech hran (151 233 ze 170 823) spojuje stránky stejného typu (kategoriální asortativita $r = 0,8206$). Nejsilněji se uvnitř uzavírají vládní instituce (84,3 %) a politici (76,7 %).
-- **Vztah komunit a kategorií:** Louvain rozdělil síť do 60 komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita s 3 830 uzlů spojuje firmy (65,2 %) s TV pořady (33,2 %), další mísí vládní instituce s politiky téhož státu).
+- **Vztah komunit a kategorií:** Louvain rozdělil síť do 60 komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita (3 830 uzlů) spojuje firmy (65,2 %) s TV pořady (33,2 %), další mísí vládní instituce s politiky téhož státu).
 
 ---
 

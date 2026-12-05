@@ -46,7 +46,7 @@
 
 | Typ centrality | Co měří | Výpočet v projektu | TOP výsledky v datech |
 | :--- | :--- | :--- | :--- |
-| **Degree** | Počet přímých sousedů | Přesně | 1. **U.S. Army** (709; 0,03156)<br>2. **The White House** (678; 0,03018)<br>3. **The Obama White House** (659) |
+| **Degree** | Počet přímých sousedů | Přesně | 1. **U.S. Army** (709; 0,03155)<br>2. **The White House** (678; 0,03018)<br>3. **The Obama White House** (659) |
 | **Betweenness** | Podíl nejkratších cest přes uzel (most) | Odhad: vzorek 250 zdrojových uzlů | 1. **Facebook** (0,11183; d=380)<br>2. **Barack Obama** (0,08721; d=341)<br>3. **The White House** (0,03811) |
 | **Closeness** | Převrácená průměrná vzdálenost ke všem | Odhad: vzorek 150 zdrojových uzlů | 1.–3. **The White House**, **The Obama White House**, **Facebook** (shodně **0,32258**) |
 | **PageRank** | Prestiž uzlu podle významu odkazujících | Přesně ($\alpha = 0{,}85$) | 1. **Facebook** (0,00133)<br>2. **Sir Peter Bottomley MP** (0,00121; d=174)<br>3. **Harish Rawat** (0,00106; d=44) |
@@ -92,7 +92,7 @@
 <details>
 <summary><b>1. Proč je průměr sítě 13 jen spodní odhad?</b></summary>
 
-Počítal se jako maximum ze nejkratších cest z náhodného vzorku **150 uzlů**. Přesný výpočet všech dvojic pro 22 470 uzlů ($O(|V|(|V|+|E|))$) by trval příliš dlouho; skutečný průměr může být $\ge 13$, nikdy ne menší.
+Počítal se jako maximum z nejkratších cest z náhodného vzorku **150 uzlů**. Přesný výpočet všech dvojic pro 22 470 uzlů ($O(|V|(|V|+|E|))$) by trval příliš dlouho; skutečný průměr může být $\ge 13$, nikdy ne menší.
 </details>
 
 <details>

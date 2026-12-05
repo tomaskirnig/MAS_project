@@ -334,7 +334,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(Spacer(1, 6))
 
     elements.append(Paragraph(
-        f"<b>Interpretace:</b> Navzdory velkému rozsahu sítě a nízké hustotě ({fmt_dec(stats_basic['density']*100, 2)} %) "
+        f"<b>Interpretace:</b> Navzdory velkému rozsahu sítě a nízké hustotě ({fmt_dec(stats_basic['density']*100, 3)} %) "
         f"dělí dvě náhodné stránky v průměru necelých <b>5 kliknutí</b> (<i>L</i> = {fmt_dec(stats_conn['avg_path_length_est'], 2)}). "
         "To potvrzuje fenomén malého světa, kde centrální huby fungují jako zkratky mezi vzdálenými částmi sítě.",
         body_style
@@ -408,7 +408,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         rows = [["#", "Název stránky", "Kategorie", "Stupeň", metric_name]]
         for _, row in df.head(n).iterrows():
             name = str(row['Název stránky'])
-            short_name = name[:27] + "..." if len(name) > 29 else name
+            short_name = name[:45] + "..." if len(name) > 48 else name
             score_str = fmt_dec(row['Skóre'], 5) if isinstance(row['Skóre'], float) else str(row['Skóre'])
             rows.append([str(row['Pořadí']), short_name, str(row['Kategorie']), fmt_int(row['Stupeň']), score_str])
         return rows
@@ -444,7 +444,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
         bullet_style
     ))
     elements.append(Paragraph(
-        "• <b>Closeness Centrality:</b> Hodnoty leží v úzkém intervalu kolem 0,30–0,32 (důsledek malého světa ~ log <i>n</i>); "
+        "• <b>Closeness Centrality:</b> Nejvyšší hodnoty (TOP 10) leží v úzkém intervalu 0,30–0,32, zatímco většina sítě se pohybuje kolem 0,17–0,24 (medián ~0,21; důsledek malého světa ~ log <i>n</i>); "
         "shodu prvních tří stránek (<i>The White House</i>, <i>The Obama White House</i> a <i>Facebook</i> na 0,323) ovlivňuje i odhad ze vzorku 150 uzlů.",
         bullet_style
     ))
@@ -457,7 +457,7 @@ def build_pdf_report(stats_basic: Dict[str, Any],
     elements.append(Paragraph("6. Analýza komunitní struktury sítě", h1_style))
     elements.append(Paragraph(
         "Komunitní detekce vyhledává skupiny uzlů s hustými vnitřními a řídkými vnějšími vazbami. "
-        "Protože exaktní či <i>O</i>(<i>n</i><sup>3</sup>) metody (např. Girvan–Newman, CPM) jsou pro 22\u00a0470 uzlů výpočetně nevhodné, porovnali jsme dva škálovatelné algoritmy:",
+        "Protože výpočetně náročné metody (např. Girvan–Newman či exponenciální CPM) jsou pro 22\u00a0470 uzlů nevhodné, porovnali jsme dva škálovatelné algoritmy:",
         body_style
     ))
     elements.append(Paragraph("• <b>Algoritmus Louvain (<i>O</i>(<i>n</i> log <i>n</i>), <i>resolution</i> = 1, <i>seed</i> = 42):</b> Víceúrovňová hladová optimalizace modularity <i>Q</i>.", bullet_style))

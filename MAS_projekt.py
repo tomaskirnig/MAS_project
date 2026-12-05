@@ -1267,7 +1267,7 @@ Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější m
 
 ### Ověření výzkumných otázek
 - **Propojování uvnitř kategorií (asortativita):** **{fmt_dec(hyp.get('same_cat_pct', 88.53), 2)} %** všech hran ({fmt_int(hyp.get('same_cat_edges', 151233))} ze {fmt_int(hyp.get('total_edges', 170823))}) spojuje stránky stejného typu (kategoriální asortativita $r = {fmt_dec(hyp.get('cat_assortativity', 0.8206), 4)}$). Nejsilněji se uvnitř uzavírají vládní instituce ({fmt_dec(hyp.get('gov_internal_pct', 84.3), 1)} %) a politici ({fmt_dec(hyp.get('pol_internal_pct', 76.7), 1)} %).
-- **Vztah komunit a kategorií:** Louvain rozdělil síť do {fmt_int(communities['louvain']['count'])} komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita s {cz_nodes(communities['louvain']['max_size'])} spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady ({fmt_dec(hyp.get('top1_tvshow_pct', 33.2), 1)} %), další mísí vládní instituce s politiky téhož státu).
+- **Vztah komunit a kategorií:** Louvain rozdělil síť do {fmt_int(communities['louvain']['count'])} komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita ({cz_nodes(communities['louvain']['max_size'])}) spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady ({fmt_dec(hyp.get('top1_tvshow_pct', 33.2), 1)} %), další mísí vládní instituce s politiky téhož státu).
 
 ---
 
