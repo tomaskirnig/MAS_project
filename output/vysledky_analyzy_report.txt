@@ -1,7 +1,7 @@
 # Výsledky strukturální a komunitní analýzy sítě Facebook Large Page-Page Network
 **Předmět:** MAS1 (Metody analýzy sítí)  
 **Dataset:** Facebook Large Page-Page Network (`musae_facebook`)  
-**Datum generování:** 04.12.2026 16:01:13
+**Datum generování:** 06.12.2026 17:03:38
 
 ---
 
@@ -29,12 +29,12 @@
 | **Počet komponent** | – | **1** | Síť tvoří jedinou obří komponentu (*Giant Component*, 100 % uzlů) |
 | **Průměrný shlukovací koef.** | $C^{(2)}$ | **0,3597** | Silné lokální shlukování (váží více uzly s malým stupněm) |
 | **Globální tranzitivita** | $C^{(1)}$ | **0,2323** | Podíl uzavřených trojúhelníků v síti (váží více huby) |
-| **Odhad průměrné vzdálenosti** | $L$ | **4,93** | Vlastnost malého světa (*Small-World*, $L \approx \log n / \log \langle d \rangle$) |
+| **Odhad průměrné vzdálenosti** | $L$ | **4,93** | Vlastnost malého světa (*Small-World*, $L \approx \log |V| / \log \langle d \rangle$) |
 | **Odhad průměru sítě** | $D$ | **13** | Největší zjištěná nejkratší vzdálenost ve vzorku 150 uzlů |
 
 ### Interpretace distribuce stupňů a shlukovacího efektu
-1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \ge 56$, $n = 1 105$ uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\alpha = 3,19$ s Kolmogorovovou–Smirnovovou odchylkou $D_{KS} = 0,0216$ (oproti Poissonovu rozdělení s $D_{KS} = 0,5297$).
-2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \le 1$ je lokální koeficient $0$ (do průměru $C^{(2)}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \approx 0{,}40\text{–}0{,}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{,}10$), protože propojují vzájemně nesouvisející skupiny.
+1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \ge d_0 = 56$, 1 105 uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\alpha = 3,19$ s Kolmogorovovou–Smirnovovou odchylkou $D_{KS} = 0,0216$ (oproti Poissonovu rozdělení s $D_{KS} = 0,5297$).
+2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \le 1$ je lokální koeficient $0$ (do průměru $C^{(2)}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly ($2 \le d < 20$) tvoří husté lokální shluky ($C \approx 0{,}38\text{–}0{,}44$), kdežto velké huby ($d > 300$) mají nízké shlukování ($C < 0{,}10$; pro $d > 150$ klesá průměr na ~0,13), protože propojují vzájemně nesouvisející skupiny.
 
 ---
 
@@ -127,7 +127,7 @@ Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější m
 - **Label Propagation (LPA)** dosahuje modularity $Q = 0,7340$ a rozpadá síť na 1 411 převážně malých mikrokomunit na periferii.
 
 ### Ověření výzkumných otázek
-- **Propojování uvnitř kategorií (asortativita):** **88,53 %** všech hran (151 233 ze 170 823) spojuje stránky stejného typu (kategoriální asortativita $r = 0,8206$). Nejsilněji se uvnitř uzavírají vládní instituce (84,3 %) a politici (76,7 %).
+- **Propojování uvnitř kategorií (asortativita):** **88,53 %** všech hran (151 233 ze 170 823) spojuje stránky stejného typu (kategoriální asortativita $r = 0,8206$). Nejsilněji se uvnitř uzavírají vazby vládních institucí (91,5 %) a politiků (86,8 %).
 - **Vztah komunit a kategorií:** Louvain rozdělil síť do 60 komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita (3 830 uzlů) spojuje firmy (65,2 %) s TV pořady (33,2 %), další mísí vládní instituce s politiky téhož státu).
 
 ---

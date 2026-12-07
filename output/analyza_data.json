@@ -379,8 +379,8 @@
     "total_edges": 170823,
     "same_cat_pct": 88.5319892520328,
     "cat_assortativity": 0.8206200407380531,
-    "gov_internal_pct": 84.29015544041451,
-    "pol_internal_pct": 76.72517782122208,
+    "gov_internal_pct": 91.47548358074674,
+    "pol_internal_pct": 86.82993421439753,
     "top1_company_pct": 65.2219321148825,
     "top1_tvshow_pct": 33.23759791122715
   }

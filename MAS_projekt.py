@@ -28,6 +28,7 @@ from typing import Dict, List, Tuple, Any
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import networkx as nx
 from scipy.special import zeta
 from scipy.stats import poisson
@@ -39,6 +40,18 @@ def fmt_int(n: int) -> str:
 
 def fmt_dec(val: float, digits: int = 2) -> str:
     return f"{val:.{digits}f}".replace(".", ",")
+
+
+def fmt_dec_tex(val: float, digits: int = 2) -> str:
+    return f"{val:.{digits}f}".replace(".", "{,}")
+
+
+def cz_float_fmt(digits: int) -> FuncFormatter:
+    return FuncFormatter(lambda v, _: fmt_dec(v, digits))
+
+
+def cz_int_fmt() -> FuncFormatter:
+    return FuncFormatter(lambda v, _: fmt_int(int(round(v))))
 
 
 def cz_nodes(n: int) -> str:
@@ -179,6 +192,7 @@ def analyze_basic_properties(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     ax1.set_title("Histogram stupňů")
     ax1.set_xlabel("Stupeň vrcholu d (log měřítko)")
     ax1.set_ylabel("Počet vrcholů")
+    ax1.yaxis.set_major_formatter(cz_int_fmt())
     ax1.legend()
     ax1.grid(True, which="both", ls="--", alpha=0.4)
 
@@ -190,9 +204,9 @@ def analyze_basic_properties(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
 
     ax2.scatter(deg_d, emp_ccdf_all, color='#d62728', alpha=0.6, s=22, edgecolors='none', label='Empirická CCDF F(d)')
     ax2.plot(tail_d, theo_ccdf_scaled, color='black', linestyle='--', linewidth=2,
-             label=rf'Mocninný odhad (MLE): $\alpha = {fmt_dec(best_alpha, 2)}$, $D_{{KS}} = {fmt_dec(best_ks, 4)}$')
+             label=rf'Mocninný odhad (MLE): $\alpha = {fmt_dec_tex(best_alpha, 2)}$, $D_{{KS}} = {fmt_dec_tex(best_ks, 4)}$')
     ax2.axvline(best_xmin, color='#4a5568', linestyle=':', linewidth=1.5,
-                label=rf'Práh $d_{{min}} = {best_xmin}$ ($n = {fmt_int(best_tail_n)}$)')
+                label=rf'Práh $d_0 = {best_xmin}$ ({fmt_int(best_tail_n)} uzlů)')
     ax2.set_xscale('log')
     ax2.set_yscale('log')
     ax2.set_title(f"CCDF (log-log, α = {fmt_dec(best_alpha, 2)})")
@@ -328,10 +342,11 @@ def analyze_clustering(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     ax1.scatter(deg_arr[mask_lt10], cc_arr[mask_lt10], color='#b8a9c9', alpha=0.60, s=22, edgecolors='none', label='Průměr z < 10 uzlů')
     ax1.scatter(deg_arr[mask_ge10], cc_arr[mask_ge10], color='#6a1b9a', alpha=0.80, s=26, edgecolors='none', label='Průměr z ≥ 10 uzlů')
     ax1.plot(deg_d, trend_cc, color='#38006b', linewidth=2.2, label='Vyhlazený trend (klouzavý průměr)')
-    ax1.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 3)})')
+    ax1.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 4)})')
     ax1.set_title("Lineární měřítko")
     ax1.set_xlabel("Stupeň vrcholu d")
     ax1.set_ylabel("Průměrný shlukovací koeficient C(d)")
+    ax1.yaxis.set_major_formatter(cz_float_fmt(1))
     ax1.legend()
     ax1.grid(True, ls="--", alpha=0.4)
 
@@ -339,12 +354,13 @@ def analyze_clustering(G: nx.Graph, output_dir: str) -> Dict[str, Any]:
     ax2.scatter(deg_arr[mask_lt10], cc_arr[mask_lt10], color='#b8a9c9', alpha=0.60, s=22, edgecolors='none', label='Průměr z < 10 uzlů')
     ax2.scatter(deg_arr[mask_ge10], cc_arr[mask_ge10], color='#6a1b9a', alpha=0.80, s=26, edgecolors='none', label='Průměr z ≥ 10 uzlů')
     ax2.plot(deg_d, trend_cc, color='#38006b', linewidth=2.2, label='Vyhlazený trend (klouzavý průměr)')
-    ax2.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 3)})')
+    ax2.axhline(avg_cc, color='red', linestyle='--', linewidth=1.6, label=rf'Průměrný CC $C^{{(2)}}$ ({fmt_dec(avg_cc, 4)})')
     ax2.set_xscale('log')
     ax2.set_ylim(-0.02, 1.02)
     ax2.set_title("Logaritmická osa x")
     ax2.set_xlabel("Stupeň vrcholu d (log)")
     ax2.set_ylabel("Průměrný shlukovací koeficient C(d)")
+    ax2.yaxis.set_major_formatter(cz_float_fmt(1))
     ax2.grid(True, which="both", ls="--", alpha=0.4)
     ax2.legend()
 
@@ -469,15 +485,18 @@ def analyze_centralities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     axes[0, 0].set_title("Degree Centrality (log četnost)")
     axes[0, 0].set_xlabel("Hodnota centrality")
     axes[0, 0].set_ylabel("Počet vrcholů")
+    axes[0, 0].xaxis.set_major_formatter(cz_float_fmt(3))
 
     axes[0, 1].hist(list(pagerank_cent.values()), bins=50, color='#ff7f0e', log=True, edgecolor='black', alpha=0.7)
     axes[0, 1].set_title("PageRank (log četnost)")
     axes[0, 1].set_xlabel("Hodnota centrality")
+    axes[0, 1].xaxis.set_major_formatter(cz_float_fmt(4))
 
     axes[1, 0].hist(list(between_cent.values()), bins=50, color='#2ca02c', log=True, edgecolor='black', alpha=0.7)
     axes[1, 0].set_title("Betweenness Centrality (log četnost)")
     axes[1, 0].set_xlabel("Hodnota centrality")
     axes[1, 0].set_ylabel("Počet vrcholů")
+    axes[1, 0].xaxis.set_major_formatter(cz_float_fmt(2))
     axes[1, 0].text(
         0.97, 0.93,
         f"BC = 0: {fmt_int(bc_zero_count)} uzlů ({fmt_dec(bc_zero_pct, 1)} %)",
@@ -489,6 +508,8 @@ def analyze_centralities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     axes[1, 1].hist(list(closeness_cent.values()), bins=50, color='#d62728', edgecolor='black', alpha=0.7)
     axes[1, 1].set_title("Closeness Centrality (četnost)")
     axes[1, 1].set_xlabel("Hodnota centrality")
+    axes[1, 1].xaxis.set_major_formatter(cz_float_fmt(2))
+    axes[1, 1].yaxis.set_major_formatter(cz_int_fmt())
 
     plt.tight_layout()
     chart_path = os.path.join(output_dir, "4_distribuce_centralit.png")
@@ -561,24 +582,31 @@ def relax_nodes(pos: Dict[Any, np.ndarray], min_dist: float = 0.11,
 def smart_place_labels(ax: plt.Axes, pos: Dict[Any, np.ndarray], labels: Dict[Any, str], 
                        fontsize: float = 8.5):
     """
-    Inteligentně rozmístí textové štítky hubů s prevencí kolizí (No-Overlap).
-    Testuje 8 kandidátních směrů kolem uzlu a vybere pozici bez překrytí
-    jiného štítku či uzlu.
+    Inteligentně rozmístí textové štítky hubů s prevencí kolizí (No-Overlap)
+    a jednoznačnou vodicí čarou ke konkrétnímu uzlu.
     """
     if not labels:
         return
 
     placed_boxes = []
-    # 8 kandidátních směrů kolem uzlu: (dx, dy, ha, va)
+    # Rozšířené kandidátní směry kolem uzlu: (dx, dy, ha, va)
     candidates = [
-        (0.0, 0.065, 'center', 'bottom'),
-        (0.0, -0.065, 'center', 'top'),
-        (0.09, 0.0, 'left', 'center'),
-        (-0.09, 0.0, 'right', 'center'),
-        (0.07, 0.05, 'left', 'bottom'),
-        (-0.07, 0.05, 'right', 'bottom'),
-        (0.07, -0.05, 'left', 'top'),
-        (-0.07, -0.05, 'right', 'top'),
+        (0.0, 0.08, 'center', 'bottom'),
+        (0.0, -0.08, 'center', 'top'),
+        (0.11, 0.0, 'left', 'center'),
+        (-0.11, 0.0, 'right', 'center'),
+        (0.085, 0.065, 'left', 'bottom'),
+        (-0.085, 0.065, 'right', 'bottom'),
+        (0.085, -0.065, 'left', 'top'),
+        (-0.085, -0.065, 'right', 'top'),
+        (0.0, 0.14, 'center', 'bottom'),
+        (0.0, -0.14, 'center', 'top'),
+        (0.15, 0.09, 'left', 'bottom'),
+        (-0.15, 0.09, 'right', 'bottom'),
+        (0.15, -0.09, 'left', 'top'),
+        (-0.15, -0.09, 'right', 'top'),
+        (0.0, 0.22, 'center', 'bottom'),
+        (0.0, -0.22, 'center', 'top'),
     ]
 
     for n, text in labels.items():
@@ -609,16 +637,16 @@ def smart_place_labels(ax: plt.Axes, pos: Dict[Any, np.ndarray], labels: Dict[An
             score = 0
             # Kontrola kolize s již umístěnými popisky
             for bx1, bx2, by1, by2 in placed_boxes:
-                if not (x2 < bx1 - 0.01 or x1 > bx2 + 0.01 or y2 < by1 - 0.01 or y1 > by2 + 0.01):
+                if not (x2 < bx1 - 0.015 or x1 > bx2 + 0.015 or y2 < by1 - 0.015 or y1 > by2 + 0.015):
                     score += 5000
             # Kontrola kolize s jinými uzly
             for other_node, (ox, oy) in pos.items():
                 if other_node == n:
                     continue
-                if (x1 - 0.03 <= ox <= x2 + 0.03) and (y1 - 0.03 <= oy <= y2 + 0.03):
-                    score += 500
+                if (x1 - 0.04 <= ox <= x2 + 0.04) and (y1 - 0.04 <= oy <= y2 + 0.04):
+                    score += 1000
 
-            score += (abs(dx) + abs(dy)) * 20
+            score += (abs(dx) + abs(dy)) * 30
             if score < best_score:
                 best_score = score
                 best_cand = (cx, cy, ha, va, (x1, x2, y1, y2))
@@ -626,13 +654,17 @@ def smart_place_labels(ax: plt.Axes, pos: Dict[Any, np.ndarray], labels: Dict[An
         if best_cand:
             cx, cy, ha, va, bbox_rect = best_cand
             placed_boxes.append(bbox_rect)
-            ax.text(
-                cx, cy, text,
+            ax.annotate(
+                text,
+                xy=(nx_val, ny_val),
+                xytext=(cx, cy),
+                textcoords='data',
                 ha=ha, va=va,
                 fontsize=fontsize,
                 fontweight='bold',
                 color='#1a202c',
-                bbox=dict(boxstyle='round,pad=0.25', facecolor='white', alpha=0.92, edgecolor='#2d3748', linewidth=0.8),
+                bbox=dict(boxstyle='round,pad=0.25', facecolor='white', alpha=0.94, edgecolor='#2d3748', linewidth=0.8),
+                arrowprops=dict(arrowstyle='-', color='#2d3748', linewidth=0.9, alpha=0.75, shrinkA=0, shrinkB=6),
                 zorder=35
             )
 
@@ -880,18 +912,38 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
         labels = {n: (df_target.loc[n, 'page_name'][:20] + '...' if len(df_target.loc[n, 'page_name']) > 22 else df_target.loc[n, 'page_name'])
                   if n in df_target.index else str(n) for n in top_labeled}
 
-    # Barvy pro top komunity bez kolizí palety (mapováno podle velikosti v podgrafu)
-    palette = [
+    # Jednotná paleta barev pro Obr. 6 (jádro) i Obr. 7 (celá síť) bez duplicit u hlavních komunit
+    base_palette = [
         '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
-        '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf',
-        '#ffd700', '#1a202c'
+        '#8c564b', '#e377c2', '#17becf', '#bcbd22', '#f1c40f',
+        '#393b79', '#e6550d', '#31a354', '#756bb1', '#636363',
+        '#aec7e8', '#ffbb78', '#98df8a', '#ff9896', '#c5b0d5'
     ]
+    comms_by_size = sorted(range(len(louvain_comm)), key=lambda cid: len(louvain_comm[cid]), reverse=True)
     unique_comms = sorted(
         list(set(node_to_louvain.get(node, 0) for node in subG.nodes())),
         key=lambda c: sum(1 for n in subG.nodes() if node_to_louvain.get(n, 0) == c),
         reverse=True
     )
-    comm_to_color = {cid: palette[i % len(palette)] for i, cid in enumerate(unique_comms)}
+
+    comm_to_color = {}
+    color_idx = 0
+    # 1. Největších 10 globálních komunit dostane unikátní barvy
+    for cid in comms_by_size[:10]:
+        comm_to_color[cid] = base_palette[color_idx]
+        color_idx += 1
+    # 2. Zbývající komunity přítomné v jádru (např. Facebook) dostanou další unikátní barvy
+    for cid in unique_comms:
+        if cid not in comm_to_color:
+            comm_to_color[cid] = base_palette[color_idx % len(base_palette)]
+            color_idx += 1
+    # 3. Ostatní okrajové komunity
+    periph_idx = 10
+    for cid in comms_by_size:
+        if cid not in comm_to_color:
+            comm_to_color[cid] = base_palette[periph_idx]
+            periph_idx = 10 + ((periph_idx - 10 + 1) % (len(base_palette) - 10))
+
     comm_colors = [comm_to_color[node_to_louvain.get(node, 0)] for node in subG.nodes()]
 
     node_sizes = [max(100, min(750, G.degree(n) * 1.15)) for n in subG.nodes()]
@@ -901,14 +953,14 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
 
     smart_place_labels(ax, pos, labels, fontsize=8.5)
 
-    # Legenda pro komunity
+    # Kompletní legenda pro všechny komunity v jádru
     legend_elements = [
         plt.Line2D([0], [0], marker='o', color='w',
                    label=f'Komunita {cid} ({cz_nodes(sum(1 for n in subG.nodes() if node_to_louvain.get(n, 0) == cid))})',
-                   markerfacecolor=comm_to_color[cid], markersize=10)
-        for cid in unique_comms[:6]
+                   markerfacecolor=comm_to_color[cid], markersize=9.5)
+        for cid in unique_comms
     ]
-    ax.legend(handles=legend_elements, loc='lower left', frameon=True, fontsize=10, title='Komunity v jádru (Louvain)')
+    ax.legend(handles=legend_elements, loc='lower left', frameon=True, fontsize=8.5, title='Komunity v jádru (Louvain)', title_fontsize=9.5, ncol=2)
 
     ax.axis('off')
     ax.margins(0.08)
@@ -929,9 +981,12 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
     cat_internal_pct = {}
     for cat in ('government', 'politician'):
         nodes_c = [n for n in G.nodes() if G.nodes[n].get('page_type') == cat]
-        all_c = list(G.edges(nodes_c))
-        same_c = sum(1 for u, v in all_c if G.nodes[u].get('page_type') == cat and G.nodes[v].get('page_type') == cat)
-        cat_internal_pct[cat] = (same_c / len(all_c)) * 100 if all_c else 0.0
+        total_stubs = sum(G.degree(n) for n in nodes_c)
+        internal_stubs = sum(
+            1 for n in nodes_c for nbr in G.neighbors(n)
+            if G.nodes[nbr].get('page_type') == cat
+        )
+        cat_internal_pct[cat] = (internal_stubs / total_stubs) * 100 if total_stubs else 0.0
 
     louvain_sorted = sorted(louvain_comm, key=len, reverse=True)
     top1_cnt = Counter(G.nodes[n].get('page_type') for n in louvain_sorted[0])
@@ -946,7 +1001,8 @@ def analyze_communities(G: nx.Graph, df_target: pd.DataFrame, output_dir: str,
             "min_size": min(louvain_sizes),
             "avg_size": float(np.mean(louvain_sizes)),
             "median_size": float(np.median(louvain_sizes)),
-            "node_to_comm": node_to_louvain
+            "node_to_comm": node_to_louvain,
+            "comm_to_color": comm_to_color
         },
         "lpa": {
             "communities": lpa_comm,
@@ -1027,11 +1083,11 @@ def visualize_whole_network(G: nx.Graph, df_target: pd.DataFrame,
     lc = LineCollection(lines, colors='#555555', alpha=0.035, linewidths=0.35)
     ax.add_collection(lc)
 
-    # Vykreslení uzlů obarvených podle Louvain komunity
-    palette = plt.cm.tab20.colors
+    # Vykreslení uzlů obarvených podle jednotné palety Louvain komunit
+    comm_to_color = communities['louvain']['comm_to_color']
     node_x = [pos[n][0] for n in G.nodes()]
     node_y = [pos[n][1] for n in G.nodes()]
-    node_colors = [palette[node_to_comm[n] % len(palette)] for n in G.nodes()]
+    node_colors = [comm_to_color[node_to_comm[n]] for n in G.nodes()]
     node_sizes = [max(2.0, min(70.0, np.sqrt(G.degree(n)) * 2.8)) for n in G.nodes()]
 
     ax.scatter(node_x, node_y, c=node_colors, s=node_sizes, alpha=0.65, edgecolors='none')
@@ -1208,12 +1264,12 @@ def generate_summary_report(stats_basic: Dict[str, Any],
 | **Počet komponent** | – | **{fmt_int(stats_conn['n_components'])}** | Síť tvoří jedinou obří komponentu (*Giant Component*, 100 % uzlů) |
 | **Průměrný shlukovací koef.** | $C^{{(2)}}$ | **{fmt_dec(stats_clust['avg_cc'], 4)}** | Silné lokální shlukování (váží více uzly s malým stupněm) |
 | **Globální tranzitivita** | $C^{{(1)}}$ | **{fmt_dec(stats_clust['transitivity'], 4)}** | Podíl uzavřených trojúhelníků v síti (váží více huby) |
-| **Odhad průměrné vzdálenosti** | $L$ | **{fmt_dec(stats_conn['avg_path_length_est'], 2)}** | Vlastnost malého světa (*Small-World*, $L \\approx \\log n / \\log \\langle d \\rangle$) |
+| **Odhad průměrné vzdálenosti** | $L$ | **{fmt_dec(stats_conn['avg_path_length_est'], 2)}** | Vlastnost malého světa (*Small-World*, $L \\approx \\log |V| / \\log \\langle d \\rangle$) |
 | **Odhad průměru sítě** | $D$ | **{fmt_int(stats_conn['approx_diameter'])}** | Největší zjištěná nejkratší vzdálenost ve vzorku 150 uzlů |
 
 ### Interpretace distribuce stupňů a shlukovacího efektu
-1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \\ge {xmin_val}$, $n = {fmt_int(tail_n_val)}$ uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\\alpha = {alpha_str}$ s Kolmogorovovou–Smirnovovou odchylkou $D_{{KS}} = {ks_str}$ (oproti Poissonovu rozdělení s $D_{{KS}} = {pois_ks_str}$).
-2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \\le 1$ je lokální koeficient $0$ (do průměru $C^{{(2)}}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly tvoří husté lokální shluky ($C \\approx 0{{,}}40\\text{{–}}0{{,}}50$), kdežto velké huby ($d > 150$) mají nízké shlukování ($C < 0{{,}}10$), protože propojují vzájemně nesouvisející skupiny.
+1. **Distribuce stupňů (CCDF + MLE + KS test):** Rozdělení je silně pravostranně zešikmené (*heavy-tail*). Pro chvost distribuce ($d \\ge d_0 = {xmin_val}$, {fmt_int(tail_n_val)} uzlů) dává odhad metodou maximální věrohodnosti (MLE) nad doplňkovou distribuční funkcí CCDF exponent $\\alpha = {alpha_str}$ s Kolmogorovovou–Smirnovovou odchylkou $D_{{KS}} = {ks_str}$ (oproti Poissonovu rozdělení s $D_{{KS}} = {pois_ks_str}$).
+2. **Shlukovací efekt $C(d)$:** Pro vrcholy s $d \\le 1$ je lokální koeficient $0$ (do průměru $C^{{(2)}}$ je započteno všech 22 470 uzlů). Průměrný shlukovací koeficient vykazuje zřetelný klesající trend s rostoucím stupněm $d$: malé uzly ($2 \\le d < 20$) tvoří husté lokální shluky ($C \\approx 0{{,}}38\\text{{–}}0{{,}}44$), kdežto velké huby ($d > 300$) mají nízké shlukování ($C < 0{{,}}10$; pro $d > 150$ klesá průměr na ~0,13), protože propojují vzájemně nesouvisející skupiny.
 
 ---
 
@@ -1266,7 +1322,7 @@ Porovnání dvou rychlých algoritmů pro síť s 22 470 uzly (náročnější m
 - **Label Propagation (LPA)** dosahuje modularity $Q = {fmt_dec(communities['lpa']['modularity'], 4)}$ a rozpadá síť na {fmt_int(communities['lpa']['count'])} převážně malých mikrokomunit na periferii.
 
 ### Ověření výzkumných otázek
-- **Propojování uvnitř kategorií (asortativita):** **{fmt_dec(hyp.get('same_cat_pct', 88.53), 2)} %** všech hran ({fmt_int(hyp.get('same_cat_edges', 151233))} ze {fmt_int(hyp.get('total_edges', 170823))}) spojuje stránky stejného typu (kategoriální asortativita $r = {fmt_dec(hyp.get('cat_assortativity', 0.8206), 4)}$). Nejsilněji se uvnitř uzavírají vládní instituce ({fmt_dec(hyp.get('gov_internal_pct', 84.3), 1)} %) a politici ({fmt_dec(hyp.get('pol_internal_pct', 76.7), 1)} %).
+- **Propojování uvnitř kategorií (asortativita):** **{fmt_dec(hyp.get('same_cat_pct', 88.53), 2)} %** všech hran ({fmt_int(hyp.get('same_cat_edges', 151233))} ze {fmt_int(hyp.get('total_edges', 170823))}) spojuje stránky stejného typu (kategoriální asortativita $r = {fmt_dec(hyp.get('cat_assortativity', 0.8206), 4)}$). Nejsilněji se uvnitř uzavírají vazby vládních institucí ({fmt_dec(hyp.get('gov_internal_pct', 91.5), 1)} %) a politiků ({fmt_dec(hyp.get('pol_internal_pct', 86.8), 1)} %).
 - **Vztah komunit a kategorií:** Louvain rozdělil síť do {fmt_int(communities['louvain']['count'])} komunit místo pouhých 4 kategorií `page_type` — komunity jdou napříč kategoriemi podle tématu a regionu (např. největší komunita ({cz_nodes(communities['louvain']['max_size'])}) spojuje firmy ({fmt_dec(hyp.get('top1_company_pct', 65.2), 1)} %) s TV pořady ({fmt_dec(hyp.get('top1_tvshow_pct', 33.2), 1)} %), další mísí vládní instituce s politiky téhož státu).
 
 ---
