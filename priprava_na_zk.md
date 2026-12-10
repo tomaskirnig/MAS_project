@@ -1,336 +1,371 @@
-# MAS I — Příprava na zkoušku (Metody analýzy sítí I)
+# MAS I — Zkouškový Sprint (ADHD edice)
 
-> **Začni teď (2 min):** Otevři **Sekci 1**, zakryj si pravý sloupec tabulky složitostí a zkus z hlavy říct složitost testu hrany $u\text{–}v$, smazání vrcholu a paměti pro matici vs. seznam sousedů.
+> ⚡ **Teď hned (60 s):** Přeskoč omáčku, sjeď rovnou na **LEVEL 1**, přečti analogii Excel vs. kontakty a odškrtni první Mini-boss.
+> 🧠 **Pravidlo:** Nečti v kuse. Dej **1 Level → Mini-boss → odškrtni `[x]` → 2 min pauza**. Všechny těžké odvození a obří tabulky jsou schované v `📦 Plný detail` (rozklikni jen když chceš).
 
-## Rychlý studijní plán (cca 105 min celkem)
+## 🗺️ Mapa sprintu (~50 min jádro)
 
-- [ ] **1. Reprezentace grafů + všechny složitosti** (~15 min) → Sekce 1
-- [ ] **2. Lokální a globální vlastnosti sítí + vzorce + proč jsou zajímavé** (~25 min) → Sekce 2
-- [ ] **3. Algoritmy: kroky, složitost, co optimalizují** (~25 min) → Sekce 3
-- [ ] **4. Modely sítí + odolnost sítí** (~20 min) → Sekce 4
-- [ ] **5. Kompaktní tahák všech vzorců** (~5 min) → Sekce 5
-- [ ] **6. Zkouškový dril — 10 otázek bez koukání** (~15 min) → Sekce 6
+- [ ] 🟢 **LEVEL 1 (5 min):** Matice vs. Seznam sousedů + TOP složitosti
+- [ ] 🔵 **LEVEL 2 (10 min):** Super otázka — Lokální vs. Globální vlastnosti
+- [ ] 🟣 **LEVEL 3 (8 min):** Modularita $Q$ + TOP 5 komunitních algoritmů
+- [ ] 🟠 **LEVEL 4 (8 min):** 4 Modely sítí + fázový přechod $G_{n,p}$
+- [ ] 🔴 **LEVEL 5 (5 min):** Odolnost sítí — Chyba vs. Útok vs. Domino
+- [ ] 🟡 **LEVEL 6 (7 min):** Tabulka → Síť (konstrukce) + Sampling
+- [ ] 🏆 **FINAL BOSS (7 min):** 12 vzorců ve 3 blocích + 5 zkouškových kill-shotů
 
 ---
 
-## 1. Reprezentace grafů a složitosti (`pr1`, `pr4`–`pr9`)
+## 🟢 LEVEL 1 (5 min): Matice vs. Seznam sousedů
 
-### Základní kontext (`pr1`)
-- **Vektorová vs. síťová data:** Vektorová = instance nezávislé na sobě; síťová = entity (uzly $n=|V|$) propojené vazbami (hranami $m=|E|$), obojí může mít atributy.
-- **Komplexní síť:** Nepravidelná, dynamická struktura s netriviálními topologickými vlastnostmi (ne mřížka, ne čistě náhodný graf).
-- **4 hlavní typy sítí:** Sociální (přátelství, spolupráce), Informační/znalostní (WWW, citační, sémantické), Technologické/dopravní (Internet, energetika, aerolinie), Biologické (PPI, metabolické, potravní).
-- **Terminologie:** Matematika (*vertices/nodes, edges/arcs*), Informatika (*routers, links*), Fyzika (*sites, bonds*), Sociologie (*actors, ties/relations*).
-- **Preprocessing (`pr2`):** Určit orientovanost → odstranit multihrany a smyčky (*simple graph*) → změřit hustotu (pro husté jsou některé alg. neefektivní) → zkontrolovat souvislost (pracovat s obří komponentou, nebo se všemi?).
+> 🎯 **Co chce u zkoušky:** Srovnat reprezentace grafu, paměť, složitosti operací a výhody/nevýhody.
 
-### 4 reprezentace grafu (`pr1`)
-1. **Matice sousednosti (*Adjacency Matrix* $A$, $n \times n$):**
-   - Neorientovaný: $A_{ij} = 1$ (sousedí), $0$ (jindy). Symetrická.
-   - Orientovaný ($PV$ = počáteční vrchol, $KV$ = koncový vrchol): $A_{ij} = 1$ ($v_i = PV, v_j = KV$), $0$ (jindy).
-   - Odvozené matice: **matice cen** (váhy hran) a **matice vzdáleností** (výstup nejkratších cest, např. Floyd–Warshall).
-2. **Matice incidence (*Incidence Matrix* $B$, $n \times m$):**
-   - Neorientovaný: $B_{ij} = 1$ ($v_i$ inciduje s $h_j$), $0$ (jindy).
-   - Orientovaný: $B_{ij} = 1$ ($v_i = PV$ hrany $h_j$), $-1$ ($v_i = KV$ hrany $h_j$), $0$ (jindy).
-3. **Seznam sousedů (*Adjacency List*):** Pro každý vrchol seznam sousedních vrcholů (příp. s cenou/vahou).
-4. **Seznam hran (*Edge List*):** Výčet dvojic $(v_i, v_j)$ (příp. s cenou).
+### ⚡ Jádro: Excel vs. Kontakty v mobilu
+- **Matice sousednosti** = **obří Excel tabulka $n \times n$**. Víš okamžitě ($O(1)$), jestli se $u$ a $v$ znají, ale pro 1M lidí platíš terabajty prázdných nul ($\Theta(n^2)$).
+- **Seznam sousedů** = **kontakty v mobilu**. U každého člověka máš jen jeho reálné kamarády ($\Theta(n+m)$), ale ověřit jedno konkrétní jméno chvíli trvá ($O(\deg(u))$).
+- **Zbylé 2 jedním dechem:** **Matice incidence** ($n \times m$, hodnoty $\{0,1\}$ / $\{1,-1,0\}$, umí multigrafy a orientaci, ale obří paměť $\Theta(nm)$) · **Seznam hran** ($\Theta(m)$, super na uložení/streamy, pomalý dotaz na sousedy).
 
-### Matice sousednosti vs. Seznam sousedů — přesná tabulka složitostí (`pr1`, Slide 41)
+| TOP 5 operací | Matice sousednosti | Seznam sousedů | Kdo vyhrává? |
+|---|---|---|---|
+| **Paměť (prostor)** | $\Theta(n^2)$ | $\Theta(n + m)$ | 🟢 **Seznam** *(pro řídké)* |
+| **Je $(u)$ spojen s $(v)$?** | $O(1)$ | $O(\deg(u))$ *(setříděný $O(\lg n)$)* | 🟢 **Matice** |
+| **Přidání vrcholu** | $O(n^2)$ *(nový řádek+sloupec)* | $O(1)$ amort. | 🟢 **Seznam** |
+| **Sousedé vrcholu $(v)$** | $O(n)$ *(celý řádek)* | $O(1) + O(\deg(v))$ | 🟢 **Seznam** |
+| **Průchod všech hran** | $O(n^2)$ | $O(n + m)$ | 🟢 **Seznam** |
 
+> 💀 **Chyták:** Reálné sítě jsou téměř vždy **řídké** ($m = O(n)$) → skoro vždy vítězí **Seznam sousedů**! Matice se vyplatí jen pro **husté grafy** ($m = \Theta(n^2)$) nebo maticové výpočty (centrality, mocniny $A$).
+
+<details>
+<summary>📦 Plný detail L1: Celá 11-řádková tabulka (pr1 Slide 41), definice matic, úvodní pojmy a všechny časové složitosti (pr1–pr9)</summary>
+
+#### Přesné definice matic (`pr1`)
+- **Matice sousednosti ($A$, $n\times n$):** Neorientovaný $A_{ij}=1$ (sousedí), $0$ (jindy). Orientovaný ($PV$=počáteční, $KV$=koncový vrchol): $A_{ij}=1$ ($v_i=PV, v_j=KV$), $0$ (jindy). Odvozené: **matice cen** a **matice vzdáleností** (výstup Floyd–Warshalla).
+- **Matice incidence ($B$, $n\times m$):** Neorientovaný $B_{ij}=1$ ($v_i$ inciduje s $h_j$), $0$ (jindy). Orientovaný: $1$ ($v_i=PV$), $-1$ ($v_i=KV$), $0$ (jindy).
+
+#### Kompletní tabulka z `pr1` (Slide 41)
 | Operace | Adjacency Matrix | Adjacency List (seznam) |
 |---|---|---|
-| **Přidání vrcholu** | $O(n^2)$ *(nový řádek + sloupec)* | $O(1)$ amort. *(přidám prázdný seznam)* |
-| **Smazání vrcholu** | $O(n^2)$ *(nová matice)* | $O(\deg(v))$ až $O(n)$ |
-| **Přidání hrany** | $O(1)$ | $O(1)$ amort. *(vložit do $(u)$; u neor. i do $(v)$)* |
-| **Smazání hrany** | $O(1)$ | $O(\deg(u))$ *(najít a vyhodit prvek)* |
-| **Je $(u)$ spojen s $(v)$?** | $O(1)$ | $O(\deg(u))$ *(setříděný seznam $\to O(\lg n)$ dle `pr9`)* |
-| **Seznam sousedů vrcholu $(v)$** | $O(n)$ *(projít celý řádek)* | $O(1)$ ukazatel + $O(\deg(v))$ iterace |
-| **Stupeň $\deg(v)$** | $O(n)$ *(spočítat jedničky v řádku)* | $O(1)$ *(pokud držím délku)*, jinak $O(\deg(v))$ |
-| **Iterace přes všechny hrany** | $O(n^2)$ *(projdu celou matici)* | $O(n + m)$ |
-| **Vyhledání libovolné hrany** | $O(n^2)$ | $O(n + m)$ |
-| **Inicializace ($n$ vrcholů)** | $O(n^2)$ | $O(n)$ |
-| **Prostor (paměť)** | $\Theta(n^2)$ | $\Theta(n + m)$ |
+| Přidání vrcholu | $O(n^2)$ *(nový řádek+sloupec)* | $O(1)$ amort. *(přidám prázdný seznam)* |
+| Smazání vrcholu | $O(n^2)$ *(nová matice)* | $O(\deg(v))$ až $O(n)$ |
+| Přidání hrany | $O(1)$ | $O(1)$ amort. *(do $(u)$; u neor. i do $(v)$)* |
+| Smazání hrany | $O(1)$ | $O(\deg(u))$ *(najít a vyhodit)* |
+| Je $(u)$ spojen s $(v)$? | $O(1)$ | $O(\deg(u))$ *(setříděný $O(\lg n)$ dle `pr9`)* |
+| Seznam sousedů $(v)$ | $O(n)$ *(celý řádek)* | $O(1)$ ukazatel + $O(\deg(v))$ iterace |
+| Stupeň $\deg(v)$ | $O(n)$ *(jedničky v řádku)* | $O(1)$ *(pokud držím délku)*, jinak $O(\deg(v))$ |
+| Iterace přes všechny hrany | $O(n^2)$ | $O(n + m)$ |
+| Vyhledání libovolné hrany | $O(n^2)$ | $O(n + m)$ |
+| Inicializace ($n$ vrcholů) | $O(n^2)$ | $O(n)$ |
+| Prostor (paměť) | $\Theta(n^2)$ | $\Theta(n + m)$ |
 
-### Výhody a nevýhody reprezentací
-- **Matice sousednosti:** `+` test existence hrany, přidání/smazání hrany v $O(1)$, přímé maticové výpočty (centrality, mocniny $A$); `−` paměť $\Theta(n^2)$ zabíjí velké řídké sítě, změna $n$ stojí $O(n^2)$, pomalý průchod sousedů $O(n)$.
-- **Seznam sousedů:** `+` paměť $\Theta(n+m)$ ideální pro řídké reálné sítě ($m = O(n)$), rychlá iterace přes sousedy i všechny hrany $O(n+m)$; `−` test hrany trvá $O(\deg(u))$ (nebo $O(\lg n)$ při setřídění).
-- **Matice incidence (`pr1`):** `+` přirozeně reprezentuje multigrafy a orientaci; `−` paměť $\Theta(n \cdot m)$ obrovská pro velké sítě.
-- **Seznam hran (`pr1`):** `+` nejúspornější pro uložení / streamy dat $\Theta(m)$; `−` pomalé dotazy na sousedy i stupeň $O(m)$.
+#### Úvodní pojmy (`pr1`, `pr2`)
+- **Vektorová vs. síťová data:** Vektorová = nezávislé instance (tabulka); síťová = uzly ($n=\lvert V\rvert$) propojené hranami ($m=\lvert E\rvert$), obojí s atributy.
+- **Komplexní síť:** Nepravidelná, dynamická, s netriviální topologií (ne mřížka, ne čistě náhodný graf).
+- **4 typy sítí:** Sociální (přátelství, spolupráce), Informační/znalostní (WWW, citační, sémantické), Technologické/dopravní (Internet, energetika, aerolinie), Biologické (PPI, metabolické, potravní).
+- **Terminologie:** Matematika (*vertices/nodes, edges/arcs*), CS (*routers, links*), Fyzika (*sites, bonds*), Sociologie (*actors, ties/relations*).
+- **Preprocessing:** Určit orientovanost → odstranit smyčky a multihrany (*simple graph*) → hustota (husté grafy zpomalují alg.) → souvislost (obří komponenta vs. všechny).
 
-### Souhrn složitostí algoritmů z celého semestru (`pr2`–`pr9`)
-
-| Úloha / Algoritmus | Časová složitost | Přednáška / poznámka |
+#### Přehled časových složitostí z přednášek (`pr2`–`pr9`)
+| Úloha / Algoritmus | Složitost | Zdroj |
 |---|---|---|
-| **Výpočet centralit (best)** | $O(mn)$ | `pr9` (přes nejkratší cesty) |
-| **Floyd–Warshall** | $O(n^3)$ | `pr1`, `pr2` (trojitý cyklus $k, i, j$) |
-| **BFS (komponenty / sampling)** | $O(n + m)$ / $O(n')$ | `pr3`, `pr9` (lineární k velikosti vzorku) |
-| **Počítání trojúhelníků** | $O(m^{1.41})$ | `pr9` |
-| **Počítání graphletů velikosti $k$** | $O(n^k)$ | `pr9` |
-| **Eigenvector / PageRank / spektrální dekompozice** | $O(n^3)$ | `pr9` (vlastní vektory/čísla) |
-| **Nalezení kliky velikosti $k$** | $O(n^k k^2)$ | `pr4` (pro řídké grafy) |
-| **Všechny maximální / největší klika (Bron–Kerbosch s pivotováním)** | $O(3^{n/3})$ | `pr4` |
-| **Girvan–Newman (betweenness clustering)** | $O(n^3)$ na krok (až $m\times$) / celkem $O(m^2 n)$ | `pr4`, `pr9` (jen pro stovky uzlů) |
-| **Louvain method** | $O(n \log n)$ | `pr5` |
-| **Konstrukce sítě z vektorových dat** | min $O(n^2)$, vysoká dimenze $O(n^3)$ | `pr6` |
-| **Generování náhodného grafu $G_{n,p}$** | $\Theta(n^2)$ | `pr7` (přes $\binom{n}{2}$ dvojic) |
-| **Simulace BA modelu (pole výskytů)** | $O(n)$ | `pr8` |
+| Výpočet centralit (best) | $O(mn)$ | `pr9` |
+| Floyd–Warshall | $O(n^3)$ | `pr1`, `pr2` |
+| BFS (komponenty / sampling) | $O(n+m)$ / $O(n')$ | `pr3`, `pr9` |
+| Počítání trojúhelníků | $O(m^{1.41})$ | `pr9` |
+| Počítání graphletů velikosti $k$ | $O(n^k)$ | `pr9` |
+| Eigenvector / PageRank / spektrální dekompozice | $O(n^3)$ | `pr9` |
+| Nalezení kliky velikosti $k$ | $O(n^k k^2)$ | `pr4` |
+| Maximální kliky (Bron–Kerbosch s pivotováním) | $O(3^{n/3})$ | `pr4` |
+| Girvan–Newman | $O(n^3)$ na krok (až $m\times$) / $O(m^2 n)$ | `pr4`, `pr9` |
+| Louvain | $O(n \log n)$ | `pr5` |
+| Konstrukce sítě z dat | min $O(n^2)$, vysoká dimenze $O(n^3)$ | `pr6` |
+| Generování $G_{n,p}$ | $\Theta(n^2)$ | `pr7` |
+| Simulace BA modelu (pole výskytů) | $O(n)$ | `pr8` |
+
+</details>
+
+### 🎮 Mini-boss L1 (30 s — odpověz z hlavy!)
+1. Máme sociální síť: 1 milion lidí, průměrně 50 přátel. Matice nebo seznam? Proč?
+   <details><summary>✅ Odpověď</summary><b>Seznam sousedů</b> ($\Theta(n+m)$). Síť je řídká ($m \approx 2{,}5 \cdot 10^7 \ll 10^{12}$), matice by potřebovala $\Theta(n^2) = 10^{12}$ políček.</details>
+2. Jaká je časová složitost zjištění „je $u$ spojen s $v$?“ v matici vs. v seznamu sousedů?
+   <details><summary>✅ Odpověď</summary>Matice: $O(1)$. Seznam: $O(\deg(u))$ (nebo $O(\lg n)$ při setříděném seznamu).</details>
+3. Jakou složitost má přidání vrcholu v matici vs. v seznamu?
+   <details><summary>✅ Odpověď</summary>Matice: $O(n^2)$ (nový řádek + sloupec). Seznam: $O(1)$ amortizovaně.</details>
+
+- [ ] **Level 1 splněn!** *(Dej si 1 min pauzu a skoč na Level 2)*
 
 ---
 
-## 2. Super otázka: Vlastnosti sítí (lokální vs. globální), vzorce a proč jsou zajímavé (`pr2`–`pr4`, `pr9`–`pr10`)
+## 🔵 LEVEL 2 (10 min): Super otázka — Lokální vs. Globální vlastnosti
 
-> **Strukturální vs. dynamická důležitost (`pr2`):** Strukturální = pozice v topologii; dynamická = změna uzlu $u$ vyvolá změnu u mnoha dalších (vliv, šíření nemocí). **Centrality nejsou metriky** (porušují symetrii / trojúhelníkovou nerovnost v orient. grafech) a **obecně spolu nekorelují**.
+> 🎯 **Co chce u zkoušky:** Jaké vlastnosti (lokální i globální) zkoumáme, jak (vzorec) a proč jsou zajímavé.
 
-### A. Lokální vlastnosti (popisují jednotlivý uzel nebo dvojici uzlů)
+### Kolo 2A — LOKÁLNÍ (co vidí JEDEN uzel)
+1. 👑 **Stupeň (*Degree*):** $d_i = \sum_j A_{ij}$ *(orient.: in/out)* → kolik máš přímých sousedů = lokální vliv / hub.
+2. 📢 **Closeness (*blízkost*):** $C_i = \frac{1}{l_i} = \frac{n}{\sum_j d_{ij}}$ *(kde $l_i = \frac{1}{n}\sum_j d_{ij}$)* → **jak rychle od tebe letí drb** ke všem ostatním. Záplata pro nesouvislé grafy = **Harmonic** $C_i' = \frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ ($d_{ij}=\infty \Rightarrow 0$).
+3. 🌉 **Betweenness (*most*):** $x_i = \sum_{st}\frac{n_{st}^i}{g_{st}}$ *(norm. $\frac{1}{n^2}\dots$)* → kolik nejkratších cest jde přes tebe. **Jsi úzké hrdlo / most mezi partami.** Velký rozptyl ($\max/\min \cong \frac{1}{2}n$) = stabilní žebříček lídrů.
+4. 🔺 **Lokální shlukování (CC):** $C(v_i) = \frac{2m_i}{n_i(n_i-1)}$ → **znají se tvoji kámoši mezi sebou?** (hustota trojúhelníků kolem uzlu).
+5. 👯 **Podobnost & Reciprocita:** Kosinová $\sigma_{ij} = \frac{n_{ij}}{\sqrt{d_i d_j}}$ (sdílíme kámoše), Reciprocita $r_i = \frac{1}{d_i}\sum_j A_{ij}A_{ji}$ (obousměrné followy = *co-links*). *(+ Excentricita $e(v_i)=\max_j d(v_i,v_j)$, Eigenvector/Katz = záleží na prestiži sousedů).*
 
-| Vlastnost | Přesný vzorec | Proč je zajímavá / co odhalí |
-|---|---|---|
-| **Stupeň / Degree centrality** | $d_i = \sum_j A_{ij}$ *(orient.: in-degree, out-degree)* | Lokální konektivita/vliv (sociální síť = vlivný člověk; citační = in-degree = vliv publikace). |
-| **Excentricita & Eccentricity c.** | $e(v_i) = \max_j \{d(v_i, v_j)\}$, $c(v_i) = \frac{1}{e(v_i)}$ | Nejhorší dostupnost z uzlu. Pokud $e(v_i) = d(G)$ (průměru), je to **outlier**. Málo se používá. |
-| **Průměrná vzdálenost uzlu** | $l_i = \frac{1}{n} \sum_j d_{ij}$ | Jak blízko má uzel $i$ k ostatním (malá hodnota = rychlý přístup k informacím). Inverzní vůči ostatním centralitám. |
-| **Closeness centrality** | $C_i = \frac{1}{l_i} = \frac{n}{\sum_j d_{ij}}$ | Rychlost šíření/ovlivnění ze strany uzlu $i$ (převrácená hodnota $l_i$, aby větší = centrálnější). |
-| **Harmonic closeness** | $C_i' = \frac{1}{n - 1} \sum_{j (\neq i)} \frac{1}{d_{ij}}$ *($d_{ij}=\infty \Rightarrow 0$)* | Řeší nesouvislé sítě; přirozeně dává větší váhu blízkým uzlům. V praxi málo užívaná. |
-| **Betweenness centrality** | $x_i = \sum_{st} \frac{n_{st}^i}{g_{st}}$ *(jediná cesta: $\sum_{st} n_{st}^i$)*<br>Norm.: $x_i = \frac{1}{n^2} \sum_{st} \frac{n_{st}^i}{g_{st}}$ | Měří roli **mostu / úzkého hrdla** (podíl nejkratších cest $s\to t$ přes $i$). Min v souvislém grafu $2n-1$, max ve hvězdě $n^2-n+1$. Velký poměr $\max/\min \cong \frac{1}{2}n \Rightarrow$ stabilní žebříček lídrů. |
-| **Eigenvector & Katz c.** | *(na slidech bez vzorce — vizuální srovnání `pr2`)* | Důležitost roste s důležitostí sousedů (založené na stupních). Eigenvector koncentruje váhu v nejhustším shluku, Katz ji plynuleji šíří. |
-| **Lokální shlukovací koef. (CC)** | $C(v_i) = \frac{m_i}{\binom{n_i}{2}} = \frac{2 m_i}{n_i(n_i - 1)}$ | Hustota trojúhelníků kolem $v_i$ ($n_i$ = počet sousedů, $m_i$ = počet hran mezi nimi). Ukazuje uzavřenost okolí (*"přítel mého přítele je můj přítel"*). |
-| **Lokální reciprocita** | $r_i = \frac{1}{d_i} \sum_j A_{ij} A_{ji}$ | Podíl obousměrných vazeb (*co-links*) v orient. grafu (cykly délky 2). |
-| **Strukturální podobnost** | Spol. sousedé: $n_{ij} = \sum_k A_{ik} A_{kj}$<br>Kosinová: $\sigma_{ij} = \frac{n_{ij}}{\sqrt{d_i d_j}} = \frac{\sum_k A_{ik}A_{kj}}{\sqrt{d_i d_j}}$ | *Structural equivalence* = dva uzly sdílejí stejné sousedy (kosinová odvozena přes $A_{ik}^2=A_{ik}$). Další: Jaccard, Pearson, Spearman. Vstup pro aglomerativní shlukování. |
+### Kolo 2B — GLOBÁLNÍ (pohled z dronu na CELOU síť)
+1. 🕸️ **Hustota & Prům. stupeň:** $H = \frac{2m}{n(n-1)} \in [0,1]$, $\langle d \rangle = \frac{2m}{n}$ → odliší řídkou síť ($m=O(n)$) od husté ($m=\Theta(n^2)$).
+2. 📏 **Průměr $D$ vs. Prům. vzdálenost $\mu_L$:** $d(G)=\max_i e(v_i)$ vs. $\mu_L=\frac{2}{n(n-1)}\sum_{i<j} d(v_i,v_j)$ → testuje **malý svět** ($L \approx \frac{\log n}{\log\langle d\rangle}$).
+3. 🔺 **$C^{(1)}$ vs. $C^{(2)}$:** $C^{(2)} = \frac{1}{n}\sum_i C_i$ (průměr uzlů — **tahají nahoru malí uzly**) vs. Tranzitivita $C^{(1)} = \frac{3\cdot\#\text{trojúhelníků}}{\#\text{spojených trojic}}$ (**tahají dolů huby**).
+4. 🏝️ **Souvislost & Distribuce stupňů:** Existuje **obří komponenta** (*Giant Component*, blokově diagonální $A$); distribuce $f(k)=N_k/n$ odhalí, jestli jsou v síti **huby** (mocninná) nebo jsou si uzly rovny (Poisson).
+5. 🤝 **Asortativita $r$ & Substruktury:** *Vrána k vráně* ($r>0$: sociální sítě = jádro+periferie) vs. *protiklady* ($r<0$: Internet, biologie = hvězdy). **Graphlets** = všechny souvislé podgrafy vel. $k$ (otisk sítě), **Motifs** = podgrafy výrazně častější než náhodou.
 
-> **Chyták — 2 problémy Closeness centrality (`pr2`):**
-> 1. **Malý rozptyl hodnot:** $l_i$ roste jen jako $\log n$ → poměr $\max/\min$ je malý (např. IMDB $3{,}6$ vs. BC $1000$) → hodnoty si jsou blízké a malá změna sítě rozhází pořadí.
-> 2. **Nesouvislé sítě:** $d_{ij}=\infty \Rightarrow C_i=0$. Omezení na jednotlivé komponenty dá uzlům v malých komponentách nesmyslně vyšší $C_i$ než ve velké komponentě → řešení = **Harmonic closeness**.
+> 💀 **3 smrtící chytáky L2:**
+> 1. **Průměr sítě (*diameter*)** = **MAX**, NIKOLIV aritmetický průměr!
+> 2. **Closeness má 2 problémy:** (a) v malém světě jsou si hodnoty $l_i \sim \log n$ moc blízko (malý poměr $\max/\min$, např. IMDB $3{,}6$ vs. BC $1000$) → nestabilní pořadí; (b) v nesouvislé síti je $d_{ij}=\infty \Rightarrow C_i=0$ (a dělení na komponenty uměle zvýhodní malé komponenty) → řešení = **Harmonic closeness**.
+> 3. **Centrality nejsou metriky** (porušují symetrii/trojúhelníkovou nerovnost) a **obecně spolu nekorelují** (most mezi dvěma klikami má stupeň jen 2, ale obří Betweenness!).
 
-### B. Globální vlastnosti (popisují celou síť)
+<details>
+<summary>📦 Plný detail L2: Všechny přesné vzorce (Excentricita, BC meze, Kosinová odvození, Globální reciprocita, celá Asortativita)</summary>
 
-| Vlastnost | Přesný vzorec | Proč je zajímavá / co odhalí |
-|---|---|---|
-| **Hustota ($H$)** | $H = \frac{m}{\frac{1}{2} n(n - 1)} \in [0, 1]$ | Řídká ($m=O(n)$) vs. hustá ($m=\Theta(n^2)$). Reálné sítě jsou řídké ($m \ll m_{\max}$); pro husté selhávají některé komunitní algoritmy. |
-| **Průměrný stupeň** | $\langle d \rangle = \mu_d = \frac{2m}{n} = \frac{\sum_i d_i}{n}$ | Základní hustota propojení na uzel; určuje perkolační přechody v $G_{n,p}$. |
-| **Distribuce stupňů** | $f(k) = P(X=k) = \frac{N_k}{n}$ | Odliší náhodnou síť (Poisson, uzly kolem průměru) od bezškálové (mocninný zákon $p(d)\approx d^{-\alpha}$, přítomnost hubů). |
-| **Souvislost & komponenty** | Blokově diagonální matice $A$ (`pr3`) | Reálné sítě bývají nesouvislé s jednou **obří komponentou** (*giant component*, $\Theta(n)$). Určuje dosažitelnost a výběr podgrafu k analýze. |
-| **Průměr sítě (*diameter*)** | $d(G) = \max_i \{e(v_i)\} = \max_{i,j} \{d(v_i, v_j)\}$ | Nejdelší nejkratší cesta v grafu (horní mez vzdáleností). |
-| **Průměrná vzdálenost** | $\mu_L = \frac{2}{n(n-1)} \sum_i \sum_{j > i} d(v_i, v_j)$ | Testuje **fenomén malého světa**: $L \approx \frac{\log n}{\log \langle d \rangle} \ll n$. |
-| **Globální shlukování** | $C^{(2)} = \frac{1}{n} \sum_i C_i$<br>$C^{(1)} = \frac{3 \times \#\text{trojúhelníků}}{\#\text{spojených trojic}}$ | Reálné sítě mají vysoké shlukování oproti $G_{n,p}$. **$C^{(2)}$** dává vyšší váhu uzlům s **nízkým stupněm**, **$C^{(1)}$** (tranzitivita) dává vyšší váhu uzlům s **vysokým stupněm**. |
-| **Globální reciprocita** | $r = \frac{1}{m} \sum_{ij} A_{ij} A_{ji}$ | Míra vzájemného propojení v celé orientované síti (např. co-links na webu). |
-| **Modularita ($Q$)** | $Q = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \frac{k_i k_j}{2m}\right) \delta(c_i, c_j) \in [-0.5, 1)$ | Kvalita rozdělení do komunit (nebo shody kategoriálních atributů). Viz detailní vysvětlení níže. |
-| **Asortativita ($r$)** | Kategoriální: $\frac{Q}{Q_{\max}}$<br>Spojitá / Stupně: viz blok níže | *Homofilie* ($r>0$: podobné s podobným, sociální sítě mají jádro–periferii) vs. *Heterofilie* ($r<0$: Internet, biologické sítě mají hvězdicovou strukturu). |
-| **Lokální substruktury** | **Graphlets** (všechny souvislé podgrafy velikosti $k$)<br>**Motifs** (častější než v náhodné síti) | **Graphlets** tvoří otisk (*fingerprint*) sítě (detekce anomálií, rozlišení domén); **Motifs** odhalují funkční stavební bloky nad rámec náhody. |
+- **Excentricita & Eccentricity centrality (`pr2`):** $e(v_i) = \max_j \{d(v_i, v_j)\}$, $c(v_i) = \frac{1}{e(v_i)}$. Pokud $e(v_i) = d(G)$, je $v_i$ *outlier*.
+- **Betweenness meze (`pr2`):** Jediná cesta: $x_i = \sum_{st} n_{st}^i$. Více cest: $x_i = \sum_{st} \frac{n_{st}^i}{g_{st}}$, normalizovaná $x_i = \frac{1}{n^2}\sum_{st} \frac{n_{st}^i}{g_{st}}$. Min v souvislém grafu $= 2n-1$, max ve hvězdě $= n^2-n+1$.
+- **Strukturální vs. dynamická důležitost (`pr2`):** Strukturální = pozice v grafu; dynamická = změna uzlu $u$ mění mnoho dalších (šíření nemocí). Eigenvector/Katz na slidech pouze vizuálně (`pr2` Slide 31: Eigenvector = silná koncentrace v nejhustším shluku, Katz = plynulejší šíření).
+- **Kosinová podobnost (`pr3`):** Počet společných sousedů $n_{ij} = \sum_k A_{ik}A_{kj}$. Protože $A_{ik}\in\{0,1\}$, platí $A_{ik}^2=A_{ik}$, tedy $\sum_k A_{ik}^2 = d_i$ a $\sigma_{ij} = \frac{\sum_k A_{ik}A_{kj}}{\sqrt{d_i d_j}} = \frac{n_{ij}}{\sqrt{d_i d_j}}$. Další míry: Jaccard, Pearson, Spearman.
+- **Globální reciprocita (`pr3`):** $r = \frac{1}{m}\sum_{ij} A_{ij}A_{ji}$.
+- **Asortativita (`pr10`):**
+  - **Kategoriální ($c_i \in \{1,\dots,n_c\}$):**
+    $$Q_{\max} = \frac{1}{2m}\left(2m - \sum_{ij}\frac{k_i k_j}{2m}\delta(c_i,c_j)\right), \qquad \frac{Q}{Q_{\max}} = \frac{\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)\delta(c_i,c_j)}{2m-\sum_{ij}\frac{k_i k_j}{2m}\delta(c_i,c_j)}$$
+  - **Spojité atributy ($x_i$):** $\mu = \frac{1}{2m}\sum_i k_i x_i$, $\operatorname{cov}(x_i,x_j) = \frac{1}{2m}\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j$,
+    $$r = \frac{\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}{\sum_{ij}\left(k_i\delta_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}$$
+  - **Korelace stupňů ($x_i = k_i$):** Dosazení $k_i, k_j$ za $x_i, x_j$. Dle tabulky Newman 2003 (`pr10` Slide 29): sociální sítě mají $r > 0$, technologické a biologické $r < 0$.
 
-> **Chyták v češtině:** **Průměr sítě (*diameter*, $D$)** = **MAX** (nejdelší z nejkratších cest). **Průměrná vzdálenost ($\mu_L, L$)** = **PRŮMĚR** všech dvojic!
+</details>
 
-### Modularita $Q$ — jednoduše i přesně (`pr4`, `pr10`)
-- **Jednoduché vysvětlení:**
-  $$Q = (\text{podíl hran uvnitř komunit}) - (\text{očekávaný podíl hran uvnitř komunit v náhodné síti se stejnými stupni})$$
-- **Odvození krok za krokem:**
-  1. Počet hran uvnitř komunit: $\frac{1}{2}\sum_{ij} A_{ij}\delta(c_i,c_j)$ (Kroneckerovo $\delta(c_i,c_j)=1$ pro $c_i=c_j$, jinak $0$; $\frac{1}{2}$ protože v neorient. grafu každou hranu počítáme dvakrát).
-  2. Náhodný graf se stejnými stupni má $2m$ konců hran (*stubs*). Uzel $i$ má $k_i$ hran, šance že druhý konec padne na jeden z $k_j$ konců uzlu $j$ je $\frac{k_j}{2m}$ → očekávaný počet hran mezi $i,j$ je $\frac{k_i k_j}{2m}$.
-  3. Odečteme skutečné minus očekávané a vydělíme $m$ (podíl hran):
-     $$Q = \frac{1}{2m}\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right)\delta(c_i, c_j)$$
-- **Hodnoty a pasti:**
-  - $Q \in [-0.5, 1)$; vše v 1 komunitě $\Rightarrow \delta=1 \Rightarrow Q = 0$; $Q < 0$ = méně vnitřních hran než náhodně (např. každý uzel sám).
-  - **Nesrovnávat sítě různé velikosti:** max $Q$ roste s velikostí sítě a počtem dobře oddělených komunit.
-  - **Resolution limit problem:** maximalizace $Q$ někdy rozbíjí velké komunity, jindy slévá malé komunity pod práh (závislý na $m$ a propojenosti) do větších.
+### 🎮 Mini-boss L2 (30 s — odpověz z hlavy!)
+1. Uzel má stupeň 2, ale spojuje dvě velké oddělené kliky. Kterou centralitu bude mít obří a kterou malou?
+   <details><summary>✅ Odpověď</summary>Obří <b>Betweenness</b> (most pro všechny cesty mezi klikami), ale malý <b>Degree</b> (jen 2 sousedé).</details>
+2. Proč u téže sítě vyjde globální $C^{(2)}$ jinak než tranzitivita $C^{(1)}$?
+   <details><summary>✅ Odpověď</summary>$C^{(2)} = \frac{1}{n}\sum C_i$ váží každý uzel stejně (tahají to malé uzly s vysokým CC), kdežto $C^{(1)} = \frac{3\cdot\#\Delta}{\#\text{trojic}}$ dává větší váhu hubům (mají hodně otevřených trojic).</details>
+3. Jaké 2 problémy má Closeness centrality a jak je řeší Harmonic Closeness?
+   <details><summary>✅ Odpověď</summary>(1) Úzký rozptyl ($\sim\log n$, nestabilní žebříček), (2) nesouvislé grafy ($d=\infty \Rightarrow C_i=0$). Harmonic $\frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ dává pro $d_{ij}=\infty$ nulu.</details>
 
-### Asortativita (*Assortative Mixing*, `pr10`)
-1. **Kategoriální (diskrétní) atributy ($c_i \in \{1,\dots,n_c\}$):**
-   - Modularita $Q$ nedosáhne $1$ ani když jsou všechny vrcholy stejného typu → normalizace přes $Q_{\max}$ (případ $\delta(c_i,c_j)=1$ pro všechny hrany $A_{ij}=1$):
-     $$Q_{\max} = \frac{1}{2m}\left(2m - \sum_{ij}\frac{k_i k_j}{2m}\delta(c_i, c_j)\right), \qquad \frac{Q}{Q_{\max}} = \frac{\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right)\delta(c_i, c_j)}{2m - \sum_{ij}\frac{k_i k_j}{2m}\delta(c_i, c_j)}$$
-2. **Spojité atributy ($x_i$):**
-   - Vážený průměr přes hrany: $\mu = \frac{1}{2m}\sum_i k_i x_i$.
-   - Kovariance: $\operatorname{cov}(x_i, x_j) = \frac{1}{2m}\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right) x_i x_j$ *(stejná struktura jako $Q$!)*.
-   - Normalizovaný koeficient $r$ (varianta Pearsona):
-     $$r = \frac{\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right) x_i x_j}{\sum_{ij}\left(k_i \delta_{ij} - \frac{k_i k_j}{2m}\right) x_i x_j}$$
-3. **Korelace stupňů ($x_i = k_i$):**
-   - Dosadíme $k_i, k_j$ místo $x_i, x_j$:
-     $$\operatorname{cov}(k_i, k_j) = \frac{1}{2m}\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right) k_i k_j, \qquad r = \frac{\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right) k_i k_j}{\sum_{ij}\left(k_i \delta_{ij} - \frac{k_i k_j}{2m}\right) k_i k_j}$$
-   - **Závěr z tabulky (`pr10`, M. Newman 2003):** Sociální sítě téměř vždy asortativní ($r > 0$), technologické a biologické sítě disasortativní ($r < 0$).
+- [ ] **Level 2 splněn!** *(Dej si 2 min pauzu a skoč na Level 3)*
 
 ---
 
-## 3. Algoritmy: kroky, složitost, co optimalizují/hledají
+## 🟣 LEVEL 3 (8 min): Modularita $Q$ + Komunitní algoritmy
 
-### 3.1 Cesty a souvislost (`pr2`, `pr3`)
-1. **Floyd–Warshall (`pr2`):**
-   - **Co hledá:** Nejkratší cesty mezi všemi dvojicemi vrcholů (převádí matici cen na matici vzdáleností) + detekuje záporný cyklus.
-   - **Princip:** Trojúhelníková nerovnost $c_{ij} \le c_{ik} + c_{kj}$, relaxace při $c_{ij} > c_{ik} + c_{kj}$.
-   - **Kroky:** Pro $k=1\dots n$: pro $i=1\dots n$: pro $j=1\dots n$: když $c_{ij} > c_{ik} + c_{kj}$, nastav $c_{ij} := c_{ik} + c_{kj}$.
-   - **Složitost:** $O(n^3)$.
-2. **Komponenty souvislosti přes BFS (`pr3`):**
-   - **Co hledá:** Všechny souvislé komponenty grafu.
-   - **Kroky:** (1) Z náhodného uzlu $i$ spusť BFS a označ dosažené uzly $n=1$. (2) Pokud označeno všech $N$ uzlů → souvislý, konec; jinak krok 3. (3) Zvyš $n \to n+1$, vyber neoznačený uzel $j$, spusť BFS a označ dosažené uzly štítkem $n$, vrať se na krok 2.
-   - **Složitost:** $O(n+m)$.
+> 🎯 **Co chce u zkoušky:** Modularita jednoduše + vzorec + chytáky; u algoritmů kroky, co optimalizují a složitost.
 
-### 3.2 Detekce komunit (`pr3`–`pr5`)
-- **Rozdělení metod:** Shora dolů (divizivní — hledají slabá místa/řezy) vs. Zdola nahoru (aglomerativní — z $K_2$ na větší celky); nepřekrývající se vs. překrývající se. Snadná jen pro **řídké grafy** ($m = O(n)$).
-- **Kombinatorická náročnost (`pr4`):** Přesné dělení je **NP-těžké**. Bi-partition: $\frac{n!}{n_1! n_2!}$; do $k$ tříd: Stirlingova čísla 2. druhu $S(n,k) = \frac{1}{k!}\sum_{j=0}^k (-1)^j \binom{k}{j}(k-j)^n$; všech rozkladů: Bellovo číslo $B_n = \sum_{k=1}^n S(n,k)$.
+### ⚡ Modularita $Q$ za 15 sekund (`pr4`)
+- **Slovně:** $Q = (\text{podíl hran uvnitř komunit}) - (\text{kolik by jich tam padlo náhodou při stejných stupních})$
+- **Vzorec:**
+  $$Q = \frac{1}{2m}\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right)\delta(c_i, c_j) \in [-0.5, 1)$$
+- **Škála:** $Q = 0$ (vše v 1 komunitě) · $Q > 0$ (víc vnitřních hran než náhodně = dobré komunity) · $Q < 0$ (horší než náhoda).
 
-| Algoritmus | Co hledá / optimalizuje | Jednotlivé kroky | Složitost | Omezení / poznámka |
+> 💀 **2 pasti modularity:** (1) **Resolution limit** — maximalizace $Q$ někdy slévá malé komunity pod práh do větších (nebo trhá velké). (2) **Nesrovnávej $Q$** mezi různě velkými sítěmi (max $Q$ roste s velikostí sítě a počtem komunit).
+
+### TOP 5 komunitních algoritmů (`pr3`–`pr5`)
+
+| Algoritmus | Co optimalizuje / hledá | Kroky (v kostce) | Složitost |
+|---|---|---|---|
+| **Louvain** 🏆 (`pr5`) | **Maximalizuje modularitu $Q$** (hladově) | **Fáze I:** přesouvej uzly k sousedům pro max $\Delta Q$ → **Fáze II:** sbal komunity do superuzlů (vážené smyčky+hrany) → opakuj | **$O(n \log n)$** |
+| **Girvan–Newman** ✂️ (`pr4`) | **Divizivní:** maže hrany s max **edge betweenness**; řez dle max $Q$ | Spočítej $C_B(e)$ všech hran → odstřihni nejvyšší → **přepočti $C_B(e)$** → opakuj | **$O(n^3)$/krok** *(až $m\times$; celkem $O(m^2 n)$ — jen stovky uzlů)* |
+| **CPM** 🔺 (`pr4`) | **Překrývající se** $k$-clique komunity ($k-1$ sdílených uzlů) | Najdi max kliky (Bron–Kerbosch) → *overlap matrix* → prahuj ($\text{diag}\ge k$, $\text{mimo}\ge k-1$) → komponenty | **$O(3^{n/3})$** *(klika $k$: $O(n^k k^2)$)* |
+| **Kernighan–Lin** ⚖️ (`pr4`) | **Min řez** pro 2 skupiny **pevné velikosti** | Prohazuj páry $(a,b)$ s max ziskem $g_{ab}=D_a+D_b-2c_{ab}$ (každý uzel 1× za průchod) → vrať se do nejlepšího mezistavu → opakuj | Heuristika *(nevhodné pro nestejné komunity)* |
+| **Walktrap & Zaiane** 🚶 (`pr5`) | **Walktrap:** náhodné procházky + $Q$<br>**Zaiane:** ostrost hranice $R$ | **Walktrap:** opilec uvízne v partě → slučuj nejbližší komunity.<br>**Zaiane:** od 1 seedu přidávej uzly z pláště $S$, dokud roste $R = \frac{B_{in\_edge}}{B_{out\_edge}+B_{in\_edge}}$ | Walktrap poly / Zaiane lokální |
+
+<details>
+<summary>📦 Plný detail L3: Odvození Q, 4 vzorce řezů, Max-Flow, Kernighan–Lin aktualizace D, Hierarchické shlukování, NP-těžkost (Stirling/Bell), Floyd–Warshall & BFS</summary>
+
+- **Odvození modularity (`pr4`):** Skutečné vnitřní hrany $=\frac{1}{2}\sum_{ij}A_{ij}\delta(c_i,c_j)$. V náhodné síti s $2m$ konci hran (*stubs*) je šance napojení $i\to j$ rovna $\frac{k_j}{2m}$, krát $k_i$ hran uzlu $i \Rightarrow$ očekávaně $\frac{k_i k_j}{2m}$. Odečteme a vydělíme $m$.
+- **NP-těžkost dělení (`pr4`):** Bi-partition: $\frac{n!}{n_1!n_2!}$. Do $k$ tříd: Stirlingova čísla 2. druhu $S(n,k)=\frac{1}{k!}\sum_{j=0}^k (-1)^j \binom{k}{j}(k-j)^n$. Všechny rozklady: Bellovo číslo $B_n=\sum_{k=1}^n S(n,k)$.
+- **4 vzorce řezů (`pr4` Slide 16):**
+  - Graph cut: $\text{cut}(V_1,V_2)=\sum_{i\in V_1, j\in V_2} e_{ij}$ *(min-cut $\min_U E(U,V-U)$ — bez normalizace odřezává 1 uzel!)*
+  - Ratio cut: $\frac{\text{cut}}{\|V_1\|}+\frac{\text{cut}}{\|V_2\|}$
+  - Normalized cut: $\frac{\text{cut}}{\text{Vol}(V_1)}+\frac{\text{cut}}{\text{Vol}(V_2)}$, kde $\text{Vol}(V_1)=\sum_{i\in V_1} k_i$
+  - Quotient cut (conductance): $\frac{\text{cut}}{\min(\text{Vol}(V_1),\text{Vol}(V_2))}$
+- **Min-cut přes Max-Flow (`pr4`):** Max tok mezi zdrojem $Z$ a spotřebičem $S$ = cena min řezu. `+` umí orientované grafy; `−` neznáme $Z,S$, velikosti ani počet komunit.
+- **Kernighan–Lin aktualizace po výměně $(a,b)$ (`pr4` Slide 20):** $D'_x = D_x + 2c_{xa} - 2c_{xb}$ ($\forall x\in A-\{a\}$), $D'_y = D_y + 2c_{yb} - 2c_{ya}$ ($\forall y\in B-\{b\}$).
+- **Girvan–Newman vzorec:** Edge betweenness $C_B(e)=\sum_{s\neq t}\frac{\sigma_{st}(e)}{\sigma_{st}}$.
+- **Hierarchické shlukování (`pr3`):** Každý uzel = komunita → slučuj nejpodobnější → aktualizuj matici (*Single linkage* $\min$, *Complete* $\max$, *Average / Ravasz* $\text{avg}$) → řež dendrogram.
+- **Floyd–Warshall (`pr2`, $O(n^3)$):** Trojitý cyklus $k,i,j$; když $c_{ij} > c_{ik}+c_{kj}$, nastav $c_{ij}:=c_{ik}+c_{kj}$ (trojúhelníková nerovnost; detekuje záporné cykly).
+- **BFS komponenty (`pr3`, $O(n+m)$):** Z náhodného uzlu BFS a označ štítkem $n=1$; pokud zbývají neoznačené uzly, zvyš $n$ a opakuj BFS.
+
+</details>
+
+### 🎮 Mini-boss L3 (30 s — odpověz z hlavy!)
+1. Jak v jedné větě vysvětlíš modularitu $Q$ laikovi?
+   <details><summary>✅ Odpověď</summary>Rozdíl mezi skutečným podílem hran uvnitř komunit a tím, kolik by jich tam vzniklo čistě náhodou při zachování stupňů uzlů.</details>
+2. Proč Girvan–Newman nefunguje na síť s 20 000 uzly, ale Louvain ano?
+   <details><summary>✅ Odpověď</summary>Girvan–Newman v každém kroku přepočítává nejkratší cesty všech dvojic ($O(n^3)$ na krok, celkem $O(m^2 n)$ — max stovky uzlů). Louvain má jen $O(n\log n)$.</details>
+3. Který z TOP 5 algoritmů najde **překrývající se** komunity a co hledá?
+   <details><summary>✅ Odpověď</summary><b>CPM (Clique Percolation Method)</b> — hledá maximální řetězce $k$-klik, které sdílejí $k-1$ uzlů.</details>
+
+- [ ] **Level 3 splněn!** *(Dej si 2 min pauzu a skoč na Level 4)*
+
+---
+
+## 🟠 LEVEL 4 (8 min): 4 Modely sítí — Příběh evoluce
+
+> 🎯 **Co chce u zkoušky:** Jak modely vznikají, jejich vlastnosti ($C$, $L$, distribuce stupňů, huby), kde selhávají + fázový přechod v $G_{n,p}$.
+
+### ⚡ Příběh ve 4 krocích (proč vznikly)
+1. **Pravidelná mřížka:** Super shluky (u $\Delta$), ale z kraje na kraj jdeš věčně (velké $L$). ❌
+2. **Náhodný graf $G_{n,p}$ (ER / Gilbert):** Hoď mincí s pstí $p$ pro každou dvojici → **svět se zmenšil** ($L\approx\frac{\log n}{\log\langle d\rangle}$), ale **zničil shluky** ($C=p\to 0$) a **nemá huby** (Poisson).
+3. **Malý svět (Watts–Strogatz / Watts–Newman):** Vezmi kruhovou mřížku a s malou pstí $p$ přepoj (WS) nebo přidej (WN) zkratky → **vysoké $C$ + malé $L$**, ale pořád **nemá huby**!
+4. **Bezškálový (Barabási–Albert):** **Síť roste + bohatí bohatnou** ($p_i = \frac{d_i}{2mt}$) → **mocninné rozdělení $p(d)\approx d^{-\alpha}$ ($\alpha=3$) + vznikají huby**! (Jen nízké $C$.)
+
+| Model | Distribuce stupňů | Vzdálenost $L$ | Shlukování $C$ | Huby? |
 |---|---|---|---|---|
-| **Hierarchické shlukování** (`pr3`) | Vnořené shluky (dendrogram) na základě strukturální podobnosti $\text{sim}_{ij}$ (např. kosinová). | 1. Každý uzel = vlastní komunita, spočítej $\text{sim}_{ij}$.<br>2. Sluč dvojici komunit s nejvyšší podobností.<br>3. Aktualizuj podobnosti (Single: $\min$, Complete: $\max$, Average/Ravasz: $\text{avg}$).<br>4. Opakuj do 1 komunity; řež dendrogram na zvolené úrovni. | Závisí na matici podobnosti a aktualizaci | Řez může být subjektivní (často se vybírá přes $Q$). |
-| **Kliky & CPM (Clique Percolation)** (`pr4`) | **Překrývající se** $k$-clique komunity (maximální řetězce $k$-klik sdílejících $k-1$ uzlů). | 1. Najdi všechny **maximální kliky** (Bron–Kerbosch s pivotováním).<br>2. Sestroj *clique–clique overlap matrix* (diag = velikost kliky, mimo = sdílené uzly).<br>3. Prahuj matici: diag $\ge k \to 1$, mimo $\ge k-1 \to 1$, jinak $0$.<br>4. Souvislé komponenty = $k$-clique komunity. | Kliky v řídkém grafu: vel. $k$: $O(n^k k^2)$, max. kliky (Bron–Kerbosch): $O(3^{n/3})$ | Pattern matching; nevhodné pro velké grafy; přehlédne vizuálně jasné, ale ne-klikové komunity. |
-| **Graph Cuts & Max-Flow Min-Cut** (`pr4`) | **Minimalizuje řez** mezi skupinami ($V_1, V_2$), aby uvnitř zůstalo max hran. | **Vzorce řezů:**<br>- Graph cut: $\text{cut}(V_1,V_2) = \sum_{i\in V_1, j\in V_2} e_{ij}$ (min-cut: $\min_U E(U, V-U)$)<br>- Ratio cut: $\frac{\text{cut}}{\|V_1\|} + \frac{\text{cut}}{\|V_2\|}$<br>- Normalized cut: $\frac{\text{cut}}{\text{Vol}(V_1)} + \frac{\text{cut}}{\text{Vol}(V_2)}$, $\text{Vol}(V_1)=\sum_{i\in V_1} k_i$<br>- Quotient cut (conductance): $\frac{\text{cut}}{\min(\text{Vol}(V_1),\text{Vol}(V_2))}$<br>**Max-flow:** najdi max tok mezi $Z$ a $S$ $\to$ cena min řezu. | NP-těžké přesně; max-flow polynomiální, ale nutná iterativní bisekce | Min-cut bez normalizace odřezává 1 izolovaný uzel! Max-flow umí orientované grafy, ale neznáme $Z, S$, velikosti ani počet komunit. |
-| **Kernighan–Lin** (`pr4`) | **Bi-partition** se zachováním daných velikostí skupin; minimalizuje velikost řezu (optimalizuje funkci $g$). | 1. Náhodně rozděl uzly do 2 skupin $A, B$ daných velikostí.<br>2. Pro všechny nezaměněné páry $(a\in A, b\in B)$ spočítej zisk $g_{ab} = D_a + D_b - 2c_{ab}$.<br>3. Trvale (pro daný průchod) vyměň pár s max $g_{ab}$ (i kdyby řez mírně zhoršil) a aktualizuj $D'_x = D_x + 2c_{xa} - 2c_{xb}$, $D'_y = D_y + 2c_{yb} - 2c_{ya}$.<br>4. Po vyčerpání tahů vyber nejlepší mezistav ze sekvence.<br>5. Opakuj celé průchody do konvergence. | Heuristika (na slidech bez $O()$) | Zachovává velikost skupin, což u reálných nerovnoměrných komunit vadí; řeší jen 2 skupiny (pak rekurze). |
-| **Girvan–Newman** (`pr4`) | **Divizivní** rozklad odstraňováním mostů; počet komunit určuje přes **max modularitu $Q$**. | 1. Spočítej *edge betweenness* $C_B(e) = \sum_{s\neq t}\frac{\sigma_{st}(e)}{\sigma_{st}}$ všech hran.<br>2. Odstraň hranu s nejvyšším $C_B(e)$.<br>3. **Přepočti** $C_B(e)$ zbývajících hran.<br>4. Opakuj do prahu / prázdna; vyber řez dendrogramem s nejvyšší modularitou $Q$. | $O(n^3)$ na krok (až $m\times$) / celkem $O(m^2 n)$ | Extrémně pomalé → použitelné jen pro několik set uzlů. |
-| **Louvain method** (`pr5`) | **Hladová víceúrovňová optimalizace modularity $Q$** (nepřekrývající se). | 1. Každý uzel = vlastní komunita.<br>2. **Fáze I:** Pro každý uzel $i$ zkus přesun do komunity souseda $j$; vyber tu s max nárůstem $Q$. Opakuj do lokálního maxima.<br>3. **Fáze II:** Slouč komunity do superuzlů (vnitřní hrany → váha smyčky, mezi komunitami → součet vah).<br>4. Opakuj Fázi I+II, dokud $Q$ roste. | $O(n \log n)$ | Rychlý na velkých sítích, ale podléhá *resolution limit* modularity. |
-| **Walktrap** (`pr5`) | **Hierarchické shlukování** založené na délce náhodné procházky (náhodná procházka zůstává v hustých podgrafech); počet komunit dle $Q$. | 1. Každý uzel = vlastní komunita.<br>2. Spočítej vzdálenosti mezi sousedními vrcholy pomocí náhodných procházek.<br>3. Sluč 2 nejbližší komunity.<br>4. Aktualizuj vzdálenosti mezi komunitami.<br>5. Opakuj $n-1$ kroků do 1 komunity; vyber řez dle $Q$. | Polynomiální (na slidech bez $O()$) | Kvalitní hierarchie díky dynamice náhodné procházky. |
-| **Lokální expanze — Zaiane et al. (2009)** (`pr5`) | Lokální komunita $D = C \cup B$ kolem seedu; maximalizuje **ostrost hranice (*sharpness*) $R$**. | 1. Start z 1 seedu $v_i \Rightarrow D=B=\{v_i\}$, plášť $S=$ sousedé $v_i$.<br>2. Pro každý uzel v $S$ spočítej ostrost hranice $R = \frac{B_{in\_edge}}{B_{out\_edge}+B_{in\_edge}} \in (0,1)$ ($B_{in}$: $B\leftrightarrow D$, $B_{out}$: $B\leftrightarrow S$, hrany uvnitř jádra $C$ se nepočítají).<br>3. Přidej uzel s max $R$ (pokud nové $R >$ současné $R$), aktualizuj $D, B, S$.<br>4. Opakuj, dokud $R$ roste. | Lokální (nezná celý graf) | Závisí na výběru seedu; vhodné pro obří sítě, kde nelze načíst celý graf. |
+| **Mřížka** (`pr6`) | Konstantní (regulární) | ❌ Velká | ✅ Vysoké ($\Delta$) / $0$ ($\square$) | ❌ Ne |
+| **Náhodný $G_{n,p}$** (`pr6`, `pr7`) | **Poissonova** | ✅ Malá ($\frac{\log n}{\log\langle d\rangle}$) | ❌ Nízké ($C=p\to 0$) | ❌ Ne |
+| **Malý svět WS / WN** (`pr7`) | Podobná Poissonově | ✅ Malá ($L_{\text{sw}}\sim L_{\text{rand}}$) | ✅ Vysoké (v $\langle p_1, p_2\rangle$) | ❌ Ne |
+| **Bezškálový BA** (`pr8`) | **Mocninná** ($\alpha = 3$) | ✅ Velmi malá | ❌ Nízké (klesá s $n$) | ✅ **Ano** |
 
-### 3.3 Konstrukce sítí z vektorových dat (`pr5`, `pr6`)
-- **Dva přístupy:** *Task-independent* (unsupervised, jen unlabeled data) vs. *Task-dependent* (labeled + unlabeled).
-- **Postup:** Funkce podobnosti/vzdálenosti (Gaussian RBF kernel, kosinová, korelace, co-occurrence, Eukleidovská) $\to$ úplný graf $\to$ **sparsifikace** (pravidlo přidání hran).
-- **Gaussian RBF kernel:**
-  $$K(x, y) = \exp\left\{-\frac{\|x - y\|^2}{2\sigma^2}\right\}, \qquad \sigma > 0, \quad K(x, x) = 1$$
-- **Pravidla tvorby hran:**
-  - **$k$-NN:** Hrana $v_i \to v_j$, pokud $v_j$ je mezi $k$ nejbližšími sousedy $v_i$. Obecně **orientovaná**! *Slabina:* v řídkých oblastech nutí spojit vzdálené nepodobné body; v hustých může odříznout stejně blízké.
-  - **$\varepsilon$-radius:** Hrana když $d(v_i, v_j) < \varepsilon$. Obecně **neorientovaná** ($W_{ij}=W_{ji}$). *Slabina:* citlivá na $\varepsilon$ — v řídkých oblastech vznikají izolované uzly a nesouvislé komponenty, v hustých přebytek hran.
-  - **Kombinovaná metoda:** $\mathcal{N}(v_i) = \begin{cases} \varepsilon\text{-radius}(v_i), & \text{pokud } |\varepsilon\text{-radius}(v_i)| > k \\ k\text{-NN}(v_i), & \text{jinak} \end{cases}$
-  - **$b$-matching:** Každý uzel má přesně $b$ sousedů → pravidelná síť (nemá vlastnosti reálných sítí).
-  - **NNN (*Nearest Neighbor Networks*):** (1) Spoj vzájemně nejbližší ($o_i \in N(o_j) \land o_j \in N(o_i)$ → neorient. graf). (2) Najdi $g$-kliky. (3) Slouč překrývající se kliky do shluků.
-  - **LRNet:** (1) Matice podobnosti $S$. (2) Lokální reprezentativnost $f(N, NN)$ ($N$ = stupeň, $NN$ = počet uzlů, jimž je nejbližším sousedem). (3) Uzly $V$. (4) Hrana $(v_i,v_j)$ pokud je $o_j$ reprezentativním sousedem $o_i$ (různý počet hran).
-- **Kvalita shlukování (`pr6`):** Modularita, **Silueta (*Silhouette score*)** $\in [-1, 1]$ ($1$ = správný shluk, $0$ = překryv, $<0$ = špatně přiřazeno), profily průměrných hodnot markerů.
-- **Složitost konstrukce + detekce:** min **$O(n^2)$**, u vysoké dimenze **$O(n^3)$**.
+### 🪜 Fázový přechod $G_{n,p}$ ve 4 schodech (`pr7`)
+- $\langle d \rangle < 1$: samé malé ostrůvky (stromy / max 1 cyklus), největší nejvýše $O(\log n)$.
+- $\langle d \rangle = 1$: ⚡ **perkolační práh!** Zrodí se **obří komponenta** $O(n^{2/3})$ + průměr $D$ je na maximu.
+- $\langle d \rangle > 1$: obří komponenta má $\Theta(n)$ uzlů, druhá největší jen $O(\log n)$ (od $\langle d \rangle > 3{,}5$ platí $L\approx\frac{\log n}{\log\langle d\rangle}$).
+- $\langle d \rangle > \log n$ *(min $\frac{n\log n}{2}$ hran)*: téměř každý graf je **souvislý**.
 
-### 3.4 Odhad distribuce a Vzorkování / Sampling (`pr9`, `pr10`)
-- **Odhad distribuce (3 kroky):** (1) Výběr kandidátů (Poisson, Power-law, Exp) → (2) Fitting parametrů (**MLE** = Maximum Likelihood Estimation, **MME** = Moment Matching) → (3) Goodness-of-fit ($\chi^2$, **Kolmogorovův–Smirnovův test**, AIC, BIC).
-- **KS test:** Neparametrický test na shodu distribucí pomocí maximálního svislého rozdílu CDF:
-  $$D(P, Q) = \max_{x \in S} |P(x) - Q(x)| \in [0, 1] \qquad (D = 0 \iff P = Q)$$
-  *Normalizace pro vzorky (`pr10`):* převod na kumulativní distribuci (CDF) $\to$ logaritmická osa $x$ $\to$ vydělení maximem do $[0,1]$.
-- **Proč vzorkování:** Složitost alg. (miliardy uzlů neřešitelné), velikost dat (FB: $10^9 \times 100 \times 8\text{ B} = 800\text{ GB}$), skrytá síť (soukromí), dynamika v čase, vizualizace, skryté populace, sparsifikace.
-- **Přístupy dle dostupnosti:** Plný přístup (v paměti) / Omezený přístup (crawling po sousedech) / Stream (pevně velký rezervoár).
-- **Přístupy dle cíle:** *Scaledown* ($n' \ll n$, zachovat vlastnosti), *Back-in-time* (napodobit $G_{n'}$), *Local substructures* (odhad četnosti graphletů/motivů).
+> 💀 **Chytáky L4:**
+> - **Scale-free** ($\alpha \le 3$) = neexistuje typické měřítko (průměr nic neříká); v **log-log** grafu tvoří přímku se sklonem $\alpha$.
+> - Pro odhad mocninného rozdělení použij **VŽDY CCDF** $F(x) = P(X \ge x)$!
+> - **WS vs. WN:** WS hrany přepojuje (může vytvořit izolované komponenty); WN hrany jen přidává (vždy souvislý).
 
-| Metoda vzorkování | Princip a pravděpodobnost | Zkreslení / vlastnost |
-|---|---|---|
-| **RN** *(Random Node)* | Každý uzel vybrán s uniformní pstí $\frac{1}{n}$, hrany $E_S = \{(u,v)\in E \mid u,v \in V_S\}$. | **Nezkreslený** odhad prům. stupně a distribuce stupňů. |
-| **RDN / RPN** *(Degree / PageRank)* | Výběr uzlu úměrný $\frac{d(u)}{2m}$ (resp. PageRanku). | Zkresleno pro **uzly s vysokým stupněm** (RPN méně než RDN). |
-| **RE** *(Random Edge)* | Uniformní výběr hran → oba krajní uzly ($p \sim \frac{d(u)}{2m}$). | Hrany nezkreslené, **uzly zkreslené k hubům**; ničí komunity a souvislost. |
-| **RNE** *(Node-Edge)* | Uniformní uzel → náhodná jeho hrana. | Hrany u vysokých stupňů **podhodnoceny**, u nízkých nadhodnoceny. |
-| **BFS / DFS** | Prohledávání do šířky ($O(n')$) / do hloubky ze seedu. | Lokální oblast (BFS) / vzdálené uzly (DFS); **zkresleno k hubům**. |
-| **Snowball (SBS)** | Jako BFS, ale z každého uzlu vybírá jen **$k$** nenavštívených sousedů. | Skryté populace; podobné zkreslení uzlů jako BFS. |
-| **Forest Fire (FFS)** | Pravděpodobnostní BFS: zapálí $k \sim \text{Geom}(p)$ sousedů, průměr $x = \frac{p}{1-p}$ (doporučeno $p=0.7 \Rightarrow 2.33$; $p=1 \Rightarrow$ BFS). | Nízké celkové zkreslení v BA testu (`pr10`), ale může **skončit předčasně**. |
-| **RWS** *(Random Walk)* | Z $v_k$ přechod k sousedovi s pstí $\frac{1}{d(v_k)}$. | Uzel ve vzorku s $p_d = \frac{d(u)}{2m}$ → **zkresleno k hubům**; může uváznout v malé komponentě. |
-| **RWR / RWJ** *(Restart / Jump)* | S pstí $c$ (obv. $0.15$) skok zpět do $v_0$ (**RWR**), nebo na náhodný uzel $v\in V$ (**RWJ**). | RWR zkreslen okolím $v_0$; RWJ neuvázne v komponentě, stále preferuje huby. |
-| **RWMH** *(Metropolis–Hastings)* | Z $v$ vyber souseda $u$, náhodné $p \sim U(0,1)$; přesuň se do $u$, **pokud $p \le \frac{d(v)}{d(u)}$**, jinak zůstaň ve $v$. | **Eliminuje zkreslení k hubům** (MCMC → uniformní návštěvy bez znalosti celého grafu!). |
+<details>
+<summary>📦 Plný detail L4: G_{n,m} vs G_{n,p}, Binomické/Poisson, BA simulace O(n), PMF/CDF/CCDF, experimenty & WS/WN vzorce</summary>
+
+- **$G_{n,m}$ vs. $G_{n,p}$:** $G_{n,m}$ (Erdős–Rényi) má pevně $m$ hran ($\langle d \rangle=\frac{2m}{n}$). $G_{n,p}$ (Gilbert, colloquially ER) má každou hranu s pstí $p$, generování trvá $\Theta(n^2)$, $m=p\frac{n(n-1)}{2}$, $\langle d \rangle=(n-1)p\approx np$.
+- **Distribuce v $G_{n,p}$:** Binomická $p(d)=\binom{n-1}{d}p^d(1-p)^{n-1-d} \approx$ Poisson $p(d)=\frac{c^d}{d!}e^{-c}$ ($c=\langle d \rangle$), chvost klesá jako $1/d!$, stupně v rozsahu $\langle d \rangle \pm \sqrt{\langle d \rangle}$.
+- **Experimenty (`pr7`, `pr8`):** Milgram 1967 ($L=5{,}5, D=12$, "6 stupňů odloučení"), Dodds/Watts 2003 e-maily ($L=4{,}05$), Erdősovo & Baconovo číslo; Gladwell (Manhattan), Barabási WWW `nd.edu` (důkaz hubů).
+- **WS & WN vzorce (`pr7`, pozn. přednášející: „není potřeba znát“):**
+  $$C_{\text{WS}}(p)=\frac{3(\langle d \rangle-1)}{2(2\langle d \rangle-1)}(1-p)^3, \quad C_{\text{WN}}(p)=\frac{3(\langle d \rangle-1)}{2(2\langle d \rangle-1)+4\langle d \rangle p(p+2)}, \quad L(n,p)=\frac{n}{\langle d \rangle}f(n\langle d \rangle p)$$
+  *(pokles $L$ začíná od $p \ge \frac{2}{n\langle d \rangle}$; ultra-small-world: $L \ll \log n$).*
+- **BA model (`pr8`):** Vstup souvislý $G_0$ ($n_0$ uzlů), $m \le n_0$. Po $t$ krocích $N=t+n_0$ uzlů, cca $n_0+mt$ hran. Pst připojení k $i$: $\frac{d_i}{\sum_j d_j}=\frac{d_i}{2mt}$. Exponent $\alpha=3$ (nezávislý na $m$), struktura *core–periphery*. Simulace v $O(n)$ přes pole výskytů uzlů.
+- **Mocninný zákon & funkce distribuce:** $f(x)=bx^\alpha \iff \log f(x)=\log b + \alpha\log x$; pro stupně $p(d)\approx C d^{-\alpha}$ ($2\le\alpha\le 3$, často od $x_{\min}$). PMF: $P(X=x)$, CDF: $P(X\le x)$, CCDF: $\bar{F}_X(x)=P(X>x)=1-F_X(x)$.
+
+</details>
+
+### 🎮 Mini-boss L4 (30 s — odpověz z hlavy!)
+1. Při jakém průměrném stupni $\langle d \rangle$ vzniká v $G_{n,p}$ obří komponenta a kdy je graf souvislý?
+   <details><summary>✅ Odpověď</summary>Obří komponenta vzniká na perkolačním prahu $\langle d \rangle = 1$; graf je téměř jistě souvislý od $\langle d \rangle > \log n$.</details>
+2. Jaké dva mechanismy dělají BA model bezškálovým?
+   <details><summary>✅ Odpověď</summary>1. Neustálý <b>růst</b> sítě (přibývají uzly), 2. <b>Preferenční připojování</b> ($p_i = d_i / 2mt$, bohatí bohatnou).</details>
+3. Co chybí modelu Watts–Strogatz, aby odpovídal reálným sítím?
+   <details><summary>✅ Odpověď</summary>Chybí mu <b>huby</b> (má distribuci stupňů podobnou Poissonově, ne mocninnou).</details>
+
+- [ ] **Level 4 splněn!** *(Dej si 1 min pauzu a skoč na Level 5)*
 
 ---
 
-## 4. Modely sítí a Odolnost sítí (`pr6`–`pr8`, `pr11`)
+## 🔴 LEVEL 5 (5 min): Odolnost sítí — Chyba vs. Útok vs. Domino (`pr11`)
 
-### Srovnání 4 základních modelů
+> 🎯 **Co chce u zkoušky:** Inverzní perkolace, proč bezškálová síť přežije chyby ale padne na cílený útok, a kaskádová selhání.
 
-| Vlastnost | Pravidelná mřížka (`pr6`) | Náhodný graf $G_{n,p}$ (`pr6`, `pr7`) | Malý svět WS / WN (`pr7`) | Bezškálový BA (`pr8`) |
-|---|---|---|---|---|
-| **Jak vzniká** | Pevné lokální vazby | Každá dvojice spojena nezávisle s pstí $p$ | Kruhová mřížka + přepojení (WS) nebo přidání (WN) s pstí $p$ | **Růst** + **preferenční připojování** ($p_i = \frac{d_i}{2mt}$) |
-| **Distribuce stupňů** | Konstantní (regulární) | Binomická $\approx$ **Poissonova** (homogenní kolem $\langle d \rangle$) | Podobná Poissonově | **Mocninná** $p(d) \approx d^{-\alpha}$, $\alpha = 3$ |
-| **Prům. vzdálenost $L$** | Velká | Malá ($L \approx \frac{\log n}{\log \langle d \rangle}$ pro $\langle d \rangle > 3.5$) | Malá ($L_{\text{sw}} \sim L_{\text{rand}}$) | Velmi malá (ultra-small pro $\alpha < 3$) |
-| **Shlukování $C$** | Vysoké ($\Delta$) nebo $0$ ($\square$) | Nízké ($C = p = \frac{\langle d \rangle}{n-1} \to 0$) | **Vysoké** ($C_{\text{sw}} \gg C_{\text{rand}}$ v $\langle p_1,p_2\rangle$) | Nízké (klesá s $n$) |
-| **Huby (centra)** | Ne | Ne (chvost klesá jako $1/d!$) | Ne | **Ano** (starší uzly bohatnou) |
-| **Souvislost** | Vždy souvislá | Až od $\langle d \rangle > \log n$ | WS může rozbít; WN vždy souvislý | Vždy souvislý (z souvislého $G_0$) |
+### ⚡ 1 věta, co vyhraje otázku
+Bezškálová síť je **nesmrtelná proti náhodným chybám** ($f_c \to 1$, trefíš skoro vždy bezvýznamný okrajový uzel), ale **zhroutí se po pár % cíleného útoku na huby** (sestřelíš hlavní letiště / páteřní routery).
 
-### Detaily k modelům, na které se ptá zkouška
-1. **Náhodný graf ($G_{n,m}$ vs. $G_{n,p}$, `pr6`, `pr7`):**
-   - $G_{n,m}$ (Erdős–Rényi): pevně $m$ hran ($\langle d \rangle = \frac{2m}{n}$). $G_{n,p}$ (Gilbert, colloquially ER): každá z $\binom{n}{2}$ hran s pstí $p$ ($\Theta(n^2)$ generování, $\langle d \rangle = (n-1)p \approx np$).
-   - Binomická distribuce $p(d) = \binom{n-1}{d} p^d (1-p)^{n-1-d} \approx$ Poisson $p(d) = \frac{c^d}{d!}e^{-c}$ ($c=\langle d \rangle$).
-   - **Fázový přechod (perkolace) v $G_{n,p}$:**
-     - $\langle d \rangle < 1$: malé komponenty (stromy / 1 cyklus), max $O(\log n)$.
-     - $\langle d \rangle = 1$: **perkolační práh** → vznik obří komponenty $O(n^{2/3})$, špička průměru $D$.
-     - $\langle d \rangle > 1$: obří komponenta $\Theta(n)$, druhá největší $O(\log n)$; od $\langle d \rangle > 3.5$: $L \approx \frac{\log n}{\log \langle d \rangle}$.
-     - $\langle d \rangle > \log n$ (min $\frac{n\log n}{2}$ hran): téměř každý graf souvislý.
-   - **Proč nevyhovuje reálným sítím:** nemá power-law stupně (žádná centra), má příliš nízké shlukování ($C=p \to 0$) a nemá komunity.
-2. **Model malého světa (`pr7`):**
-   - Experimenty: Milgram 1967 ($L=5.5, D=12$, "6 stupňů odloučení"), Dodds/Watts 2003 e-maily ($L=4.05$), Erdősovo a Baconovo číslo.
-   - **WS (1998):** pro $p=0$ mřížka, pro $p=1$ náhodný graf; v širokém intervalu $\langle p_1, p_2 \rangle$ klesá $L$ prudce, ale $C$ pomalu → vysoké $C$ + malé $L$.
-   - **WN (1999):** hrany jen přidává (nemaže mřížku) → nevznikají izolované komponenty, snazší analýza.
-   - *(Vzorce ze slidu — poznámka přednášející: „není potřeba znát“)*:
-     $$C_{\text{WS}}(p) = \frac{3(\langle d \rangle-1)}{2(2\langle d \rangle-1)}(1-p)^3, \qquad C_{\text{WN}}(p) = \frac{3(\langle d \rangle-1)}{2(2\langle d \rangle-1)+4\langle d \rangle p(p+2)}, \qquad L(n,p) = \frac{n}{\langle d \rangle}f(n\langle d \rangle p)$$
-3. **Bezškálový graf & BA model (`pr8`):**
-   - **Mocninný zákon:** $f(x) = bx^\alpha \iff \log f(x) = \log b + \alpha \log x$ (přímka v log-log grafu se sklonem $\alpha$). Pro stupně: $p(d) \approx C d^{-\alpha}$ (typicky $2 \le \alpha \le 3$, často až od $x_{\min}$).
-   - **Co znamená *scale-free*:** Heavy-tailed / right-skewed rozdělení → pro $\alpha \le 3$ neexistuje charakteristické měřítko (průměr nemá vypovídací hodnotu; škálování $d \to Cd$ jen posune přímku v log-log grafu).
-   - **BA model:** Vstup souvislý $G_0$ ($n_0$ uzlů) a $m \le n_0$. V každém kroku $t$ přibude 1 uzel s $m$ hranami; připojí se k $i$ s pstí $\frac{d_i}{\sum_j d_j} = \frac{d_i}{2mt}$. Výsledek: $N = t+n_0$, cca $n_0 + mt$ hran, $\alpha = 3$ (nezávisle na $m$), struktura *core–periphery*. Simulace v $O(n)$ přes pole výskytů uzlů.
-   - **PMF / CDF / CCDF (`pr8`):**
-     - PMF: $p_X(x) = P(X = x)$ | CDF: $F_X(x) = P(X \le x)$ | CCDF: $\bar{F}_X(x) = P(X > x) = 1 - F_X(x)$.
-     - **Chyták:** Pro odhad mocninného zákona použij vždy **CCDF** $F(x) = P(X \ge x)$!
-
-### Odolnost sítí (`pr11`)
-- **Inverzní perkolace:** *Site percolation* (odstraňování vrcholů) vs. *Bond percolation* (odstraňování hran). Hledáme kritický podíl odstraněných $f_c$, kdy zmizí obří komponenta ($P_\infty \sim |f - f_c|^\beta$).
-- **Náhodná selhání** (odstranění s pstí $1-p$) vs. **Cílený útok** (vrcholy s max degree nebo hrany s max edge betweenness).
-
-| Typ sítě | Náhodné selhání | Cílený útok (na huby) |
-|---|---|---|
-| **Náhodný graf ($G_{n,p}$)** | Rozpad pomalý (vrcholy ničí rychleji než hrany). | Podobně citlivý jako při selhání (stupně jsou homogenní, nemá super-huby). |
-| **Bezškálová síť (SF)** | **Extrémně odolná** ($f_c \to 1$): drtivá většina uzlů má malý stupeň, huby náhodný zásah přežijí. | **Extrémně zranitelná** (velmi nízké $f_c$): vyřazení pár % hubů rozbije celou síť (např. Gnutella: $2{,}8\,\%$ hubů zmenší obří komponentu téměř na polovinu). |
-
-- **Kaskádová selhání:** Každý uzel má zatížení $L_j$ a kapacitu:
+- **Inverzní perkolace:** *Site percolation* (mažeme uzly) vs. *Bond percolation* (mažeme hrany). Kritický podíl $f_c$ = bod rozpadu obří komponenty ($P_\infty \sim \lvert f - f_c\rvert^\beta$).
+- **$G_{n,p}$ vs. Bezškálová (SF):**
+  - **$G_{n,p}$:** Všechny uzly podobné → náhodná chyba i cílený útok bolí dost podobně (odebírání uzlů ničí rychleji než odebírání hran).
+  - **Bezškálová (SF):** Náhodné poruchy téměř neškodí ($f_c \to 1$); cílený útok na top stupně / edge betweenness má **extrémně nízké $f_c$** *(např. Gnutella: vyřazení $2{,}8\,\%$ hubů zmenší obří komponentu z 574 na 301 uzlů)*.
+- **Kaskádové selhání (domino efekt):** Každý uzel má zatížení $L_j$ a kapacitu:
   $$C_j = (1 + \alpha) L_j \qquad (\alpha \ge 0 \text{ parametr tolerance})$$
-  Selhání uzlu přerozdělí jeho zatížení na zbývající uzly → pokud u některého $L_{\text{nové}} > C_j$, selže také → řetězová reakce (blackouty, DoS, finanční krize, kaskády na Twitteru).
+  Výpadek uzlu přelije jeho zatížení na zbývající → přetížení ($L_{\text{nové}} > C_j$) shodí další → blackouty, DoS, finanční krize, Twitter kaskády.
+
+### 🎮 Mini-boss L5 (20 s — odpověz z hlavy!)
+1. Proč u bezškálové sítě platí pro náhodné selhání $f_c \to 1$, ale pro cílený útok je $f_c$ malinké?
+   <details><summary>✅ Odpověď</summary>Většina uzlů má malý stupeň, takže náhodná chyba trefuje jen okraje a huby drží síť vcelku. Cílený útok trefí přímo huby a síť se okamžitě rozpadne.</details>
+2. Kdy selže sousední uzel při kaskádovém selhání?
+   <details><summary>✅ Odpověď</summary>Když po přerozdělení zátěže překročí jeho nové zatížení jeho kapacitu $C_j = (1 + \alpha) L_j$.</details>
+
+- [ ] **Level 5 splněn!** *(Dej si 1 min pauzu a skoč na poslední Level 6)*
 
 ---
 
-## 5. Kompaktní tahák všech důležitých vzorců
+## 🟡 LEVEL 6 (7 min): Tabulka → Síť + Sampling (`pr5`, `pr6`, `pr9`, `pr10`)
 
-| Téma | Vzorec |
+> 🎯 **Co chce u zkoušky:** $k$-NN vs. $\varepsilon$-radius vs. kombinovaná, odhad distribuce (KS test), proč sampling a jak RWMH opraví zkreslení.
+
+### Kolo 6A — Z tabulky do sítě (min $O(n^2)$, vysoká dimenze $O(n^3)$)
+1. **Podobnost (Gaussian RBF kernel):** $K(x,y) = \exp\left(-\frac{\|x-y\|^2}{2\sigma^2}\right)$ ($\sigma>0$, $K(x,x)=1$) → úplný graf → **sparsifikace**:
+2. **$k$-NN:** Hrana $v_i \to v_j$ ke $k$ nejbližším sousedům. **Pozor: obecně ORIENTOVANÁ!** V řídkých oblastech nutí spojit vzdálené nepodobné body.
+3. **$\varepsilon$-radius:** Hrana když $d(v_i,v_j) < \varepsilon$. **Obecně NEORIENTOVANÁ** ($W_{ij}=W_{ji}$). Citlivá na $\varepsilon$ → v řídkých místech izolované uzly!
+4. **Kombinovaná metoda:** $\mathcal{N}(v_i) = \begin{cases} \varepsilon\text{-radius}(v_i), & \text{pokud } \lvert\varepsilon\text{-radius}(v_i)\rvert > k \\ k\text{-NN}(v_i), & \text{jinak} \end{cases}$ *(hustá oblast = $\varepsilon$-radius, řídká = $k$-NN)*.
+5. **Další & kvalita:** $b$-matching (pravidelná ❌), NNN (vzájemně nejbližší + sloučení $g$-klik), LRNet (lokální reprezentativnost $f(N, NN)$). Hodnocení: Modularita + **Silueta** $\in[-1,1]$ ($1$=super, $0$=překryv, $<0$=špatně).
+
+### Kolo 6B — Odhad distribuce & Sampling
+- **Odhad distribuce (3 kroky):** (1) Kandidáti → (2) Fitting (**MLE / MME**) → (3) Shoda (**KS test** $D(P,Q)=\max_{x\in S}\lvert P(x)-Q(x)\rvert \in [0,1]$, $\chi^2$, AIC/BIC).
+- **Problém většiny metod samplingu:** Skoro všechny (**RDN, RE, BFS, RWS, RWJ**) nadhodnocují **huby** (uzly s vysokým stupněm)!
+- **2 čisté metody bez zkreslení stupňů:**
+  1. **RN (Random Node):** Uniformní výběr uzlů ($\frac{1}{n}$) + indukované hrany — ale potřebuješ **plný přístup** k celé síti v paměti.
+  2. **RWMH (Metropolis–Hastings Random Walk)** 🏆 — stačí **omezený přístup**! Ze současného uzlu $v$ vyber náhodného souseda $u$, hoď náhodné $p \sim U(0,1)$ a přejdi do $u$ jen když **$p \le \frac{d(v)}{d(u)}$** *(jinak zůstaň ve $v$)*. Část skoků na huby zamítne → uniformní návštěvy!
+
+<details>
+<summary>📦 Plný detail L6: Všech 10 metod samplingu, proč sampling (FB 800 GB), normalizace KS testu, Task-dependent vs independent</summary>
+
+- **Task-independent vs. Task-dependent (`pr5`):** Unlabeled (unsupervised) vs. labeled + unlabeled.
+- **Proč sampling (`pr9`):** Složitost alg. (miliardy uzlů neřešitelné), velikost (FB: $10^9 \times 100 \times 8\text{ B}=800\text{ GB}$), skrytá síť (soukromí), dynamika, vizualizace, skryté populace, sparsifikace. Přístupy: plný / omezený / stream; cíle: *scaledown* ($n'\ll n$), *back-in-time* ($G_{n'}$), *local substructures*.
+- **Normalizace KS testu u vzorků (`pr10`):** Obě distribuce převést na kumulativní (CDF) → logaritmická osa $x$ → normalizace do $[0,1]$ vydělením maximem.
+
+| Metoda samplingu | Princip & pravděpodobnost | Zkreslení / poznámka |
+|---|---|---|
+| **RN** *(Random Node)* | Uniformní uzel $\frac{1}{n}$ + hrany $E_S=\{(u,v)\in E\mid u,v\in V_S\}$ | **Nezkreslený** odhad stupňů. |
+| **RDN / RPN** | Výběr uzlu $\propto \frac{d(u)}{2m}$ (resp. PageRank) | Zkresleno k hubům (RPN méně). |
+| **RE** *(Random Edge)* | Uniformní výběr hran → oba konce ($p\sim \frac{d(u)}{2m}$) | Hrany OK, **uzly k hubům**; ničí komunity/souvislost. |
+| **RNE** *(Node-Edge)* | Uniformní uzel → náhodná jeho hrana | Hrany u hubů **podhodnoceny**. |
+| **BFS / DFS** | Do šířky ($O(n')$) / do hloubky ze seedu | Lokální (BFS) / daleké (DFS); **zkresleno k hubům**. |
+| **Snowball (SBS)** | Jako BFS, ale jen **$k$** nenavštívených sousedů | Skryté populace; zkresleno jako BFS. |
+| **Forest Fire (FFS)** | Zapálí $k\sim\text{Geom}(p)$ sousedů, průměr $x=\frac{p}{1-p}$ ($p=0{,}7\Rightarrow 2{,}33$; $p=1\Rightarrow$ BFS) | Nízké celkové zkreslení, ale může skončit předčasně. |
+| **RWS** *(Random Walk)* | Z $v_k$ k sousedovi s $\frac{1}{d(v_k)}$ | Ve vzorku s $p_d=\frac{d(u)}{2m}$ (**k hubům**); může uváznout. |
+| **RWR / RWJ** | S pstí $c$ (obv. $0{,}15$) zpět do $v_0$ (**RWR**) / skok na náhodný uzel (**RWJ**) | RWR zkreslen okolím $v_0$; RWJ neuvázne, preferuje huby. |
+| **RWMH** | Návrh souseda $u$, $p\sim U(0,1)$, přejdi když $p \le \frac{d(v)}{d(u)}$ | **Eliminuje zkreslení k hubům** (uniformní MCMC). |
+
+</details>
+
+### 🎮 Mini-boss L6 (30 s — odpověz z hlavy!)
+1. Proč je $k$-NN síť obecně orientovaná a $\varepsilon$-radius neorientovaná?
+   <details><summary>✅ Odpověď</summary>$j$ může být mezi $k$ nejbližšími sousedy $i$, ale $i$ nemusí být mezi $k$ nejbližšími $j$. U $\varepsilon$-radius je vzdálenost symetrická ($W_{ij}=W_{ji} < \varepsilon$).</details>
+2. Jak přesně funguje RWMH a co opravuje?
+   <details><summary>✅ Odpověď</summary>Navrhne náhodného souseda $u$ uzlu $v$, hodí $p\sim U(0,1)$ a přejde jen pokud $p \le d(v)/d(u)$ (jinak zůstane ve $v$). Opravuje zkreslení RWS směrem k hubům.</details>
+3. Co měří Kolmogorov–Smirnovův test $D(P,Q)$?
+   <details><summary>✅ Odpověď</summary>Maximální svislý rozdíl mezi dvěma kumulativními distribučními funkcemi: $D(P,Q)=\max_{x\in S}\lvert P(x)-Q(x)\rvert \in [0,1]$ ($0$ = totožné).</details>
+
+- [ ] **Level 6 splněn!** *(Už jen Final Boss — posledních 7 minut!)*
+
+---
+
+## 🏆 FINAL BOSS: Rychlý tahák vzorců + 5 kill-shot otázek
+
+### 1. Míry a centrality
+| Pojem | Vzorec |
 |---|---|
 | **Hustota & prům. stupeň** | $H = \frac{2m}{n(n-1)} \in [0,1]$, $\quad \langle d \rangle = \frac{2m}{n}$ |
-| **Degree / Closeness / Harmonic** | $d_i = \sum_j A_{ij}$, $\quad l_i = \frac{1}{n}\sum_j d_{ij}$, $\quad C_i = \frac{n}{\sum_j d_{ij}}$, $\quad C_i' = \frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ |
+| **Degree / Closeness / Harmonic** | $d_i = \sum_j A_{ij}$, $\quad C_i = \frac{n}{\sum_j d_{ij}}$, $\quad C_i' = \frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ |
 | **Betweenness (uzel & hrana)** | $x_i = \sum_{st}\frac{n_{st}^i}{g_{st}}$ *(norm. $\frac{1}{n^2}\dots$)*, $\quad C_B(e) = \sum_{s\neq t}\frac{\sigma_{st}(e)}{\sigma_{st}}$ |
-| **Shlukování & Tranzitivita** | $C_i = \frac{2m_i}{n_i(n_i-1)}$, $\quad C^{(2)} = \frac{1}{n}\sum_i C_i$, $\quad C^{(1)} = \frac{3\cdot\#\text{trojúhelníků}}{\#\text{spojených trojic}}$ |
-| **Reciprocita & Kosinová pod.** | $r = \frac{1}{m}\sum_{ij}A_{ij}A_{ji}$, $\quad r_i = \frac{1}{d_i}\sum_j A_{ij}A_{ji}$, $\quad \sigma_{ij} = \frac{\sum_k A_{ik}A_{kj}}{\sqrt{d_i d_j}}$ |
+| **Shlukování & Reciprocita & Kosinus** | $C_i = \frac{2m_i}{n_i(n_i-1)}$, $\quad C^{(2)}=\frac{1}{n}\sum C_i$, $\quad C^{(1)}=\frac{3\cdot\#\Delta}{\#\text{trojic}}$, $\quad r = \frac{1}{m}\sum_{ij}A_{ij}A_{ji}$, $\quad \sigma_{ij} = \frac{\sum_k A_{ik}A_{kj}}{\sqrt{d_i d_j}}$ |
+
+### 2. Komunity a asortativita
+| Pojem | Vzorec |
+|---|---|
 | **Modularita $Q$** | $Q = \frac{1}{2m}\sum_{ij}\left(A_{ij} - \frac{k_i k_j}{2m}\right)\delta(c_i,c_j) \in [-0.5, 1)$ |
-| **Asortativita (kat. / spoj. / st.)** | $r_{\text{kat}} = \frac{Q}{Q_{\max}}$, $\quad r = \frac{\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}{\sum_{ij}\left(k_i\delta_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}$ *(pro stupně $x_i=k_i$)* |
-| **Řezy (Ratio / Norm / Quotient)** | $\frac{\text{cut}}{\|V_1\|}+\frac{\text{cut}}{\|V_2\|}$, $\quad \frac{\text{cut}}{\text{Vol}(V_1)}+\frac{\text{cut}}{\text{Vol}(V_2)}$, $\quad \frac{\text{cut}}{\min(\text{Vol}(V_1),\text{Vol}(V_2))}$ |
+| **Asortativita (kat. / spoj. / stupně)** | $r_{\text{kat}} = \frac{Q}{Q_{\max}}$, $\quad r = \frac{\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}{\sum_{ij}\left(k_i\delta_{ij}-\frac{k_i k_j}{2m}\right)x_i x_j}$ *(pro stupně $x_i=k_i$)* |
+| **Řezy (Ratio / Norm / Quotient)** | $\frac{\text{cut}}{\lVert V_1\rVert}+\frac{\text{cut}}{\lVert V_2\rVert}$, $\quad \frac{\text{cut}}{\text{Vol}(V_1)}+\frac{\text{cut}}{\text{Vol}(V_2)}$, $\quad \frac{\text{cut}}{\min(\text{Vol}(V_1),\text{Vol}(V_2))}$ |
 | **Kernighan–Lin & Zaiane $R$** | $g_{ab} = D_a + D_b - 2c_{ab}$, $\quad R = \frac{B_{in\_edge}}{B_{out\_edge}+B_{in\_edge}} \in (0,1)$ |
-| **Konstrukce & Distribuce** | $K(x,y) = \exp\left(-\frac{\|x-y\|^2}{2\sigma^2}\right)$, $\quad D(P,Q) = \max_{x\in S}\lvert P(x)-Q(x)\rvert$ |
-| **Modely ($G_{n,p}$, BA) & Kaskáda** | $p(d)=\frac{c^d}{d!}e^{-c}$, $\quad p(d)\approx d^{-\alpha}$, $\quad P_{\text{BA}}(i)=\frac{d_i}{2mt}$, $\quad C_j=(1+\alpha)L_j$ |
+
+### 3. Modely, konstrukce, sampling a kaskády
+| Pojem | Vzorec |
+|---|---|
+| **Modely ($G_{n,p}$ Poisson & BA)** | $p(d)=\frac{c^d}{d!}e^{-c}$, $\quad p(d)\approx d^{-\alpha}$, $\quad P_{\text{BA}}(i)=\frac{d_i}{2mt}$ |
+| **Konstrukce (RBF) & KS test** | $K(x,y) = \exp\left(-\frac{\lVert x-y\rVert^2}{2\sigma^2}\right)$, $\quad D(P,Q) = \max_{x\in S}\lvert P(x)-Q(x)\rvert$ |
 | **Sampling (RWMH & FFS)** | $p \le \frac{d(v)}{d(u)}$ *(RWMH)*, $\quad x = \frac{p}{1-p}$ *(FFS)* |
+| **Kaskádové selhání** | $C_j = (1 + \alpha) L_j$ |
 
----
+### 🎯 5 zkouškových kill-shotů (odpověz nahlas před rozkliknutím!)
+1. **Reprezentace grafů:** Srovnej matici sousednosti a seznam sousedů (paměť, test hrany, přidání vrcholu, průchod hran, výhody/nevýhody).
+   <details><summary>Odpověď</summary>Matice: paměť $\Theta(n^2)$, test/přidání/smazání hrany $O(1)$, přidání/smazání vrcholu a průchod hran $O(n^2)$ — pro husté grafy a maticové operace. Seznam: paměť $\Theta(n+m)$, přidání vrcholu/hrany $O(1)$ amort., test hrany $O(\deg(u))$ (setříděný $O(\lg n)$), průchod hran $O(n+m)$ — pro řídké reálné sítě.</details>
+2. **Vlastnosti sítí:** Vyjmenuj alespoň 4 lokální a 4 globální vlastnosti, jejich vzorce a proč nás zajímají.
+   <details><summary>Odpověď</summary>Lokální: stupeň $d_i=\sum_j A_{ij}$ (vliv), closeness $C_i=n/\sum_j d_{ij}$ a harmonic $C'_i$ (rychlost dosahu), betweenness $x_i=\sum_{st} n_{st}^i/g_{st}$ (mosty), lokální CC $C_i=\frac{2m_i}{n_i(n_i-1)}$ (trojúhelníky). Globální: hustota $H=\frac{2m}{n(n-1)}$ (řídkost), distribuce stupňů (huby), průměr $d(G)$ a prům. vzdálenost $\mu_L$ (malý svět), $C^{(1)}$ vs. $C^{(2)}$ (vážení hubů vs. malých uzlů), modularita $Q$ (komunity), asortativita $r$ (homofilie).</details>
+3. **Algoritmy komunit:** Srovnej Louvain, Girvan–Newman, CPM a Kernighan–Lin (kroky, co optimalizují, složitost).
+   <details><summary>Odpověď</summary>Louvain: hladová 2-fázová optimalizace $Q$ (přesuny + agregace), $O(n\log n)$. Girvan–Newman: odebírá hrany s max edge betweenness a přepočítává, řeže dle max $Q$, $O(n^3)$/krok ($O(m^2 n)$ celkem). CPM: překrývající se $k$-kliky přes Bron–Kerbosch $O(3^{n/3})$ + overlap matrix. Kernighan–Lin: bi-partition pevných velikostí minimalizací řezu přes $g_{ab}=D_a+D_b-2c_{ab}$.</details>
+4. **Modely + Odolnost:** Srovnej $G_{n,p}$, WS a BA model a vysvětli rozdíl v odolnosti proti chybě vs. útoku.
+   <details><summary>Odpověď</summary>$G_{n,p}$: Poisson, malé $L$, nízké $C=p$, fázový přechod $\langle d \rangle=1$. WS: vysoké $C$, malé $L$, bez hubů. BA: růst + preferenční připojování → power-law ($\alpha=3$, huby), nízké $C$. Bezškálová síť přežije náhodné chyby ($f_c\to 1$, trefují se okraje), ale padne po pár % cíleného útoku na huby.</details>
+5. **Konstrukce + Sampling:** Jak kombinovaná metoda spojuje $k$-NN a $\varepsilon$-radius a proč je RWMH lepší než RWS?
+   <details><summary>Odpověď</summary>Kombinovaná použije $\varepsilon$-radius v hustých oblastech ($\lvert\varepsilon\text{-radius}(v_i)\rvert > k$) a $k$-NN v řídkých, čímž brání izolovaným uzlům i spojování vzdálených bodů. RWS zkresluje výběr k hubům ($p_d = d(u)/2m$); RWMH akceptuje přesun jen při $p \le d(v)/d(u)$, čímž dává uniformní vzorek.</details>
 
-## 6. Zkouškový dril — Active Recall (10 otázek)
-
-1. **Srovnej matici sousednosti a seznam sousedů (paměť, časové složitosti operací, výhody a nevýhody).**
-   <details><summary>Odpověď</summary>
-   Matice: paměť $\Theta(n^2)$, test hrany / přidání / smazání hrany $O(1)$, přidání/smazání vrcholu a průchod všech hran $O(n^2)$, seznam sousedů a stupeň $O(n)$ — dobrá pro husté grafy a maticové operace. Seznam: paměť $\Theta(n+m)$, přidání vrcholu/hrany $O(1)$ amort., test hrany a smazání hrany $O(\deg(u))$ (setříděný $O(\lg n)$), seznam sousedů $O(1+\deg(v))$, průchod hran $O(n+m)$ — standard pro velké řídké reálné sítě.
-   </details>
-
-2. **Vyjmenuj hlavní lokální a globální vlastnosti sítí, uveď vzorec a proč je zkoumáme.**
-   <details><summary>Odpověď</summary>
-   Lokální: stupeň $d_i=\sum_j A_{ij}$ (vliv), excentricita $e(v_i)=\max_j d(v_i,v_j)$ (outliery), closeness $C_i=n/\sum_j d_{ij}$ a harmonic $C'_i$ (rychlost dosahu), betweenness $x_i=\sum_{st} n_{st}^i/g_{st}$ (mosty), lokální CC $C_i=\frac{2m_i}{n_i(n_i-1)}$ (trojúhelníky), reciprocita $r_i$ (co-links), kosinová podobnost $\sigma_{ij}$. Globální: hustota $H=\frac{2m}{n(n-1)}$ (výběr alg.), distribuce stupňů (Poisson vs. power-law huby), souvislost/giant component, průměr $d(G)=\max e(v_i)$ a prům. vzdálenost $\mu_L$ (malý svět), $C^{(1)}$ vs. $C^{(2)}$ (tranzitivita vs. průměr), modularita $Q$ (komunity), asortativita $r$ (homofilie).
-   </details>
-
-3. **Vysvětli modularitu jednoduše, napiš vzorec a uveď její dvě hlavní úskalí.**
-   <details><summary>Odpověď</summary>
-   Slovně: rozdíl mezi skutečným podílem hran uvnitř komunit a očekávaným podílem v náhodné síti se stejnými stupni uzlů. Vzorec: $Q = \frac{1}{2m}\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)\delta(c_i,c_j) \in [-0.5, 1)$. Úskalí: (1) *resolution limit* (slévá malé komunity pod práh nebo dělí velké), (2) nelze srovnávat $Q$ napříč sítěmi velmi odlišných velikostí.
-   </details>
-
-4. **Porovnej Girvan–Newman, Louvain, CPM a Kernighan–Lin (kroky, co optimalizují, složitost).**
-   <details><summary>Odpověď</summary>
-   Girvan–Newman: divizivní, odebírá hrany s max *edge betweenness* a přepočítává, řeže dle max $Q$; $O(n^3)$ na krok / $O(m^2 n)$ celkem. Louvain: hladová 2-fázová optimalizace $Q$ (lokální přesuny + agregace do superuzlů); $O(n\log n)$. CPM: hledá překrývající se $k$-clique komunity přes Bron–Kerbosch $O(3^{n/3})$ + *overlap matrix*. Kernighan–Lin: iterativní bi-partition pevných velikostí minimalizací řezu přes swap gain $g_{ab}=D_a+D_b-2c_{ab}$.
-   </details>
-
-5. **Jaký je rozdíl mezi globálním $C^{(1)}$ a $C^{(2)}$ a proč dávají u téže sítě různé číslo?**
-   <details><summary>Odpověď</summary>
-   $C^{(2)} = \frac{1}{n}\sum_i C_i$ průměruje lokální koeficienty — každý uzel má stejnou váhu, takže výsledek táhnou četné uzly s nízkým stupněm. $C^{(1)} = \frac{3\cdot\#\text{trojúhelníků}}{\#\text{spojených trojic}}$ dává větší váhu uzlům s vysokým stupněm (hubům, které tvoří mnoho otevřených trojic).
-   </details>
-
-6. **Jaké dva problémy má Closeness centrality a jak je řeší Harmonic Closeness?**
-   <details><summary>Odpověď</summary>
-   (1) V malém světě je $l_i \sim \log n$, rozptyl hodnot je malý a pořadí nestabilní. (2) V nesouvislé síti je $d_{ij}=\infty \Rightarrow C_i=0$ (a omezení na komponenty nadhodnocuje malé komponenty). Harmonic closeness $C_i' = \frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ dává pro $d_{ij}=\infty$ nulu a řeší nesouvislost.
-   </details>
-
-7. **Srovnej modely $G_{n,p}$, Watts–Strogatz a Barabási–Albert + popiš fázový přechod v $G_{n,p}$.**
-   <details><summary>Odpověď</summary>
-   $G_{n,p}$: náhodné hrany s pstí $p$ → Poisson stupně (bez hubů), malé $L$, nízké $C=p$. WS: přepojení kruhové mřížky s pstí $p$ → vysoké $C$ a malé $L$, ale stále bez hubů (Poisson-like). BA: růst + preferenční připojování ($p_i = d_i/2mt$) → mocninné rozdělení ($\alpha=3$, huby), malé $L$, nízké $C$. Fázový přechod v $G_{n,p}$: při $\langle d \rangle < 1$ malé stromy $O(\log n)$, v $\langle d \rangle = 1$ vznik obří komponenty $O(n^{2/3})$ (špička $D$), pro $\langle d \rangle > 1$ obří komponenta $\Theta(n)$, pro $\langle d \rangle > \log n$ graf souvislý.
-   </details>
-
-8. **Jak se liší $k$-NN, $\varepsilon$-radius a kombinovaná metoda při konstrukci sítě z dat?**
-   <details><summary>Odpověď</summary>
-   $k$-NN je obecně **orientovaná** a v řídkých oblastech spojuje nepodobné vzdálené body. $\varepsilon$-radius je **neorientovaná** ($W_{ij}=W_{ji}$), ale při špatném $\varepsilon$ tvoří izolované uzly nebo příliš husté shluky. Kombinovaná metoda použije $\varepsilon$-radius, pokud je v něm $> k$ sousedů (hustá oblast), jinak přepne na $k$-NN (řídká oblast).
-   </details>
-
-9. **Proč Random Walk Sampling (RWS) zkresluje stupně uzlů a jak přesně to opravuje RWMH?**
-   <details><summary>Odpověď</summary>
-   V RWS je pravděpodobnost návštěvy uzlu úměrná jeho stupni $p_d = d(u)/2m$ (preferuje huby). RWMH (Metropolis–Hastings) navrhne náhodného souseda $u$ uzlu $v$, vygeneruje $p \sim U(0,1)$ a přejde do $u$ jen když $p \le d(v)/d(u)$ (jinak zůstane ve $v$). Tím část přechodů na huby zamítá a zajišťuje uniformní rozdělení návštěv bez znalosti celého grafu.
-   </details>
-
-10. **Proč je bezškálová síť odolná proti náhodným selháním, ale křehká při cíleném útoku? Co přidává kaskádové selhání?**
-    <details><summary>Odpověď</summary>
-    Drtivá většina uzlů má malý stupeň, takže náhodné selhání zasáhne hlavně okrajové uzly a huby udrží síť pohromadě ($f_c \to 1$). Cílený útok vyřadí přímo huby s nejvyšším stupněm a síť se rychle rozpadne (nízké $f_c$). Kaskádové selhání zohledňuje tok $L_j$ a kapacitu $C_j = (1+\alpha)L_j$: po vyřazení uzlu se zátěž přerozdělí, přetíží další uzly ($L > C_j$) a spustí řetězový kolaps.
-    </details>
+- [ ] 🏆 **FINAL BOSS PORAŽEN — Jdeš na zkoušku!**
