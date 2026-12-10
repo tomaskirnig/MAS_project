@@ -84,11 +84,26 @@
 
 ### 🎮 Mini-boss L1 (30 s — odpověz z hlavy!)
 1. Máme sociální síť: 1 milion lidí, průměrně 50 přátel. Matice nebo seznam? Proč?
-   <details><summary>✅ Odpověď</summary><b>Seznam sousedů</b> ($\Theta(n+m)$). Síť je řídká ($m \approx 2{,}5 \cdot 10^7 \ll 10^{12}$), matice by potřebovala $\Theta(n^2) = 10^{12}$ políček.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   <b>Seznam sousedů</b> ($\Theta(n+m)$). Síť je řídká ($m \approx 2{,}5 \cdot 10^7 \ll 10^{12}$), matice by potřebovala $\Theta(n^2) = 10^{12}$ políček.
+
+   </details>
 2. Jaká je časová složitost zjištění „je $u$ spojen s $v$?“ v matici vs. v seznamu sousedů?
-   <details><summary>✅ Odpověď</summary>Matice: $O(1)$. Seznam: $O(\deg(u))$ (nebo $O(\lg n)$ při setříděném seznamu).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Matice: $O(1)$. Seznam: $O(\deg(u))$ (nebo $O(\lg n)$ při setříděném seznamu).
+
+   </details>
 3. Jakou složitost má přidání vrcholu v matici vs. v seznamu?
-   <details><summary>✅ Odpověď</summary>Matice: $O(n^2)$ (nový řádek + sloupec). Seznam: $O(1)$ amortizovaně.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Matice: $O(n^2)$ (nový řádek + sloupec). Seznam: $O(1)$ amortizovaně.
+
+   </details>
 
 - [ ] **Level 1 splněn!** *(Dej si 1 min pauzu a skoč na Level 2)*
 
@@ -136,11 +151,26 @@
 
 ### 🎮 Mini-boss L2 (30 s — odpověz z hlavy!)
 1. Uzel má stupeň 2, ale spojuje dvě velké oddělené kliky. Kterou centralitu bude mít obří a kterou malou?
-   <details><summary>✅ Odpověď</summary>Obří <b>Betweenness</b> (most pro všechny cesty mezi klikami), ale malý <b>Degree</b> (jen 2 sousedé).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Obří <b>Betweenness</b> (most pro všechny cesty mezi klikami), ale malý <b>Degree</b> (jen 2 sousedé).
+
+   </details>
 2. Proč u téže sítě vyjde globální $C^{(2)}$ jinak než tranzitivita $C^{(1)}$?
-   <details><summary>✅ Odpověď</summary>$C^{(2)} = \frac{1}{n}\sum C_i$ váží každý uzel stejně (tahají to malé uzly s vysokým CC), kdežto $C^{(1)} = \frac{3\cdot\#\Delta}{\#\text{trojic}}$ dává větší váhu hubům (mají hodně otevřených trojic).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   $C^{(2)} = \frac{1}{n}\sum C_i$ váží každý uzel stejně (tahají to malé uzly s vysokým CC), kdežto $C^{(1)} = \frac{3\cdot\#\Delta}{\#\text{trojic}}$ dává větší váhu hubům (mají hodně otevřených trojic).
+
+   </details>
 3. Jaké 2 problémy má Closeness centrality a jak je řeší Harmonic Closeness?
-   <details><summary>✅ Odpověď</summary>(1) Úzký rozptyl ($\sim\log n$, nestabilní žebříček), (2) nesouvislé grafy ($d=\infty \Rightarrow C_i=0$). Harmonic $\frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ dává pro $d_{ij}=\infty$ nulu.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   (1) Úzký rozptyl ($\sim\log n$, nestabilní žebříček), (2) nesouvislé grafy ($d=\infty \Rightarrow C_i=0$). Harmonic $\frac{1}{n-1}\sum_{j\neq i}\frac{1}{d_{ij}}$ dává pro $d_{ij}=\infty$ nulu.
+
+   </details>
 
 - [ ] **Level 2 splněn!** *(Dej si 2 min pauzu a skoč na Level 3)*
 
@@ -189,11 +219,26 @@
 
 ### 🎮 Mini-boss L3 (30 s — odpověz z hlavy!)
 1. Jak v jedné větě vysvětlíš modularitu $Q$ laikovi?
-   <details><summary>✅ Odpověď</summary>Rozdíl mezi skutečným podílem hran uvnitř komunit a tím, kolik by jich tam vzniklo čistě náhodou při zachování stupňů uzlů.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Rozdíl mezi skutečným podílem hran uvnitř komunit a tím, kolik by jich tam vzniklo čistě náhodou při zachování stupňů uzlů.
+
+   </details>
 2. Proč Girvan–Newman nefunguje na síť s 20 000 uzly, ale Louvain ano?
-   <details><summary>✅ Odpověď</summary>Girvan–Newman v každém kroku přepočítává nejkratší cesty všech dvojic ($O(n^3)$ na krok, celkem $O(m^2 n)$ — max stovky uzlů). Louvain má jen $O(n\log n)$.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Girvan–Newman v každém kroku přepočítává nejkratší cesty všech dvojic ($O(n^3)$ na krok, celkem $O(m^2 n)$ — max stovky uzlů). Louvain má jen $O(n\log n)$.
+
+   </details>
 3. Který z TOP 5 algoritmů najde **překrývající se** komunity a co hledá?
-   <details><summary>✅ Odpověď</summary><b>CPM (Clique Percolation Method)</b> — hledá maximální řetězce $k$-klik, které sdílejí $k-1$ uzlů.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   <b>CPM (Clique Percolation Method)</b> — hledá maximální řetězce $k$-klik, které sdílejí $k-1$ uzlů.
+
+   </details>
 
 - [ ] **Level 3 splněn!** *(Dej si 2 min pauzu a skoč na Level 4)*
 
@@ -243,11 +288,26 @@
 
 ### 🎮 Mini-boss L4 (30 s — odpověz z hlavy!)
 1. Při jakém průměrném stupni $\langle d \rangle$ vzniká v $G_{n,p}$ obří komponenta a kdy je graf souvislý?
-   <details><summary>✅ Odpověď</summary>Obří komponenta vzniká na perkolačním prahu $\langle d \rangle = 1$; graf je téměř jistě souvislý od $\langle d \rangle > \log n$.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Obří komponenta vzniká na perkolačním prahu $\langle d \rangle = 1$; graf je téměř jistě souvislý od $\langle d \rangle > \log n$.
+
+   </details>
 2. Jaké dva mechanismy dělají BA model bezškálovým?
-   <details><summary>✅ Odpověď</summary>1. Neustálý <b>růst</b> sítě (přibývají uzly), 2. <b>Preferenční připojování</b> ($p_i = d_i / 2mt$, bohatí bohatnou).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   1. Neustálý <b>růst</b> sítě (přibývají uzly), 2. <b>Preferenční připojování</b> ($p_i = d_i / 2mt$, bohatí bohatnou).
+
+   </details>
 3. Co chybí modelu Watts–Strogatz, aby odpovídal reálným sítím?
-   <details><summary>✅ Odpověď</summary>Chybí mu <b>huby</b> (má distribuci stupňů podobnou Poissonově, ne mocninnou).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Chybí mu <b>huby</b> (má distribuci stupňů podobnou Poissonově, ne mocninnou).
+
+   </details>
 
 - [ ] **Level 4 splněn!** *(Dej si 1 min pauzu a skoč na Level 5)*
 
@@ -270,9 +330,19 @@ Bezškálová síť je **nesmrtelná proti náhodným chybám** ($f_c \to 1$, tr
 
 ### 🎮 Mini-boss L5 (20 s — odpověz z hlavy!)
 1. Proč u bezškálové sítě platí pro náhodné selhání $f_c \to 1$, ale pro cílený útok je $f_c$ malinké?
-   <details><summary>✅ Odpověď</summary>Většina uzlů má malý stupeň, takže náhodná chyba trefuje jen okraje a huby drží síť vcelku. Cílený útok trefí přímo huby a síť se okamžitě rozpadne.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Většina uzlů má malý stupeň, takže náhodná chyba trefuje jen okraje a huby drží síť vcelku. Cílený útok trefí přímo huby a síť se okamžitě rozpadne.
+
+   </details>
 2. Kdy selže sousední uzel při kaskádovém selhání?
-   <details><summary>✅ Odpověď</summary>Když po přerozdělení zátěže překročí jeho nové zatížení jeho kapacitu $C_j = (1 + \alpha) L_j$.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Když po přerozdělení zátěže překročí jeho nové zatížení jeho kapacitu $C_j = (1 + \alpha) L_j$.
+
+   </details>
 
 - [ ] **Level 5 splněn!** *(Dej si 1 min pauzu a skoč na poslední Level 6)*
 
@@ -320,11 +390,26 @@ Bezškálová síť je **nesmrtelná proti náhodným chybám** ($f_c \to 1$, tr
 
 ### 🎮 Mini-boss L6 (30 s — odpověz z hlavy!)
 1. Proč je $k$-NN síť obecně orientovaná a $\varepsilon$-radius neorientovaná?
-   <details><summary>✅ Odpověď</summary>$j$ může být mezi $k$ nejbližšími sousedy $i$, ale $i$ nemusí být mezi $k$ nejbližšími $j$. U $\varepsilon$-radius je vzdálenost symetrická ($W_{ij}=W_{ji} < \varepsilon$).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   $j$ může být mezi $k$ nejbližšími sousedy $i$, ale $i$ nemusí být mezi $k$ nejbližšími $j$. U $\varepsilon$-radius je vzdálenost symetrická ($W_{ij}=W_{ji} < \varepsilon$).
+
+   </details>
 2. Jak přesně funguje RWMH a co opravuje?
-   <details><summary>✅ Odpověď</summary>Navrhne náhodného souseda $u$ uzlu $v$, hodí $p\sim U(0,1)$ a přejde jen pokud $p \le d(v)/d(u)$ (jinak zůstane ve $v$). Opravuje zkreslení RWS směrem k hubům.</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Navrhne náhodného souseda $u$ uzlu $v$, hodí $p\sim U(0,1)$ a přejde jen pokud $p \le d(v)/d(u)$ (jinak zůstane ve $v$). Opravuje zkreslení RWS směrem k hubům.
+
+   </details>
 3. Co měří Kolmogorov–Smirnovův test $D(P,Q)$?
-   <details><summary>✅ Odpověď</summary>Maximální svislý rozdíl mezi dvěma kumulativními distribučními funkcemi: $D(P,Q)=\max_{x\in S}\lvert P(x)-Q(x)\rvert \in [0,1]$ ($0$ = totožné).</details>
+   <details>
+   <summary>✅ Odpověď</summary>
+
+   Maximální svislý rozdíl mezi dvěma kumulativními distribučními funkcemi: $D(P,Q)=\max_{x\in S}\lvert P(x)-Q(x)\rvert \in [0,1]$ ($0$ = totožné).
+
+   </details>
 
 - [ ] **Level 6 splněn!** *(Už jen Final Boss — posledních 7 minut!)*
 
@@ -358,14 +443,39 @@ Bezškálová síť je **nesmrtelná proti náhodným chybám** ($f_c \to 1$, tr
 
 ### 🎯 5 zkouškových kill-shotů (odpověz nahlas před rozkliknutím!)
 1. **Reprezentace grafů:** Srovnej matici sousednosti a seznam sousedů (paměť, test hrany, přidání vrcholu, průchod hran, výhody/nevýhody).
-   <details><summary>Odpověď</summary>Matice: paměť $\Theta(n^2)$, test/přidání/smazání hrany $O(1)$, přidání/smazání vrcholu a průchod hran $O(n^2)$ — pro husté grafy a maticové operace. Seznam: paměť $\Theta(n+m)$, přidání vrcholu/hrany $O(1)$ amort., test hrany $O(\deg(u))$ (setříděný $O(\lg n)$), průchod hran $O(n+m)$ — pro řídké reálné sítě.</details>
+   <details>
+   <summary>Odpověď</summary>
+
+   Matice: paměť $\Theta(n^2)$, test/přidání/smazání hrany $O(1)$, přidání/smazání vrcholu a průchod hran $O(n^2)$ — pro husté grafy a maticové operace. Seznam: paměť $\Theta(n+m)$, přidání vrcholu/hrany $O(1)$ amort., test hrany $O(\deg(u))$ (setříděný $O(\lg n)$), průchod hran $O(n+m)$ — pro řídké reálné sítě.
+
+   </details>
 2. **Vlastnosti sítí:** Vyjmenuj alespoň 4 lokální a 4 globální vlastnosti, jejich vzorce a proč nás zajímají.
-   <details><summary>Odpověď</summary>Lokální: stupeň $d_i=\sum_j A_{ij}$ (vliv), closeness $C_i=n/\sum_j d_{ij}$ a harmonic $C'_i$ (rychlost dosahu), betweenness $x_i=\sum_{st} n_{st}^i/g_{st}$ (mosty), lokální CC $C_i=\frac{2m_i}{n_i(n_i-1)}$ (trojúhelníky). Globální: hustota $H=\frac{2m}{n(n-1)}$ (řídkost), distribuce stupňů (huby), průměr $d(G)$ a prům. vzdálenost $\mu_L$ (malý svět), $C^{(1)}$ vs. $C^{(2)}$ (vážení hubů vs. malých uzlů), modularita $Q$ (komunity), asortativita $r$ (homofilie).</details>
+   <details>
+   <summary>Odpověď</summary>
+
+   Lokální: stupeň $d_i=\sum_j A_{ij}$ (vliv), closeness $C_i=n/\sum_j d_{ij}$ a harmonic $C'_i$ (rychlost dosahu), betweenness $x_i=\sum_{st} n_{st}^i/g_{st}$ (mosty), lokální CC $C_i=\frac{2m_i}{n_i(n_i-1)}$ (trojúhelníky). Globální: hustota $H=\frac{2m}{n(n-1)}$ (řídkost), distribuce stupňů (huby), průměr $d(G)$ a prům. vzdálenost $\mu_L$ (malý svět), $C^{(1)}$ vs. $C^{(2)}$ (vážení hubů vs. malých uzlů), modularita $Q$ (komunity), asortativita $r$ (homofilie).
+
+   </details>
 3. **Algoritmy komunit:** Srovnej Louvain, Girvan–Newman, CPM a Kernighan–Lin (kroky, co optimalizují, složitost).
-   <details><summary>Odpověď</summary>Louvain: hladová 2-fázová optimalizace $Q$ (přesuny + agregace), $O(n\log n)$. Girvan–Newman: odebírá hrany s max edge betweenness a přepočítává, řeže dle max $Q$, $O(n^3)$/krok ($O(m^2 n)$ celkem). CPM: překrývající se $k$-kliky přes Bron–Kerbosch $O(3^{n/3})$ + overlap matrix. Kernighan–Lin: bi-partition pevných velikostí minimalizací řezu přes $g_{ab}=D_a+D_b-2c_{ab}$.</details>
+   <details>
+   <summary>Odpověď</summary>
+
+   Louvain: hladová 2-fázová optimalizace $Q$ (přesuny + agregace), $O(n\log n)$. Girvan–Newman: odebírá hrany s max edge betweenness a přepočítává, řeže dle max $Q$, $O(n^3)$/krok ($O(m^2 n)$ celkem). CPM: překrývající se $k$-kliky přes Bron–Kerbosch $O(3^{n/3})$ + overlap matrix. Kernighan–Lin: bi-partition pevných velikostí minimalizací řezu přes $g_{ab}=D_a+D_b-2c_{ab}$.
+
+   </details>
 4. **Modely + Odolnost:** Srovnej $G_{n,p}$, WS a BA model a vysvětli rozdíl v odolnosti proti chybě vs. útoku.
-   <details><summary>Odpověď</summary>$G_{n,p}$: Poisson, malé $L$, nízké $C=p$, fázový přechod $\langle d \rangle=1$. WS: vysoké $C$, malé $L$, bez hubů. BA: růst + preferenční připojování → power-law ($\alpha=3$, huby), nízké $C$. Bezškálová síť přežije náhodné chyby ($f_c\to 1$, trefují se okraje), ale padne po pár % cíleného útoku na huby.</details>
+   <details>
+   <summary>Odpověď</summary>
+
+   $G_{n,p}$: Poisson, malé $L$, nízké $C=p$, fázový přechod $\langle d \rangle=1$. WS: vysoké $C$, malé $L$, bez hubů. BA: růst + preferenční připojování → power-law ($\alpha=3$, huby), nízké $C$. Bezškálová síť přežije náhodné chyby ($f_c\to 1$, trefují se okraje), ale padne po pár % cíleného útoku na huby.
+
+   </details>
 5. **Konstrukce + Sampling:** Jak kombinovaná metoda spojuje $k$-NN a $\varepsilon$-radius a proč je RWMH lepší než RWS?
-   <details><summary>Odpověď</summary>Kombinovaná použije $\varepsilon$-radius v hustých oblastech ($\lvert\varepsilon\text{-radius}(v_i)\rvert > k$) a $k$-NN v řídkých, čímž brání izolovaným uzlům i spojování vzdálených bodů. RWS zkresluje výběr k hubům ($p_d = d(u)/2m$); RWMH akceptuje přesun jen při $p \le d(v)/d(u)$, čímž dává uniformní vzorek.</details>
+   <details>
+   <summary>Odpověď</summary>
+
+   Kombinovaná použije $\varepsilon$-radius v hustých oblastech ($\lvert\varepsilon\text{-radius}(v_i)\rvert > k$) a $k$-NN v řídkých, čímž brání izolovaným uzlům i spojování vzdálených bodů. RWS zkresluje výběr k hubům ($p_d = d(u)/2m$); RWMH akceptuje přesun jen při $p \le d(v)/d(u)$, čímž dává uniformní vzorek.
+
+   </details>
 
 - [ ] 🏆 **FINAL BOSS PORAŽEN — Jdeš na zkoušku!**

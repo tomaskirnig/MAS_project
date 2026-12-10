@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAS I — Zkouškový trenažér</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f8;
+      --text: #151b26;
+      --text-muted: #526075;
+      --border: #d5deeb;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --bad: #b91c1c;
+      --bad-soft: rgba(185, 28, 28, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #2c3a4f;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.16);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, 0.14);
+        --bad: #f87171;
+        --bad-soft: rgba(248, 113, 113, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.15);
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #2c3a4f;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Accessible visually-hidden radio inside interactive label */
+    .sr-radio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+      border: 2px solid transparent;
+      color: var(--text-muted);
+      background: transparent;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .chip:has(> :checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .chip:has(> :focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.35;
+    }
+
+    .chip:has(> :checked) .chip-dot {
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+    }
+
+    .filter-bar .chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      background: var(--surface-alt);
+    }
+
+    .filter-bar .chip:has(> :checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chip-mistakes:has(> :checked) {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    @supports not selector(:has(*)) {
+      .chip.is-checked {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--text);
+      }
+      .choice.is-checked {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    :root[data-theme="dark"] .btn-primary {
+      color: #0b1120;
+      font-weight: 600;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary {
+        color: #0b1120;
+        font-weight: 600;
+      }
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: var(--accent);
+    }
+
+    .btn-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .btn-bad {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    /* HUD */
+    .hud {
+      display: grid;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .hud-stats strong {
+      color: var(--text);
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Main Card using container queries */
+    .card {
+      container-type: inline-size;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card > header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: transparent;
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+    }
+
+    @container (min-width: 640px) {
+      .choices {
+        grid-template-columns: 1fr 1fr;
+      }
+      .question-title {
+        font-size: 1.2rem;
+      }
+    }
+
+    .choice {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 2px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .choice:hover:not(.is-locked) {
+      border-color: var(--border);
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .choice:has(> :checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice:has(> :focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .choice.is-correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .choice.is-wrong {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+
+    .choice.is-locked {
+      cursor: default;
+    }
+
+    .keycap {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .choice.is-correct .keycap {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .choice.is-wrong .keycap {
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .choice-text {
+      flex: 1 1 auto;
+      font-size: 0.94rem;
+    }
+
+    .choice-mark {
+      flex: 0 0 auto;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .feedback {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.92rem;
+    }
+
+    .feedback.is-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .feedback.is-bad {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+
+    .feedback-head {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card > footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Flashcard answer box */
+    .flash-answer {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      font-size: 0.95rem;
+    }
+
+    /* Summary breakdown */
+    .summary-score {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .summary-pct {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .breakdown {
+      display: grid;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    @container (max-width: 500px) {
+      .breakdown-row {
+        grid-template-columns: 1fr auto;
+      }
+      .breakdown-bar {
+        display: none;
+      }
+    }
+
+    .breakdown-bar {
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .breakdown-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* Inline math helpers */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.82em;
+      line-height: 1.05;
+      margin: 0 2px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>MAS I — Zkouškový trenažér</h1>
+        <p>Příprava na písemný test (<code>pr1</code>–<code>pr11</code>) · výpočty, pojmy, vzorce, chytáky</p>
+      </div>
+      <div class="controls-top">
+        <div class="segmented" role="radiogroup" aria-label="Režim učení" id="modeGroup">
+          <label class="chip">
+            <input class="sr-radio" type="radio" name="mode" value="quiz" checked>
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span>Kvíz (A/B/C/D)</span>
+          </label>
+          <label class="chip">
+            <input class="sr-radio" type="radio" name="mode" value="flash">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span>Z hlavy (12)</span>
+          </label>
+        </div>
+        <button type="button" class="btn" id="themeBtn" aria-label="Přepnout motiv">Motivy</button>
+      </div>
+    </header>
+
+    <section class="filter-bar" role="radiogroup" aria-label="Filtr témat" id="topicGroup"></section>
+
+    <section class="hud" aria-label="Průběh testu">
+      <div class="hud-stats">
+        <span id="hudProgress">Otázka <strong>0 / 0</strong></span>
+        <div class="hud-right">
+          <span id="hudCorrect">Správně: <strong>0</strong></span>
+          <span id="hudStreak">Série: <strong>0</strong></span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <article class="card" id="stage" aria-live="polite"></article>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "mas1_exam_v2";
+
+    const TOPICS = [
+      { id: "all",  label: "Vše" },
+      { id: "rep",  label: "L1 Reprezentace" },
+      { id: "prop", label: "L2 Vlastnosti" },
+      { id: "comm", label: "L3 Komunity" },
+      { id: "mod",  label: "L4 Modely" },
+      { id: "res",  label: "L5 Odolnost" },
+      { id: "samp", label: "L6 Konstrukce & Sampling" },
+      { id: "miss", label: "Chyby" }
+    ];
+
+    const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
+    // 48 zkouškových otázek (8 za každé ze 6 témat) — výpočty, teorie, vzorce, chytáky
+    const QUIZ_DATA = [
+      // === L1: Reprezentace a složitosti (8) ===
+      {
+        id: "rep1", topic: "rep", lecture: "pr1", calc: true,
+        q: "Graf má <i>n</i> = 10 000 vrcholů a <i>m</i> = 50 000 hran. Kolik prvků má jeho matice sousednosti <i>A</i> oproti matici incidence <i>B</i>?",
+        options: [
+          "Matice <i>A</i> má 10<sup>8</sup> prvků, matice <i>B</i> má 5 · 10<sup>8</sup> prvků",
+          "Matice <i>A</i> má 5 · 10<sup>8</sup> prvků, matice <i>B</i> má 10<sup>8</sup> prvků",
+          "Matice <i>A</i> má 10<sup>4</sup> prvků, matice <i>B</i> má 5 · 10<sup>4</sup> prvků",
+          "Matice <i>A</i> má 10<sup>8</sup> prvků, matice <i>B</i> má 2,5 · 10<sup>9</sup> prvků"
+        ],
+        correct: 0,
+        explain: "Matice sousednosti má rozměr <i>n</i> × <i>n</i> = 10 000 × 10 000 = 10<sup>8</sup> prvků. Matice incidence má rozměr <i>n</i> × <i>m</i> = 10 000 × 50 000 = 5 · 10<sup>8</sup> prvků."
+      },
+      {
+        id: "rep2", topic: "rep", lecture: "pr1",
+        q: "Která reprezentace grafu má pro řídkou síť (<i>m</i> = <i>O</i>(<i>n</i>)) nejmenší paměťovou náročnost při zachování rychlého procházení sousedů?",
+        options: [
+          "Matice sousednosti s pamětí Θ(<i>n</i><sup>2</sup>)",
+          "Seznam sousedů s pamětí Θ(<i>n</i> + <i>m</i>)",
+          "Matice incidence s pamětí Θ(<i>n</i> · <i>m</i>)",
+          "Matice vzdáleností s pamětí Θ(<i>n</i><sup>2</sup>)"
+        ],
+        correct: 1,
+        explain: "Pro řídké sítě (<i>m</i> ≪ <i>n</i><sup>2</sup>) potřebuje seznam sousedů jen Θ(<i>n</i> + <i>m</i>) paměti a sousedy uzlu <i>v</i> projde v <i>O</i>(deg(<i>v</i>)). Matice sousednosti i vzdáleností vyžadují Θ(<i>n</i><sup>2</sup>) a matice incidence Θ(<i>nm</i>)."
+      },
+      {
+        id: "rep3", topic: "rep", lecture: "pr1, pr9",
+        q: "Jaká je časová složitost dotazu „existuje hrana mezi uzly <i>u</i> a <i>v</i>?“ v matici sousednosti vs. nesetříděném vs. setříděném seznamu sousedů?",
+        options: [
+          "Matice <i>O</i>(1), nesetříděný seznam <i>O</i>(deg(<i>u</i>)), setříděný seznam <i>O</i>(lg <i>n</i>)",
+          "Matice <i>O</i>(<i>n</i>), nesetříděný seznam <i>O</i>(1), setříděný seznam <i>O</i>(lg <i>m</i>)",
+          "Matice <i>O</i>(1), nesetříděný seznam <i>O</i>(<i>n</i> + <i>m</i>), setříděný seznam <i>O</i>(deg(<i>u</i>))",
+          "Matice <i>O</i>(deg(<i>u</i>)), nesetříděný seznam <i>O</i>(<i>m</i>), setříděný seznam <i>O</i>(1)"
+        ],
+        correct: 0,
+        explain: "V matici jde o přímý přístup <i>A<sub>uv</sub></i> v <i>O</i>(1). V nesetříděném seznamu procházíme sousedy uzlu <i>u</i> v <i>O</i>(deg(<i>u</i>)); v setříděném seznamu lze použít binární vyhledávání v <i>O</i>(lg deg(<i>u</i>)) ≤ <i>O</i>(lg <i>n</i>)."
+      },
+      {
+        id: "rep4", topic: "rep", lecture: "pr1",
+        q: "Jakou složitost má přidání nového vrcholu a iterace přes všechny hrany v matici sousednosti oproti seznamu sousedů?",
+        options: [
+          "Matice <i>O</i>(<i>n</i>) a <i>O</i>(<i>m</i>); seznam <i>O</i>(1) a <i>O</i>(<i>n</i><sup>2</sup>)",
+          "Matice <i>O</i>(1) a <i>O</i>(<i>n</i><sup>2</sup>); seznam <i>O</i>(<i>n</i>) a <i>O</i>(<i>m</i>)",
+          "Matice <i>O</i>(<i>n</i><sup>2</sup>) pro obě; seznam <i>O</i>(1) amort. pro vrchol a <i>O</i>(<i>n</i> + <i>m</i>) pro hrany",
+          "Matice <i>O</i>(<i>n</i><sup>2</sup>) pro obě; seznam <i>O</i>(deg(<i>v</i>)) pro vrchol a <i>O</i>(<i>n</i><sup>2</sup>) pro hrany"
+        ],
+        correct: 2,
+        explain: "Přidání vrcholu do matice znamená zvětšení matice o řádek a sloupec (<i>O</i>(<i>n</i><sup>2</sup>)), průchod hran prochází všech <i>n</i><sup>2</sup> buněk. Seznam sousedů přidá prázdný seznam v <i>O</i>(1) amort. a projde hrany v <i>O</i>(<i>n</i> + <i>m</i>)."
+      },
+      {
+        id: "rep5", topic: "rep", lecture: "pr1",
+        q: "Jaké hodnoty obsahuje matice incidence <i>B</i> (<i>n</i> × <i>m</i>) pro orientovaný graf?",
+        options: [
+          "Hodnoty {0, 1}, kde 1 značí oba koncové vrcholy hrany",
+          "Hodnoty {1, −1, 0}, kde 1 značí počáteční vrchol a −1 koncový vrchol hrany",
+          "Reálné váhy hran na diagonále a nuly mimo diagonálu",
+          "Počty společných sousedů dvojice vrcholů <i>i</i> a <i>j</i>"
+        ],
+        correct: 1,
+        explain: "V matici incidence orientovaného grafu má prvek <i>B<sub>ij</sub></i> hodnotu 1, je-li <i>v<sub>i</sub></i> počáteční vrchol (PV) hrany <i>h<sub>j</sub></i>, −1, je-li <i>v<sub>i</sub></i> koncový vrchol (KV), a 0 jinak. Pro neorientovaný graf nabývá hodnot {0, 1}."
+      },
+      {
+        id: "rep6", topic: "rep", lecture: "pr1",
+        q: "Jaká je hlavní výhoda a hlavní nevýhoda reprezentace grafu seznamem hran (<i>edge list</i>)?",
+        options: [
+          "Výhoda: dotaz na sousedy v <i>O</i>(1); nevýhoda: paměť Θ(<i>n</i><sup>2</sup>)",
+          "Výhoda: přirozeně zachycuje izolované uzly bez tabulky vrcholů; nevýhoda: neumí váhy hran",
+          "Výhoda: kompaktní paměť Θ(<i>m</i>) vhodná pro uložení a stream; nevýhoda: hledání sousedů uzlu trvá <i>O</i>(<i>m</i>)",
+          "Výhoda: rychlé smazání vrcholu v <i>O</i>(1); nevýhoda: nelze uložit orientovaný graf"
+        ],
+        correct: 2,
+        explain: "Seznam hran ukládá jen existující dvojice (<i>v<sub>i</sub></i>, <i>v<sub>j</sub></i>) v prostoru Θ(<i>m</i>), což je ideální pro uložení na disk či datový stream. Zjištění všech sousedů konkrétního uzlu ale vyžaduje projít celý seznam hran v čase <i>O</i>(<i>m</i>)."
+      },
+      {
+        id: "rep7", topic: "rep", lecture: "pr2–pr9",
+        q: "Která trojice přiřazení „algoritmus → časová složitost“ odpovídá přednáškám MAS I?",
+        options: [
+          "BFS → <i>O</i>(<i>n</i> + <i>m</i>); Louvain → <i>O</i>(<i>n</i> log <i>n</i>); Floyd–Warshall → <i>O</i>(<i>n</i><sup>3</sup>)",
+          "BFS → <i>O</i>(<i>n</i><sup>2</sup>); Louvain → <i>O</i>(<i>n</i><sup>3</sup>); Floyd–Warshall → <i>O</i>(<i>n</i> log <i>n</i>)",
+          "Girvan–Newman → <i>O</i>(<i>n</i> log <i>n</i>); Bron–Kerbosch → <i>O</i>(<i>n</i> + <i>m</i>); BA simulace → <i>O</i>(<i>n</i><sup>2</sup>)",
+          "Floyd–Warshall → <i>O</i>(<i>m</i><sup>2</sup><i>n</i>); Louvain → <i>O</i>(3<sup><i>n</i>/3</sup>); BFS → <i>O</i>(<i>n</i><sup>3</sup>)"
+        ],
+        correct: 0,
+        explain: "BFS běží v <i>O</i>(<i>n</i> + <i>m</i>), Louvain v <i>O</i>(<i>n</i> log <i>n</i>) a Floyd–Warshall v <i>O</i>(<i>n</i><sup>3</sup>). Girvan–Newman stojí <i>O</i>(<i>n</i><sup>3</sup>) na krok (celkem <i>O</i>(<i>m</i><sup>2</sup><i>n</i>)), Bron–Kerbosch <i>O</i>(3<sup><i>n</i>/3</sup>) a BA přes pole výskytů <i>O</i>(<i>n</i>)."
+      },
+      {
+        id: "rep8", topic: "rep", lecture: "pr2",
+        q: "Co patří mezi základní kroky předzpracování (<i>preprocessing</i>) sítě před výpočtem strukturních metrik?",
+        options: [
+          "Převod všech neorientovaných hran na bipartitní graf a výpočet siluety",
+          "Určení orientovanosti, odstranění smyček a multihran (prostý graf), kontrola hustoty a souvislosti",
+          "Doplnění chybějících hran na úplný graf pomocí Gaussova RBF jádra",
+          "Nahrazení všech stupňů jejich logaritmy a sloučení izolovaných uzlů do kliky"
+        ],
+        correct: 1,
+        explain: "V předzpracování nejprve určíme orientovanost, odstraníme multihrany a smyčky (vznikne prostý graf), vyhodnotíme hustotu (husté grafy zpomalují algoritmy) a rozhodneme, zda pracovat jen s obří komponentou, nebo celou sítí."
+      },
+
+      // === L2: Lokální a globální vlastnosti (8) ===
+      {
+        id: "prop1", topic: "prop", lecture: "pr2", calc: true,
+        q: "Neorientovaný prostý graf má <i>n</i> = 10 vrcholů a <i>m</i> = 15 hran. Jaká je jeho hustota <i>H</i> a průměrný stupeň ⟨<i>d</i>⟩?",
+        options: [
+          `<i>H</i> = ${frac("1", "3")}, &nbsp; ⟨<i>d</i>⟩ = 3`,
+          `<i>H</i> = ${frac("1", "6")}, &nbsp; ⟨<i>d</i>⟩ = 1,5`,
+          `<i>H</i> = ${frac("1", "3")}, &nbsp; ⟨<i>d</i>⟩ = 1,5`,
+          `<i>H</i> = ${frac("2", "3")}, &nbsp; ⟨<i>d</i>⟩ = 6`
+        ],
+        correct: 0,
+        explain: "Pro neorientovaný prostý graf platí <i>H</i> = 2<i>m</i> / (<i>n</i>(<i>n</i> − 1)) = 30 / (10 · 9) = 1/3 ≈ 0,333 a ⟨<i>d</i>⟩ = 2<i>m</i> / <i>n</i> = 30 / 10 = 3."
+      },
+      {
+        id: "prop2", topic: "prop", lecture: "pr2", calc: true,
+        q: "Uzel <i>v</i> má stupeň <i>d<sub>v</sub></i> = 4 a mezi jeho sousedy existují právě 2 hrany. Jaký je jeho lokální shlukovací koeficient <i>C</i>(<i>v</i>)?",
+        options: [
+          `<i>C</i>(<i>v</i>) = ${frac("1", "2")}`,
+          `<i>C</i>(<i>v</i>) = ${frac("1", "3")}`,
+          `<i>C</i>(<i>v</i>) = ${frac("1", "6")}`,
+          `<i>C</i>(<i>v</i>) = ${frac("2", "3")}`
+        ],
+        correct: 1,
+        explain: "Lokální shlukovací koeficient je <i>C</i>(<i>v</i>) = 2<i>m<sub>v</sub></i> / (<i>n<sub>v</sub></i>(<i>n<sub>v</sub></i> − 1)), kde <i>n<sub>v</sub></i> = 4 sousedé a <i>m<sub>v</sub></i> = 2 hrany mezi nimi. Tedy <i>C</i>(<i>v</i>) = (2 · 2) / (4 · 3) = 4 / 12 = 1/3."
+      },
+      {
+        id: "prop3", topic: "prop", lecture: "pr3", calc: true,
+        q: "Uzly <i>i</i> a <i>j</i> mají stupně <i>d<sub>i</sub></i> = 4, <i>d<sub>j</sub></i> = 9 a sdílejí <i>n<sub>ij</sub></i> = 3 společné sousedy. Jaká je jejich kosinová podobnost σ<sub><i>ij</i></sub>?",
+        options: [
+          "σ<sub><i>ij</i></sub> = 0,25",
+          "σ<sub><i>ij</i></sub> = 0,50",
+          "σ<sub><i>ij</i></sub> = 0,75",
+          "σ<sub><i>ij</i></sub> = 0,33"
+        ],
+        correct: 1,
+        explain: "Kosinová podobnost je σ<sub><i>ij</i></sub> = <i>n<sub>ij</sub></i> / √(<i>d<sub>i</sub> d<sub>j</sub></i>) = 3 / √(4 · 9) = 3 / 6 = 0,50."
+      },
+      {
+        id: "prop4", topic: "prop", lecture: "pr2", calc: true,
+        q: "V nesouvislém grafu o <i>n</i> = 5 uzlech má uzel <i>v</i> nejkratší vzdálenosti k ostatním 4 uzlům rovny 1, 1, 2 a ∞. Jaká je jeho Harmonic Closeness <i>C</i>'<sub><i>v</i></sub>?",
+        options: [
+          "<i>C</i>'<sub><i>v</i></sub> = 0",
+          "<i>C</i>'<sub><i>v</i></sub> = 0,50",
+          "<i>C</i>'<sub><i>v</i></sub> = 0,625",
+          "<i>C</i>'<sub><i>v</i></sub> = 0,80"
+        ],
+        correct: 2,
+        explain: "Harmonic Closeness je <i>C</i>'<sub><i>v</i></sub> = (1 / (<i>n</i> − 1)) ∑<sub><i>j</i>≠<i>v</i></sub> 1/<i>d<sub>vj</sub></i>, přičemž 1/∞ = 0. Dostaneme (1/4) · (1/1 + 1/1 + 1/2 + 0) = 2,5 / 4 = 0,625."
+      },
+      {
+        id: "prop5", topic: "prop", lecture: "pr3", calc: true,
+        q: "Orientovaný graf má celkem <i>m</i> = 10 orientovaných hran, z toho 3 dvojice vrcholů mají hranu v obou směrech (tedy 6 orientovaných hran tvoří obousměrné páry). Jaká je globální reciprocita <i>r</i>?",
+        options: [
+          "<i>r</i> = 0,3",
+          "<i>r</i> = 0,6",
+          "<i>r</i> = 0,5",
+          "<i>r</i> = 0,7"
+        ],
+        correct: 1,
+        explain: "Globální reciprocita je <i>r</i> = (1/<i>m</i>) ∑<sub><i>ij</i></sub> <i>A<sub>ij</sub>A<sub>ji</sub></i>. Každý obousměrný pár přispěje do součtu dvakrát (<i>A<sub>ij</sub>A<sub>ji</sub></i> + <i>A<sub>ji</sub>A<sub>ij</sub></i> = 2), tedy 3 · 2 = 6 ze 10 hran ⇒ <i>r</i> = 6/10 = 0,6."
+      },
+      {
+        id: "prop6", topic: "prop", lecture: "pr2, pr3",
+        q: "Proč se průměrný shlukovací koeficient <i>C</i><sup>(2)</sup> a globální tranzitivita <i>C</i><sup>(1)</sup> u téže sítě typicky liší?",
+        options: [
+          "<i>C</i><sup>(2)</sup> váží všechny uzly stejně (tahají ho malé uzly), kdežto <i>C</i><sup>(1)</sup> dává vyšší váhu uzlům s mnoha trojicemi (hubům)",
+          "<i>C</i><sup>(1)</sup> počítá pouze uzavřené trojúhelníky v největší klice, kdežto <i>C</i><sup>(2)</sup> v celém grafu",
+          "<i>C</i><sup>(2)</sup> vylučuje uzly stupně menšího než 2, kdežto <i>C</i><sup>(1)</sup> jim přisuzuje hodnotu 1",
+          "<i>C</i><sup>(1)</sup> měří podíl neorientovaných hran, kdežto <i>C</i><sup>(2)</sup> měří pouze orientované cykly"
+        ],
+        correct: 0,
+        explain: "<i>C</i><sup>(2)</sup> = (1/<i>n</i>) ∑ <i>C<sub>i</sub></i> přičítá každému uzlu stejnou váhu 1/<i>n</i> (dominují malé uzly s vysokým <i>C<sub>i</sub></i>). Tranzitivita <i>C</i><sup>(1)</sup> = 3·#Δ / #trojic váží uzly počtem jejich trojic <i>d<sub>i</sub></i>(<i>d<sub>i</sub></i>−1)/2, takže ji stahují huby."
+      },
+      {
+        id: "prop7", topic: "prop", lecture: "pr2",
+        q: "Jaké dvě vlastnosti platí pro průměr sítě (<i>diameter</i>) <i>d</i>(<i>G</i>) a klasickou Closeness centralitu?",
+        options: [
+          "Průměr sítě je aritmetický průměr vzdáleností; Closeness je vždy vyšší u okrajových uzlů",
+          "Průměr sítě je maximum excentricit max<sub><i>i</i></sub> <i>e</i>(<i>v<sub>i</sub></i>); Closeness má v malém světě úzký rozptyl (~log <i>n</i>) a v nesouvislých sítích klesá k 0",
+          "Průměr sítě je minimální excentricita; Closeness je metrika splňující trojúhelníkovou nerovnost",
+          "Průměr sítě určuje uzel s nejvyšší Betweenness; Closeness koreluje vždy lineárně se stupněm"
+        ],
+        correct: 1,
+        explain: "Průměr <i>d</i>(<i>G</i>) = max<sub><i>i</i></sub> <i>e</i>(<i>v<sub>i</sub></i>) je největší nejkratší vzdálenost (vrchol s <i>e</i>(<i>v<sub>i</sub></i>) = <i>d</i>(<i>G</i>) je <i>outlier</i>). Klasická Closeness trpí úzkým rozptylem v malém světě a kolapsem na 0 při <i>d<sub>ij</sub></i> = ∞."
+      },
+      {
+        id: "prop8", topic: "prop", lecture: "pr10",
+        q: "Jak se liší asortativita stupňů <i>r</i> u sociálních sítí oproti technologickým a biologickým sítím (Newman 2003)?",
+        options: [
+          "Sociální sítě jsou neasortativní (<i>r</i> = 0), biologické mají <i>r</i> &gt; 0",
+          "Sociální sítě jsou asortativní (<i>r</i> &gt; 0, jádro–periferie), technologické a biologické disasortativní (<i>r</i> &lt; 0, hvězdy)",
+          "Obě skupiny mají <i>r</i> &lt; 0, protože huby se vždy spojují výhradně s listy",
+          "Sociální sítě mají <i>r</i> &lt; 0, zatímco Internet a proteinové sítě mají <i>r</i> &gt; 0"
+        ],
+        correct: 1,
+        explain: "V sociálních sítích se vysoce propojení jedinci spojují s dalšími vysoce propojenými (<i>r</i> &gt; 0). V technologických (Internet) a biologických sítích se huby napojují převážně na malé uzly (<i>r</i> &lt; 0)."
+      },
+
+      // === L3: Komunity a modularita Q (8) ===
+      {
+        id: "comm1", topic: "comm", lecture: "pr4", calc: true,
+        q: "V algoritmu Kernighan–Lin je uzel <i>a</i> ∈ <i>A</i> s hodnotou <i>D<sub>a</sub></i> = 3, uzel <i>b</i> ∈ <i>B</i> s <i>D<sub>b</sub></i> = 2 a cena hrany mezi nimi je <i>c<sub>ab</sub></i> = 1. Jaký je zisk výměny <i>g<sub>ab</sub></i>?",
+        options: [
+          "<i>g<sub>ab</sub></i> = 3",
+          "<i>g<sub>ab</sub></i> = 4",
+          "<i>g<sub>ab</sub></i> = 5",
+          "<i>g<sub>ab</sub></i> = 7"
+        ],
+        correct: 0,
+        explain: "Vzorec pro zisk z výměny dvojice (<i>a</i>, <i>b</i>) v Kernighan–Lin je <i>g<sub>ab</sub></i> = <i>D<sub>a</sub></i> + <i>D<sub>b</sub></i> − 2<i>c<sub>ab</sub></i> = 3 + 2 − 2 · 1 = 3."
+      },
+      {
+        id: "comm2", topic: "comm", lecture: "pr4", calc: true,
+        q: "Rozdělení grafu na dvě skupiny <i>V</i><sub>1</sub> a <i>V</i><sub>2</sub> má cenu řezu cut = 4, součet stupňů Vol(<i>V</i><sub>1</sub>) = 8 a Vol(<i>V</i><sub>2</sub>) = 16. Jaká je hodnota Normalized cut?",
+        options: [
+          "0,25",
+          "0,50",
+          "0,75",
+          "1,00"
+        ],
+        correct: 2,
+        explain: "Normalized cut je cut/Vol(<i>V</i><sub>1</sub>) + cut/Vol(<i>V</i><sub>2</sub>) = 4/8 + 4/16 = 0,5 + 0,25 = 0,75."
+      },
+      {
+        id: "comm3", topic: "comm", lecture: "pr5", calc: true,
+        q: "V lokálním algoritmu Zaiane má plášť komunity <i>B</i><sub>in_edge</sub> = 6 vnitřních vazeb a <i>B</i><sub>out_edge</sub> = 4 vnější vazby. Jaká je ostrost hranice <i>R</i>?",
+        options: [
+          "<i>R</i> = 0,40",
+          "<i>R</i> = 0,60",
+          "<i>R</i> = 0,67",
+          "<i>R</i> = 1,50"
+        ],
+        correct: 1,
+        explain: "Ostrost hranice komunity v algoritmu Zaiane je <i>R</i> = <i>B</i><sub>in_edge</sub> / (<i>B</i><sub>out_edge</sub> + <i>B</i><sub>in_edge</sub>) = 6 / (4 + 6) = 0,60 ∈ (0, 1)."
+      },
+      {
+        id: "comm4", topic: "comm", lecture: "pr4",
+        q: "Jak je definována modularita <i>Q</i> ∈ [−0,5; 1) a jaká je její hodnota, pokud celá síť tvoří jednu komunitu?",
+        options: [
+          `<i>Q</i> = ${frac("1", "2<i>m</i>")} ∑<sub><i>ij</i></sub> (<i>A<sub>ij</sub></i> − ${frac("<i>k<sub>i</sub> k<sub>j</sub></i>", "2<i>m</i>")}) δ(<i>c<sub>i</sub></i>, <i>c<sub>j</sub></i>); pro 1 komunitu <i>Q</i> = 0`,
+          `<i>Q</i> = ${frac("1", "<i>n</i>")} ∑<sub><i>ij</i></sub> (<i>A<sub>ij</sub></i> − <i>k<sub>i</sub> k<sub>j</sub></i>) δ(<i>c<sub>i</sub></i>, <i>c<sub>j</sub></i>); pro 1 komunitu <i>Q</i> = 1`,
+          `<i>Q</i> = ${frac("1", "2<i>m</i>")} ∑<sub><i>ij</i></sub> <i>A<sub>ij</sub></i> δ(<i>c<sub>i</sub></i>, <i>c<sub>j</sub></i>); pro 1 komunitu <i>Q</i> = 1`,
+          `<i>Q</i> = ∑<sub><i>ij</i></sub> (${frac("<i>k<sub>i</sub> k<sub>j</sub></i>", "2<i>m</i>")} − <i>A<sub>ij</sub></i>) δ(<i>c<sub>i</sub></i>, <i>c<sub>j</sub></i>); pro 1 komunitu <i>Q</i> = −0,5`
+        ],
+        correct: 0,
+        explain: "Modularita porovnává skutečný podíl vnitřních hran s očekávaným podílem v náhodné síti se stejnými stupni (konfigurační model, pravděpodobnost spojení konců hran <i>k<sub>i</sub>k<sub>j</sub></i>/2<i>m</i>). Je-li vše v 1 komunitě, δ = 1 všude a součet dá přesně 0."
+      },
+      {
+        id: "comm5", topic: "comm", lecture: "pr4, pr5",
+        q: "Které dvě pasti omezují interpretaci a použití modularity <i>Q</i>?",
+        options: [
+          "Funguje jen pro orientované vážené grafy a vyžaduje zadání počtu komunit <i>k</i>",
+          "Resolution limit (slévání malých komunit) a nesrovnatelnost hodnot <i>Q</i> mezi různě velkými sítěmi",
+          "Vždy nachází překrývající se komunity a ignoruje váhy smyček",
+          "Exponenciální složitost samotného vyhodnocení vzorce <i>Q</i> při daném rozdělení"
+        ],
+        correct: 1,
+        explain: "Optimalizace <i>Q</i> trpí limitem rozlišení (<i>resolution limit</i>: malé těsné komunity slije do větší) a maximální dosažitelná hodnota <i>Q</i> závisí na velikosti sítě i počtu shluků, takže nelze srovnávat <i>Q</i> napříč různými sítěmi."
+      },
+      {
+        id: "comm6", topic: "comm", lecture: "pr4, pr5",
+        q: "Jak se liší princip a složitost algoritmů Louvain a Girvan–Newman?",
+        options: [
+          "Louvain aglomerativně maximalizuje Δ<i>Q</i> ve dvou fázích v <i>O</i>(<i>n</i> log <i>n</i>); Girvan–Newman divizivně maže a přepočítává max edge betweenness v <i>O</i>(<i>n</i><sup>3</sup>)/krok",
+          "Louvain je divizivní metoda v <i>O</i>(<i>m</i><sup>2</sup><i>n</i>); Girvan–Newman je lokální seed-expansion v <i>O</i>(<i>n</i> + <i>m</i>)",
+          "Oba algoritmy optimalizují stejný Ratio cut pomocí náhodných procházek délky <i>t</i>",
+          "Girvan–Newman v každém kroku slučuje superuzly; Louvain odřezává hrany s nejnižším stupněm"
+        ],
+        correct: 0,
+        explain: "Louvain opakuje lokální přesuny uzlů (max Δ<i>Q</i>) a agregaci komunit do superuzlů v čase <i>O</i>(<i>n</i> log <i>n</i>). Girvan–Newman spočítá edge betweenness, odstraní hranu s maximem a přepočítá vše znovu (<i>O</i>(<i>n</i><sup>3</sup>)/krok, celkem <i>O</i>(<i>m</i><sup>2</sup><i>n</i>))."
+      },
+      {
+        id: "comm7", topic: "comm", lecture: "pr4",
+        q: "Jakým způsobem detekuje překrývající se komunity metoda CPM (Clique Percolation Method)?",
+        options: [
+          "Přiřadí každý uzel více shlukům pomocí měkkého <i>k</i>-means nad maticí vzdáleností",
+          "Najde maximální kliky (Bron–Kerbosch, <i>O</i>(3<sup><i>n</i>/3</sup>)) a v overlap matici spojí <i>k</i>-kliky sdílející alespoň <i>k</i> − 1 uzlů",
+          "Spouští Label Propagation asynchronně z více náhodných startovních uzlů současně",
+          "Opakovaně počítá Max-Flow min-cut mezi každou dvojicí uzlů stupně alespoň <i>k</i>"
+        ],
+        correct: 1,
+        explain: "CPM hledá maximální kliky, sestaví matici překryvů (overlap matrix) a prahuje ji: na diagonále ≥ <i>k</i>, mimo diagonálu ≥ <i>k</i> − 1. Souvislé komponenty takto propojených <i>k</i>-klik tvoří překrývající se komunity."
+      },
+      {
+        id: "comm8", topic: "comm", lecture: "pr4",
+        q: "Proč je přesné nalezení optimálního rozkladu sítě na komunity výpočetně neúnosné (NP-těžké) a co vyjadřuje Bellovo číslo <i>B<sub>n</sub></i>?",
+        options: [
+          "Počet všech rozkladů <i>n</i> uzlů do neprázdných komunit roste jako <i>B<sub>n</sub></i> = ∑<sub><i>k</i>=1..<i>n</i></sub> <i>S</i>(<i>n</i>, <i>k</i>), což je superexponenciální",
+          "Bellovo číslo udává minimální počet hran, které musí být odstraněny v Max-Flow min-cut",
+          "Počet rozkladů na <i>k</i> komunit je omezen polynomem <i>n</i><sup>2</sup>, ale výpočet modularity je exponenciální",
+          "<i>S</i>(<i>n</i>, <i>k</i>) udává počet hran v úplném grafu a roste jako <i>n</i>(<i>n</i> − 1)/2"
+        ],
+        correct: 0,
+        explain: "Počet rozkladů <i>n</i> prvků do <i>k</i> neprázdných tříd je Stirlingovo číslo 2. druhu <i>S</i>(<i>n</i>, <i>k</i>). Součet přes všechna <i>k</i> dává Bellovo číslo <i>B<sub>n</sub></i>, které roste mnohem rychleji než exponenciálně — proto používáme heuristiky."
+      },
+
+      // === L4: Modely sítí a fázový přechod (8) ===
+      {
+        id: "mod1", topic: "mod", lecture: "pr7", calc: true,
+        q: "Náhodný graf <i>G<sub>n,p</sub></i> má <i>n</i> = 1 000 vrcholů a pravděpodobnost hrany <i>p</i> = 0,005. Jaký je přibližný průměrný stupeň ⟨<i>d</i>⟩ a v jakém režimu fázového přechodu se graf nachází?",
+        options: [
+          "⟨<i>d</i>⟩ ≈ 0,5; graf tvoří jen malé izolované ostrůvky <i>O</i>(log <i>n</i>)",
+          "⟨<i>d</i>⟩ ≈ 5; existuje obří komponenta Θ(<i>n</i>), ale graf ještě není nad prahem souvislosti log <i>n</i> ≈ 6,9",
+          "⟨<i>d</i>⟩ ≈ 50; graf je téměř jistě souvislý s malým průměrem",
+          "⟨<i>d</i>⟩ ≈ 1; graf leží přesně na perkolačním prahu s obří komponentou <i>O</i>(<i>n</i><sup>2/3</sup>)"
+        ],
+        correct: 1,
+        explain: "⟨<i>d</i>⟩ = (<i>n</i> − 1)<i>p</i> ≈ 1 000 · 0,005 = 5. Protože 1 &lt; ⟨<i>d</i>⟩ = 5 &lt; ln(1 000) ≈ 6,91, má graf obří komponentu Θ(<i>n</i>) (a dokonce ≥ 3,5, takže <i>L</i> ≈ log <i>n</i> / log⟨<i>d</i>⟩), ale ještě nepřekročil práh jisté souvislosti."
+      },
+      {
+        id: "mod2", topic: "mod", lecture: "pr8", calc: true,
+        q: "V Barabási–Albertově (BA) modelu má uzel <i>i</i> stupeň <i>d<sub>i</sub></i> = 8 a součet stupňů všech aktuálních uzlů je ∑<sub><i>j</i></sub> <i>d<sub>j</sub></i> = 40. S jakou pravděpodobností se k uzlu <i>i</i> připojí nová hrana?",
+        options: [
+          "0,10",
+          "0,20",
+          "0,40",
+          "0,80"
+        ],
+        correct: 1,
+        explain: "Preferenční připojování v BA modelu dává pravděpodobnost <i>p<sub>i</sub></i> = <i>d<sub>i</sub></i> / ∑<sub><i>j</i></sub> <i>d<sub>j</sub></i> = 8 / 40 = 0,20."
+      },
+      {
+        id: "mod3", topic: "mod", lecture: "pr6, pr7",
+        q: "Jaký je rozdíl mezi modely <i>G<sub>n,m</sub></i> a <i>G<sub>n,p</sub></i> a jaké globální vlastnosti má <i>G<sub>n,p</sub></i>?",
+        options: [
+          "<i>G<sub>n,m</sub></i> má pevně <i>m</i> hran, <i>G<sub>n,p</sub></i> každou hranu s pstí <i>p</i> (generování Θ(<i>n</i><sup>2</sup>)); má Poissonovu distribuci, malé <i>L</i> a nízké <i>C</i> = <i>p</i> → 0",
+          "<i>G<sub>n,p</sub></i> má pevně <i>m</i> hran a mocninnou distribuci; <i>G<sub>n,m</sub></i> má vysoké shlukování <i>C</i> ≈ 0,5",
+          "Oba modely generují huby a shlukování nezávislé na velikosti <i>n</i> v čase <i>O</i>(<i>n</i>)",
+          "<i>G<sub>n,p</sub></i> zaručuje souvislost pro každé <i>p</i> &gt; 0 a konstantní stupeň všech vrcholů"
+        ],
+        correct: 0,
+        explain: "<i>G<sub>n,m</sub></i> (Erdős–Rényi) fixuje počet hran <i>m</i>; <i>G<sub>n,p</sub></i> (Gilbert) losuje každou z <i>n</i>(<i>n</i>−1)/2 dvojic s pstí <i>p</i> v Θ(<i>n</i><sup>2</sup>). Má binomickou/Poissonovu distribuci (bez hubů), malé <i>L</i> ≈ log <i>n</i> / log⟨<i>d</i>⟩, ale <i>C</i> = <i>p</i> → 0."
+      },
+      {
+        id: "mod4", topic: "mod", lecture: "pr7",
+        q: "Co nastává v náhodném grafu <i>G<sub>n,p</sub></i> přesně na perkolačním prahu ⟨<i>d</i>⟩ = 1 a při jakém ⟨<i>d</i>⟩ se stává téměř jistě souvislým?",
+        options: [
+          "Na ⟨<i>d</i>⟩ = 1 mizí poslední cykly; souvislým se stává při ⟨<i>d</i>⟩ &gt; 2",
+          "Na ⟨<i>d</i>⟩ = 1 vzniká obří komponenta velikosti <i>O</i>(<i>n</i><sup>2/3</sup>) a průměr <i>D</i> je na maximu; souvislý od ⟨<i>d</i>⟩ &gt; log <i>n</i>",
+          "Na ⟨<i>d</i>⟩ = 1 vzniká úplný graf; souvislým se stává od ⟨<i>d</i>⟩ &gt; √<i>n</i>",
+          "Na ⟨<i>d</i>⟩ = 1 je polovina uzlů izolovaných; souvislý od ⟨<i>d</i>⟩ = 3,5"
+        ],
+        correct: 1,
+        explain: "Pod ⟨<i>d</i>⟩ = 1 jsou jen komponenty <i>O</i>(log <i>n</i>). Na perkolačním prahu ⟨<i>d</i>⟩ = 1 se zrodí obří komponenta <i>O</i>(<i>n</i><sup>2/3</sup>) a průměr grafu <i>D</i> kulminuje. Od ⟨<i>d</i>⟩ &gt; log <i>n</i> (min (<i>n</i> log <i>n</i>)/2 hran) je téměř každý graf souvislý."
+      },
+      {
+        id: "mod5", topic: "mod", lecture: "pr7",
+        q: "Čím se liší Watts–Strogatz (WS) od Watts–Newman (WN) a v čem oba modely stále zaostávají za reálnými sítěmi?",
+        options: [
+          "WS přepojuje hrany (může graf rozpojit), WN zkratky jen přidává (vždy souvislý); oběma chybí huby",
+          "WS má nízké shlukování <i>C</i>, WN má vysoké <i>C</i>; oběma chybí krátké průměrné vzdálenosti <i>L</i>",
+          "WN přepojuje hrany s preferenčním připojením, WS je náhodný; oba mají mocninnou distribuci",
+          "WS začíná jako strom, WN jako úplný graf; oba vytvářejí pouze disasortativní sítě"
+        ],
+        correct: 0,
+        explain: "Oba modely vycházejí z kruhové mřížky a kombinují vysoké <i>C</i> s malým <i>L</i> (vlastnost malého světa). WS stávající hrany přepojuje (může izolovat uzly), WN hrany jen přidává. Distribuce stupňů ale zůstává blízká Poissonově — bez hubů."
+      },
+      {
+        id: "mod6", topic: "mod", lecture: "pr8",
+        q: "Jaké parametry má výstup Barabási–Albertova (BA) modelu a jakou složitostí jej lze simulovat pomocí pole výskytů uzlů?",
+        options: [
+          "Exponent α = 2 závislý na <i>m</i>, vysoké shlukování <i>C</i>, simulace v <i>O</i>(<i>n</i><sup>2</sup>)",
+          "Exponent α = 3 nezávislý na <i>m</i>, nízké shlukování <i>C</i> klesající s <i>n</i>, simulace v <i>O</i>(<i>n</i>)",
+          "Poissonova distribuce se středem <i>m</i>, vysoké <i>C</i>, simulace v <i>O</i>(<i>n</i> log <i>n</i>)",
+          "Exponent α = 3,5, velké <i>L</i> ~ √<i>n</i>, simulace v <i>O</i>(<i>n</i><sup>3</sup>)"
+        ],
+        correct: 1,
+        explain: "BA model (růst + preferenční připojování) generuje bezškálovou síť typu jádro–periferie s mocninným exponentem α = 3 (nezávisle na počtu hran <i>m</i> nového uzlu), velmi malým <i>L</i>, ale nízkým <i>C</i>. V poli výskytů se každý uzel vyskytuje <i>d<sub>i</sub></i>-krát, takže losování souseda běží v <i>O</i>(1) a celá simulace v <i>O</i>(<i>n</i>)."
+      },
+      {
+        id: "mod7", topic: "mod", lecture: "pr7, pr8",
+        q: "Proč se při ověřování mocninného rozdělení stupňů používá CCDF <i>F</i>(<i>x</i>) = <i>P</i>(<i>X</i> ≥ <i>x</i>) a jak vypadá mocninný zákon v log-log měřítku?",
+        options: [
+          "CCDF odstraňuje šum v řídkém chvostu histogramu (PMF); mocninný zákon se v log-log grafu zobrazí jako přímka",
+          "CCDF převádí mocninné rozdělení na Poissonovo; v log-log grafu tvoří zvonovitou křivku",
+          "CCDF je definována jen pro spojité veličiny; v log-log grafu tvoří parabolu",
+          "CCDF zdůrazňuje pouze uzly s nejnižším stupněm; v log-log grafu roste exponenciálně"
+        ],
+        correct: 0,
+        explain: "Pro vysoké stupně v chvostu má mnoho hodnot v PMF četnost 0 či 1, což způsobuje silný šum. Doplňková kumulativní funkce CCDF křivku vyhladí a ze vztahu log(<i>bx</i><sup>α</sup>) = log <i>b</i> + α log <i>x</i> dává v log-log grafu přímku."
+      },
+      {
+        id: "mod8", topic: "mod", lecture: "pr6, pr8",
+        q: "Co znamená vlastnost „bezškálová“ (<i>scale-free</i>, α ≤ 3) a jak se v tabulce modelů chová pravidelná mřížka?",
+        options: [
+          "<i>Scale-free</i> znamená stejný stupeň všech uzlů; mřížka má malé <i>L</i> i vysoké <i>C</i>",
+          "<i>Scale-free</i> znamená absenci typického měřítka uzlu (průměr nereprezentuje síť); mřížka má velké <i>L</i> a bez hubů",
+          "<i>Scale-free</i> znamená konečný malý rozptyl stupňů; mřížka má mocninné rozdělení stupňů",
+          "<i>Scale-free</i> platí jen pro grafy s <i>L</i> ~ <i>n</i>; mřížka má vždy nulové shlukování"
+        ],
+        correct: 1,
+        explain: "Pro α ≤ 3 diverguje rozptyl stupňů — uzly se liší o řády a neexistuje „typický“ uzel. Pravidelná mřížka má konstantní stupeň, velké <i>L</i> (neplatí malý svět) a vysoké <i>C</i> u trojúhelníkové mřížky (u čtvercové 0)."
+      },
+
+      // === L5: Odolnost sítí a kaskády (8) ===
+      {
+        id: "res1", topic: "res", lecture: "pr11", calc: true,
+        q: "V modelu kaskádového selhání má uzel <i>j</i> běžné zatížení <i>L<sub>j</sub></i> = 20 a parametr tolerance α = 0,25. Jaká je jeho maximální kapacita <i>C<sub>j</sub></i> (kdy selže)?",
+        options: [
+          "<i>C<sub>j</sub></i> = 20,25 (selže při <i>L</i><sub>nové</sub> &gt; 20,25)",
+          "<i>C<sub>j</sub></i> = 25 (selže při <i>L</i><sub>nové</sub> &gt; 25)",
+          "<i>C<sub>j</sub></i> = 15 (selže při <i>L</i><sub>nové</sub> &gt; 15)",
+          "<i>C<sub>j</sub></i> = 80 (selže při <i>L</i><sub>nové</sub> &gt; 80)"
+        ],
+        correct: 1,
+        explain: "Kapacita uzlu je <i>C<sub>j</sub></i> = (1 + α) <i>L<sub>j</sub></i> = (1 + 0,25) · 20 = 25. Jakmile po přerozdělení zátěže překročí nové zatížení hodnotu 25, uzel selže."
+      },
+      {
+        id: "res2", topic: "res", lecture: "pr11", calc: true,
+        q: "Jaká bude kapacita uzlu <i>C<sub>j</sub></i> při nastavení parametru tolerance α = 0 a jaký to má dopad na kaskádové selhání?",
+        options: [
+          "<i>C<sub>j</sub></i> = 0; síť nemůže nést žádnou počáteční zátěž",
+          "<i>C<sub>j</sub></i> = <i>L<sub>j</sub></i>; uzly nemají žádnou rezervu a libovolný nárůst zátěže po výpadku spustí kaskádu",
+          "<i>C<sub>j</sub></i> = 2<i>L<sub>j</sub></i>; každý uzel pojme dvojnásobek běžného zatížení",
+          "<i>C<sub>j</sub></i> = ∞; síť je absolutně imunní vůči přetížení"
+        ],
+        correct: 1,
+        explain: "Dosazením α = 0 do <i>C<sub>j</sub></i> = (1 + α)<i>L<sub>j</sub></i> dostaneme <i>C<sub>j</sub></i> = <i>L<sub>j</sub></i>. Zátěž uzlů je přesně na hraně kapacity — jakýkoliv přesun zátěže z vyřazeného uzlu ihned shodí další uzly."
+      },
+      {
+        id: "res3", topic: "res", lecture: "pr11",
+        q: "Co v teorii odolnosti sítí rozlišují pojmy <i>site percolation</i> a <i>bond percolation</i> a co vyjadřuje kritický podíl <i>f<sub>c</sub></i>?",
+        options: [
+          "<i>Site</i> odebírá vrcholy, <i>bond</i> odebírá hrany; <i>f<sub>c</sub></i> je podíl odstraněných prvků, při němž zmizí obří komponenta",
+          "<i>Site</i> odebírá pouze huby, <i>bond</i> pouze listy; <i>f<sub>c</sub></i> je průměrná velikost kaskády",
+          "<i>Site</i> měří vznik obří komponenty v <i>G<sub>n,p</sub></i>, <i>bond</i> měří modularitu <i>Q</i>",
+          "<i>Site</i> přidává záložní uzly, <i>bond</i> přidává hrany; <i>f<sub>c</sub></i> je práh souvislosti"
+        ],
+        correct: 0,
+        explain: "Inverzní perkolace zkoumá rozpad sítě při odebírání uzlů (<i>site percolation</i>) nebo hran (<i>bond percolation</i>). Kritický práh <i>f<sub>c</sub></i> určuje zlomek odebraných prvků, kdy velikost obří komponenty klesne k nule (<i>P</i><sub>∞</sub> ~ |<i>f</i> − <i>f<sub>c</sub></i>|<sup>β</sup>)."
+      },
+      {
+        id: "res4", topic: "res", lecture: "pr11",
+        q: "Proč v bezškálové síti platí pro náhodné chyby <i>f<sub>c</sub></i> → 1?",
+        options: [
+          "Každý uzel v bezškálové síti má vysoký stupeň a spoustu záložních cest",
+          "Většina uzlů má malý stupeň, takže náhodná chyba trefuje okraje a huby udržují síť propojenou",
+          "Bezškálová síť při ztrátě vrcholu automaticky přepojí jeho sousedy do kliky",
+          "Náhodné chyby v bezškálové síti zasahují výhradně hrany s nulovou betweenness"
+        ],
+        correct: 1,
+        explain: "Díky mocninnému rozdělení je drtivá většina vrcholů nízko-stupňová periferie. Náhodné selhání tak s vysokou pravděpodobností zasahuje nevýznamné okrajové uzly a centrální huby udrží obří komponentu téměř až do úplného zničení sítě."
+      },
+      {
+        id: "res5", topic: "res", lecture: "pr11",
+        q: "Jak se liší dopad cíleného útoku na bezškálovou síť (např. podle max stupně nebo edge betweenness) oproti náhodným chybám?",
+        options: [
+          "Cílený útok má extrémně nízké <i>f<sub>c</sub></i>, protože odstranění několika procent hubů zničí páteř sítě",
+          "Cílený útok bolí méně než náhodná chyba, protože huby mají vysoký shlukovací koeficient",
+          "Bezškálová síť má pro oba typy poškození totožný práh <i>f<sub>c</sub></i> ≈ 0,5",
+          "Cílený útok pouze zvětší průměrný stupeň bez rozpadu obří komponenty"
+        ],
+        correct: 0,
+        explain: "Cílené vyřazení nejvýznamnějších hubů (nebo hran s max edge betweenness) okamžitě rozbije propojení mezi shluky, takže <i>f<sub>c</sub></i> je velmi nízké (např. u Gnutelly stačilo vyřadit 2,8 % hubů a GC klesla téměř na polovinu)."
+      },
+      {
+        id: "res6", topic: "res", lecture: "pr11",
+        q: "Jak reaguje náhodný graf <i>G<sub>n,p</sub></i> na náhodnou chybu oproti cílenému útoku?",
+        options: [
+          "Náhodnou chybu přežije až do <i>f<sub>c</sub></i> → 1, ale při cíleném útoku spadne při 1 %",
+          "Chová se v obou případech dost podobně, protože uzly mají vyrovnané stupně kolem ⟨<i>d</i>⟩",
+          "Cílený útok je v <i>G<sub>n,p</sub></i> neúčinný, protože v něm neexistují nejkratší cesty",
+          "Rozpadne se až po odstranění všech hran jedné komponenty"
+        ],
+        correct: 1,
+        explain: "V <i>G<sub>n,p</sub></i> neexistují extrémní huby a většina uzlů má stupeň v úzkém pásu ⟨<i>d</i>⟩ ± √⟨<i>d</i>⟩. Cílený útok na uzly s nejvyšším stupněm proto není dramaticky ničivější než náhodné selhání."
+      },
+      {
+        id: "res7", topic: "res", lecture: "pr11",
+        q: "Co v <i>G<sub>n,p</sub></i> ničí obří komponentu rychleji — odebírání uzlů (<i>site</i>), nebo odebírání hran (<i>bond</i>)?",
+        options: [
+          "Odebírání hran, protože každá hrana spojuje dva různé uzly",
+          "Odebírání uzlů, protože odstraněním jednoho uzlu zmizí najednou všechny jeho incidentní hrany",
+          "Obě metody mají při stejném podílu <i>f</i> přesně totožný dopad",
+          "Odebírání hran ničí síť jen u stromů, u obecných grafů nemá žádný vliv"
+        ],
+        correct: 1,
+        explain: "Odebrání uzlu o stupni <i>d</i> odstraní ze sítě zároveň všech <i>d</i> hran, které do něj vedou, takže rozpad souvislosti probíhá rychleji než při odstraňování jednotlivých hran."
+      },
+      {
+        id: "res8", topic: "res", lecture: "pr11",
+        q: "Co je podstatou kaskádového selhání (domino efektu) v komplexních sítích (energetika, internet, finance)?",
+        options: [
+          "Náhodné přepojení hran po vzoru modelu Watts–Strogatz",
+          "Lokální výpadek přelije tok/zatížení na zbývající uzly, čímž některé překročí kapacitu <i>C<sub>j</sub></i> a postupně padají další",
+          "Postupný růst sítě přidáváním přetížených uzlů metodou BA",
+          "Snížení modularity sítě pod nulu při odstranění jednoho listu"
+        ],
+        correct: 1,
+        explain: "Pokud uzel nese zátěž (např. počet nejkratších cest nebo proud v síti) a vypadne, nejkratší cesty se přesměrují přes ostatní uzly. Těm vzroste zatížení nad <i>C<sub>j</sub></i> = (1 + α)<i>L<sub>j</sub></i>, což spustí řetězovou reakci."
+      },
+
+      // === L6: Konstrukce sítí, distribuce a sampling (8) ===
+      {
+        id: "samp1", topic: "samp", lecture: "pr9", calc: true,
+        q: "V metodě RWMH (Metropolis–Hastings Random Walk) stojíš v uzlu <i>v</i> se stupněm <i>d</i>(<i>v</i>) = 4 a náhodně vybereš souseda <i>u</i> se stupněm <i>d</i>(<i>u</i>) = 10. S jakou pravděpodobností přejdeš do <i>u</i>?",
+        options: [
+          "0,25 (jinak zůstaneš ve <i>v</i>)",
+          "0,40 (jinak zůstaneš ve <i>v</i>)",
+          "0,60 (jinak skočíš na náhodný uzel)",
+          "1,00 (soused se stupněm &gt; <i>d</i>(<i>v</i>) se přijímá vždy)"
+        ],
+        correct: 1,
+        explain: "RWMH přijme navržený přechod z <i>v</i> do <i>u</i>, pokud <i>p</i> ~ U(0, 1) splňuje <i>p</i> ≤ <i>d</i>(<i>v</i>)/<i>d</i>(<i>u</i>) = 4/10 = 0,40. S pravděpodobností 0,60 krok odmítne a zůstane ve <i>v</i>."
+      },
+      {
+        id: "samp2", topic: "samp", lecture: "pr9", calc: true,
+        q: "V metodě Forest Fire Sampling (FFS) při pravděpodobnosti hoření <i>p</i> = 0,7 jaký je průměrný počet zapálených sousedů <i>x</i> a na jaký algoritmus se FFS redukuje pro <i>p</i> = 1?",
+        options: [
+          "<i>x</i> ≈ 2,33 sousedů; pro <i>p</i> = 1 odpovídá BFS",
+          "<i>x</i> ≈ 0,70 sousedů; pro <i>p</i> = 1 odpovídá DFS",
+          "<i>x</i> ≈ 3,33 sousedů; pro <i>p</i> = 1 odpovídá RWMH",
+          "<i>x</i> ≈ 1,43 sousedů; pro <i>p</i> = 1 odpovídá Random Edge"
+        ],
+        correct: 0,
+        explain: "V FFS je počet zapálených sousedů z geometrického rozdělení se střední hodnotou <i>x</i> = <i>p</i> / (1 − <i>p</i>) = 0,7 / 0,3 ≈ 2,33. Pro <i>p</i> = 1 zapálí všechny nenavštívené sousedy, což je přesně BFS."
+      },
+      {
+        id: "samp3", topic: "samp", lecture: "pr6",
+        q: "Jaká je časová složitost konstrukce sítě z tabulkových dat pomocí Gaussova RBF jádra a jak se hodnotí výsledná shluková kvalita?",
+        options: [
+          "Složitost min <i>O</i>(<i>n</i>) (vysoká dimenze <i>O</i>(<i>n</i> log <i>n</i>)); hodnocení přes PageRank",
+          "Složitost min <i>O</i>(<i>n</i><sup>2</sup>) (vysoká dimenze <i>O</i>(<i>n</i><sup>3</sup>)), výstupem je úplný graf vyžadující sparsifikaci; hodnocení přes Modularitu a Siluetu ∈ [−1, 1]",
+          "Složitost <i>O</i>(<i>n</i> + <i>m</i>), výstupem je řídký strom; hodnocení přes Kolmogorov–Smirnovův test",
+          "Složitost <i>O</i>(3<sup><i>n</i>/3</sup>), výstupem jsou překrývající se kliky; hodnocení přes reciprocitu"
+        ],
+        correct: 1,
+        explain: "Výpočet podobnosti všech dvojic přes <i>K</i>(<i>x</i>,<i>y</i>) = exp(−‖<i>x</i>−<i>y</i>‖<sup>2</sup>/2σ<sup>2</sup>) trvá minimálně <i>O</i>(<i>n</i><sup>2</sup>) (ve vysoké dimenzi <i>O</i>(<i>n</i><sup>3</sup>)) a dá úplný graf, který musíme sparsifikovat. Kvalitu komunit hodnotí Modularita a Silueta ∈ [−1, 1] (1 = výborné, 0 = překryv)."
+      },
+      {
+        id: "samp4", topic: "samp", lecture: "pr6",
+        q: "Jaký je hlavní strukturální rozdíl a typická slabina metod sparsifikace <i>k</i>-NN a ε-radius?",
+        options: [
+          "<i>k</i>-NN je obecně orientovaná (v řídkých místech spojí vzdálené body); ε-radius je neorientovaná (v řídkých místech nechá izolované uzly)",
+          "ε-radius je obecně orientovaná; <i>k</i>-NN vždy zaručuje souvislou neorientovanou síť",
+          "<i>k</i>-NN vytváří mnoho izolovaných uzlů; ε-radius nutí i vzdálené body mít stupeň alespoň <i>k</i>",
+          "Obě metody vždy vytvářejí regulární graf o stejném stupni všech vrcholů"
+        ],
+        correct: 0,
+        explain: "V <i>k</i>-NN nemusí být vztah nejbližších sousedů symetrický (orientovaná síť) a v řídkých oblastech propojí i velmi vzdálené nepodobné objekty. V ε-radius je metrika vzdálenosti symetrická (neorientovaná), ale při špatném ε vznikají izolované body."
+      },
+      {
+        id: "samp5", topic: "samp", lecture: "pr6",
+        q: "Jak přesně kombinovaná metoda konstrukce sítě spojuje <i>k</i>-NN a ε-radius?",
+        options: [
+          "Vždy vezme průnik hran z <i>k</i>-NN a z ε-radius",
+          "Pokud je počet sousedů v ε-okolí větší než <i>k</i> (hustá oblast), použije ε-radius; jinak použije <i>k</i>-NN",
+          "Pokud je počet sousedů v ε-okolí větší než <i>k</i>, použije <i>k</i>-NN; v řídké oblasti použije ε-radius",
+          "Pro sudé indexy uzlů použije <i>k</i>-NN a pro liché ε-radius"
+        ],
+        correct: 1,
+        explain: "Kombinovaná metoda nastaví okolí N(<i>v<sub>i</sub></i>) na ε-radius(<i>v<sub>i</sub></i>), pokud |ε-radius(<i>v<sub>i</sub></i>)| &gt; <i>k</i> (v husté oblasti zachová všechny blízké body), a jinak na <i>k</i>-NN(<i>v<sub>i</sub></i>) (v řídké oblasti zabrání izolaci)."
+      },
+      {
+        id: "samp6", topic: "samp", lecture: "pr9, pr10",
+        q: "Co měří Kolmogorov–Smirnovův test <i>D</i>(<i>P</i>, <i>Q</i>) a jaké 3 kroky se provádějí při srovnání distribucí vzorků různě velkých grafů?",
+        options: [
+          "Maximální svislý rozdíl dvou CDF v [0, 1]; úprava: převod na CDF → logaritmická osa <i>x</i> → normalizace do [0, 1]",
+          "Průměrnou odchylku dvou PMF v [0, ∞); úprava: převod na histogram → lineární osa → dělení počtem hran",
+          "Korelaci stupňů sousedů v [−1, 1]; úprava: odebrání hubů → průměrování → logaritmická osa <i>y</i>",
+          "Počet společných hran původního grafu a vzorku; úprava: výpočet Siluety a modularity"
+        ],
+        correct: 0,
+        explain: "KS statistika <i>D</i>(<i>P</i>, <i>Q</i>) = max<sub><i>x</i>∈<i>S</i></sub> |<i>P</i>(<i>x</i>) − <i>Q</i>(<i>x</i>)| ∈ [0, 1] měří max svislou odchylku dvou kumulativních distribucí (0 = totožné). U vzorků se převádí na CDF, osa <i>x</i> do log měřítka a hodnoty normalizují do [0, 1] vydělením maximem."
+      },
+      {
+        id: "samp7", topic: "samp", lecture: "pr9",
+        q: "Které metody samplingu zkreslují odhad distribuce stupňů směrem k hubům a které dvě dávají nezkreslený odhad?",
+        options: [
+          "Zkreslují RDN, RE, BFS, RWS, RWJ (∝ <i>d</i>(<i>u</i>)/2<i>m</i>); nezkreslené jsou RN (plný přístup) a RWMH (omezený přístup)",
+          "Zkreslují pouze RN a RWMH; nezkreslené jsou BFS, RE a RWS",
+          "Zkreslují pouze BFS a DFS; RE a RWS dávají vždy přesný uniformní vzorek uzlů",
+          "Všechny metody kromě RWR (Random Walk with Restart) jsou zcela nezkreslené"
+        ],
+        correct: 0,
+        explain: "Náhodný výběr hrany (RE), náhodná procházka (RWS, RWJ) i BFS potkávají uzly úměrně jejich stupni <i>d</i>(<i>u</i>)/2<i>m</i>, takže nadhodnocují huby. Čistě uniformní odhad stupňů dávají jen Random Node (RN) a Metropolis–Hastings Random Walk (RWMH)."
+      },
+      {
+        id: "samp8", topic: "samp", lecture: "pr9",
+        q: "Jaké jsou typické vlastnosti metod RNE, Snowball (SBS), RWR a RWJ?",
+        options: [
+          "RNE podhodnocuje hrany u hubů; Snowball rozšiřuje jen <i>k</i> sousedů (skryté populace); RWR se s <i>c</i> vrací do <i>v</i><sub>0</sub>; RWJ náhodně skáče a neuvázne",
+          "RNE vrací kompletní kliky; Snowball je varianta RWMH; RWR a RWJ obě garantují nulové zkreslení stupňů",
+          "Snowball prohledává vždy všechny sousedy jako BFS; RWR skáče na uzel s max PageRankem",
+          "RNE vybírá hrany podle betweenness; RWJ uvízne v každé malé komponentě"
+        ],
+        correct: 0,
+        explain: "RNE (náhodný uzel → jeho náhodná hrana) podhodnocuje hrany u hubů. Snowball (SBS) je omezené BFS po <i>k</i> sousedech (sociologie / skryté populace). RWR se s pstí <i>c</i> ≈ 0,15 vrací do startu <i>v</i><sub>0</sub> (lokální okolí), kdežto RWJ skáče na libovolný uzel grafu, takže neuvázne v komponentě."
+      }
+    ];
+
+    // 12 čistě zkouškových otevřených otázek ("Z hlavy", 2 za každé téma)
+    const FLASHCARDS = [
+      {
+        id: "fc1", topic: "rep", lecture: "pr1",
+        q: "Srovnej matici sousednosti a seznam sousedů (paměť, test hrany, přidání vrcholu, průchod hran, kdy co použít).",
+        a: "<strong>Matice:</strong> paměť Θ(<i>n</i><sup>2</sup>), test/přidání/smazání hrany <i>O</i>(1), přidání/smazání vrcholu a průchod hran <i>O</i>(<i>n</i><sup>2</sup>) — pro husté grafy a maticové výpočty.<br><strong>Seznam:</strong> paměť Θ(<i>n</i> + <i>m</i>), přidání vrcholu/hrany <i>O</i>(1) amort., test hrany <i>O</i>(deg(<i>u</i>)) (setříděný <i>O</i>(lg <i>n</i>)), průchod hran <i>O</i>(<i>n</i> + <i>m</i>) — pro řídké reálné sítě."
+      },
+      {
+        id: "fc2", topic: "rep", lecture: "pr1–pr2",
+        q: "Které 4 reprezentace grafů existují, jak vypadá matice incidence a jaké jsou 4 kroky předzpracování (preprocessing) sítě?",
+        a: "<strong>4 reprezentace:</strong> matice sousednosti (<i>n</i>×<i>n</i>), matice incidence (<i>n</i>×<i>m</i>, pro orientované {1, −1, 0}), seznam sousedů, seznam hran (Θ(<i>m</i>), pro uložení/stream, pomalý dotaz na sousedy <i>O</i>(<i>m</i>)).<br><strong>Preprocessing:</strong> 1) určit orientovanost, 2) odstranit multihrany a smyčky (prostý graf), 3) změřit hustotu, 4) zkontrolovat souvislost (obří komponenta vs. vše)."
+      },
+      {
+        id: "fc3", topic: "prop", lecture: "pr2–pr3",
+        q: "Vyjmenuj alespoň 4 lokální a 4 globální vlastnosti sítí, uveď jejich vzorce a proč nás zajímají.",
+        a: "<strong>Lokální:</strong> stupeň <i>d<sub>i</sub></i> = ∑<sub><i>j</i></sub> <i>A<sub>ij</sub></i> (vliv), Closeness <i>C<sub>i</sub></i> = <i>n</i> / ∑<sub><i>j</i></sub> <i>d<sub>ij</sub></i> + Harmonic <i>C</i>'<sub><i>i</i></sub> (rychlost dosahu), Betweenness <i>x<sub>i</sub></i> = ∑<sub><i>st</i></sub> <i>n<sub>st</sub><sup>i</sup></i> / <i>g<sub>st</sub></i> (mosty), lokální CC <i>C<sub>i</sub></i> = 2<i>m<sub>i</sub></i> / (<i>n<sub>i</sub></i>(<i>n<sub>i</sub></i> − 1)) (trojúhelníky).<br><strong>Globální:</strong> hustota <i>H</i> = 2<i>m</i> / (<i>n</i>(<i>n</i> − 1)), průměr <i>d</i>(<i>G</i>) a prům. vzdálenost μ<sub><i>L</i></sub> (malý svět), <i>C</i><sup>(1)</sup> vs. <i>C</i><sup>(2)</sup>, distribuce stupňů (huby), modularita <i>Q</i>, asortativita <i>r</i>."
+      },
+      {
+        id: "fc4", topic: "prop", lecture: "pr2",
+        q: "Jaké 2 problémy má Closeness centrality a jak je řeší Harmonic Closeness?",
+        a: "1) V malém světě jsou průměrné vzdálenosti blízko log <i>n</i> → malý rozptyl hodnot (nestabilní žebříček). 2) V nesouvislé síti je pro nedosažitelné páry <i>d<sub>ij</sub></i> = ∞ ⇒ <i>C<sub>i</sub></i> = 0.<br><strong>Řešení:</strong> Harmonic Closeness <i>C</i>'<sub><i>i</i></sub> = (1/(<i>n</i>−1)) ∑<sub><i>j</i>≠<i>i</i></sub> 1/<i>d<sub>ij</sub></i> klade za <i>d<sub>ij</sub></i> = ∞ nulu."
+      },
+      {
+        id: "fc5", topic: "comm", lecture: "pr4–pr5",
+        q: "Vysvětli modularitu <i>Q</i> (slovně, vzorcem, obor hodnot) a uveď její 2 hlavní pasti.",
+        a: "<strong>Slovně:</strong> rozdíl mezi skutečným podílem hran uvnitř komunit a očekávaným podílem v náhodné síti se stejnými stupni.<br><strong>Vzorec:</strong> <i>Q</i> = (1/2<i>m</i>) ∑<sub><i>ij</i></sub> (<i>A<sub>ij</sub></i> − <i>k<sub>i</sub>k<sub>j</sub></i>/2<i>m</i>) δ(<i>c<sub>i</sub></i>, <i>c<sub>j</sub></i>) ∈ [−0,5; 1).<br><strong>2 pasti:</strong> (1) <i>Resolution limit</i> (slévání malých komunit pod práh), (2) nelze přímo porovnávat <i>Q</i> různě velkých sítí."
+      },
+      {
+        id: "fc6", topic: "comm", lecture: "pr4–pr5",
+        q: "Srovnej komunitní algoritmy Louvain, Girvan–Newman, CPM a Kernighan–Lin (princip, co optimalizují, složitost).",
+        a: "<strong>Louvain:</strong> 2-fázová hladová optimalizace <i>Q</i> (přesuny uzlů + agregace superuzlů), <i>O</i>(<i>n</i> log <i>n</i>).<br><strong>Girvan–Newman:</strong> divizivní, maže hrany s max edge betweenness a přepočítává ji, řeže dle max <i>Q</i>, <i>O</i>(<i>n</i><sup>3</sup>)/krok (celkem <i>O</i>(<i>m</i><sup>2</sup><i>n</i>)).<br><strong>CPM:</strong> překrývající se <i>k</i>-klikové komunity (Bron–Kerbosch <i>O</i>(3<sup><i>n</i>/3</sup>) + overlap matice).<br><strong>Kernighan–Lin:</strong> bi-partition dvou pevně velkých skupin minimalizací řezu přes max zisk <i>g<sub>ab</sub></i> = <i>D<sub>a</sub></i> + <i>D<sub>b</sub></i> − 2<i>c<sub>ab</sub></i>."
+      },
+      {
+        id: "fc7", topic: "mod", lecture: "pr6–pr8",
+        q: "Srovnej modely sítí: mřížka, náhodný graf <i>G<sub>n,p</sub></i>, malý svět (WS/WN) a Barabási–Albert (BA).",
+        a: "<strong>Mřížka:</strong> pravidelná, velké <i>L</i>, vysoké <i>C</i> (u trojúhelníkové), bez hubů.<br><strong><i>G<sub>n,p</sub></i>:</strong> Poissonova distribuce, malé <i>L</i> ≈ log <i>n</i> / log⟨<i>d</i>⟩, nízké <i>C</i> = <i>p</i> → 0, bez hubů.<br><strong>WS/WN:</strong> malé <i>L</i> i vysoké <i>C</i>, distribuce podobná Poissonově (bez hubů); WS přepojuje, WN přidává zkratky.<br><strong>BA:</strong> růst + preferenční připojování → mocninné rozdělení (α = 3, huby), velmi malé <i>L</i>, nízké <i>C</i>."
+      },
+      {
+        id: "fc8", topic: "mod", lecture: "pr7",
+        q: "Popiš 4 fáze fázového přechodu v náhodném grafu <i>G<sub>n,p</sub></i> podle průměrného stupně ⟨<i>d</i>⟩.",
+        a: "1) ⟨<i>d</i>⟩ &lt; 1: jen malé ostrůvky (stromy / max 1 cyklus) nejvýše <i>O</i>(log <i>n</i>).<br>2) ⟨<i>d</i>⟩ = 1: <strong>perkolační práh</strong> — vzniká obří komponenta <i>O</i>(<i>n</i><sup>2/3</sup>) a průměr <i>D</i> kulminuje.<br>3) ⟨<i>d</i>⟩ &gt; 1: obří komponenta má Θ(<i>n</i>) uzlů, druhá největší <i>O</i>(log <i>n</i>).<br>4) ⟨<i>d</i>⟩ &gt; log <i>n</i>: téměř každý graf je souvislý."
+      },
+      {
+        id: "fc9", topic: "res", lecture: "pr11",
+        q: "Proč je bezškálová síť odolná proti náhodné chybě, ale zranitelná cíleným útokem? A jak funguje kaskádové selhání?",
+        a: "<strong>Chyba vs. útok:</strong> Většina uzlů má malý stupeň, takže náhodná chyba trefuje okraje a huby drží síť pohromadě (<i>f<sub>c</sub></i> → 1). Cílený útok vyřadí přímo huby a síť se rozpadne při nízkém <i>f<sub>c</sub></i>.<br><strong>Kaskáda:</strong> Uzel má kapacitu <i>C<sub>j</sub></i> = (1 + α)<i>L<sub>j</sub></i>. Po výpadku se jeho zátěž přelije na sousedy — pokud nové zatížení překročí <i>C<sub>j</sub></i>, spouští se domino efekt."
+      },
+      {
+        id: "fc10", topic: "res", lecture: "pr11, pr4",
+        q: "Srovnej chování <i>G<sub>n,p</sub></i> a bezškálové sítě při perkolaci (<i>site</i> vs. <i>bond</i>) a vyjmenuj 4 typy řezů grafu (cuts).",
+        a: "<strong><i>G<sub>n,p</sub></i> vs. SF:</strong> V <i>G<sub>n,p</sub></i> jsou stupně vyrovnané → chyba i útok bolí podobně; v obou sítích ničí odebírání uzlů (<i>site</i>) rychleji než odebírání hran (<i>bond</i>).<br><strong>4 řezy:</strong> 1) Graph min-cut (odřezává 1 uzel), 2) Ratio cut (cut/|<i>V</i><sub>1</sub>| + cut/|<i>V</i><sub>2</sub>|), 3) Normalized cut (cut/Vol(<i>V</i><sub>1</sub>) + cut/Vol(<i>V</i><sub>2</sub>)), 4) Quotient cut / conductance (cut/min(Vol))."
+      },
+      {
+        id: "fc11", topic: "samp", lecture: "pr6",
+        q: "Jak z tabulkových dat zkonstruuješ síť a jak kombinovaná metoda spojuje <i>k</i>-NN a ε-radius?",
+        a: "Nejprve se spočítá matice podobností (např. Gaussovo RBF jádro <i>K</i>(<i>x</i>,<i>y</i>) = exp(−‖<i>x</i>−<i>y</i>‖<sup>2</sup>/2σ<sup>2</sup>)), která dá úplný graf (min <i>O</i>(<i>n</i><sup>2</sup>)), a pak se sparsifikuje.<br><strong>Kombinovaná metoda:</strong> Pokud |ε-radius(<i>v<sub>i</sub></i>)| &gt; <i>k</i> (hustá oblast), použije ε-radius (neorientovaná); jinak použije <i>k</i>-NN (zabrání izolovaným uzlům v řídkých místech)."
+      },
+      {
+        id: "fc12", topic: "samp", lecture: "pr9–pr10",
+        q: "Proč většina metod samplingu (BFS, RE, RWS) zkresluje odhad stupňů, jak to opravuje RWMH a jak se srovnávají distribuce pomocí KS testu?",
+        a: "<strong>Zkreslení:</strong> RDN, RE, BFS, RWS i RWJ navštěvují uzly s pstí ∝ <i>d</i>(<i>u</i>)/2<i>m</i> (nadhodnocují huby).<br><strong>RWMH:</strong> Navrhne souseda <i>u</i> z <i>v</i>, hodí <i>p</i> ~ U(0,1) a přejde jen při <i>p</i> ≤ <i>d</i>(<i>v</i>)/<i>d</i>(<i>u</i>) (jinak zůstane ve <i>v</i>) → uniformní vzorek.<br><strong>KS test:</strong> <i>D</i>(<i>P</i>,<i>Q</i>) = max|<i>P</i>(<i>x</i>)−<i>Q</i>(<i>x</i>)|; u vzorků: převod na CDF → log osa <i>x</i> → normalizace do [0, 1]."
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            missedQuizIds: Array.isArray(parsed.missedQuizIds) ? parsed.missedQuizIds : [],
+            missedFlashIds: Array.isArray(parsed.missedFlashIds) ? parsed.missedFlashIds : [],
+            theme: parsed.theme === "dark" || parsed.theme === "light" ? parsed.theme : "auto"
+          };
+        }
+      } catch (_) {}
+      return { missedQuizIds: [], missedFlashIds: [], theme: "auto" };
+    }
+
+    const saved = loadState();
+    const state = {
+      mode: "quiz",
+      topic: "all",
+      missedQuizIds: new Set(saved.missedQuizIds),
+      missedFlashIds: new Set(saved.missedFlashIds),
+      theme: saved.theme,
+      deck: [],
+      index: 0,
+      correctCount: 0,
+      streak: 0,
+      answered: false,
+      selectedOption: null,
+      revealed: false,
+      sessionResults: [] // { id, topic, ok }
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          missedQuizIds: [...state.missedQuizIds],
+          missedFlashIds: [...state.missedFlashIds],
+          theme: state.theme
+        }));
+      } catch (_) {}
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById("themeBtn");
+      if (state.theme === "auto") {
+        root.removeAttribute("data-theme");
+        btn.textContent = "Motiv: Auto";
+      } else if (state.theme === "dark") {
+        root.setAttribute("data-theme", "dark");
+        btn.textContent = "Motiv: Tmavý";
+      } else {
+        root.setAttribute("data-theme", "light");
+        btn.textContent = "Motiv: Světlý";
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      const missedSet = state.mode === "quiz" ? state.missedQuizIds : state.missedFlashIds;
+      const source = state.mode === "quiz" ? QUIZ_DATA : FLASHCARDS;
+      let filtered = source;
+      if (state.topic === "miss") {
+        filtered = source.filter(item => missedSet.has(item.id));
+      } else if (state.topic !== "all") {
+        filtered = source.filter(item => item.topic === state.topic);
+      }
+
+      state.deck = shuffle(filtered).map(item => {
+        if (state.mode !== "quiz") return item;
+        const indexed = item.options.map((text, idx) => ({ text, isRight: idx === item.correct }));
+        const mixed = shuffle(indexed);
+        return {
+          ...item,
+          shuffledOptions: mixed.map(o => o.text),
+          shuffledCorrect: mixed.findIndex(o => o.isRight)
+        };
+      });
+
+      state.index = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.answered = false;
+      state.selectedOption = null;
+      state.revealed = false;
+      state.sessionResults = [];
+      render();
+    }
+
+    function renderTopics() {
+      const missedCount = state.mode === "quiz" ? state.missedQuizIds.size : state.missedFlashIds.size;
+      const group = document.getElementById("topicGroup");
+      group.innerHTML = TOPICS.map(t => {
+        const label = t.id === "miss" ? `${t.label} (${missedCount})` : t.label;
+        const extraClass = t.id === "miss" ? " chip-mistakes" : "";
+        const checked = state.topic === t.id ? "checked" : "";
+        return `
+          <label class="chip${extraClass}">
+            <input class="sr-radio" type="radio" name="topic" value="${t.id}" ${checked}>
+            <span>${label}</span>
+          </label>`;
+      }).join("");
+      syncHasFallback();
+    }
+
+    function syncHasFallback() {
+      if (CSS.supports("selector(:has(*))")) return;
+      document.querySelectorAll(".chip, .choice").forEach(el => {
+        const input = el.querySelector("input");
+        el.classList.toggle("is-checked", Boolean(input && input.checked));
+      });
+    }
+
+    function updateHud() {
+      const total = state.deck.length;
+      const done = state.index >= total ? total : state.index + (state.answered ? 1 : 0);
+      const currentNum = total === 0 ? 0 : Math.min(state.index + 1, total);
+      document.getElementById("hudProgress").innerHTML =
+        state.index >= total && total > 0
+          ? `Hotovo: <strong>${total} / ${total}</strong>`
+          : `Otázka <strong>${currentNum} / ${total}</strong>`;
+      document.getElementById("hudCorrect").innerHTML = `Správně: <strong>${state.correctCount}</strong>`;
+      document.getElementById("hudStreak").innerHTML = `Série: <strong>${state.streak}</strong>`;
+      document.getElementById("progressFill").style.width = total > 0 ? `${(done / total) * 100}%` : "0%";
+    }
+
+    function topicLabel(id) {
+      const found = TOPICS.find(t => t.id === id);
+      return found ? found.label : id;
+    }
+
+    function renderEmpty() {
+      const stage = document.getElementById("stage");
+      stage.innerHTML = `
+        <header>
+          <span class="badge badge-accent">${topicLabel(state.topic)}</span>
+        </header>
+        <h2 class="question-title">Žádné uložené chyby v tomto režimu.</h2>
+        <p style="margin:0;color:var(--text-muted)">Jakmile v kvízu nebo kartičkách uděláš chybu (nebo označíš „Zopakovat“), položka se automaticky uloží sem k procvičení.</p>
+        <footer>
+          <span class="hint">Vyber jiné téma nahoře nebo přepni na Vše.</span>
+          <button type="button" class="btn btn-primary" id="showAllBtn">Zobrazit vše</button>
+        </footer>`;
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        state.topic = "all";
+        renderTopics();
+        buildDeck();
+      });
+    }
+
+    function renderQuizCard() {
+      const item = state.deck[state.index];
+      const stage = document.getElementById("stage");
+      const letters = ["A", "B", "C", "D"];
+      const wasMissed = state.missedQuizIds.has(item.id);
+
+      const choicesHtml = item.shuffledOptions.map((opt, idx) => {
+        let cls = "choice";
+        let mark = "";
+        const checked = state.selectedOption === idx ? "checked" : "";
+        const disabled = state.answered ? "disabled" : "";
+
+        if (state.answered) {
+          cls += " is-locked";
+          if (idx === item.shuffledCorrect) {
+            cls += " is-correct";
+            mark = `<span class="choice-mark" aria-hidden="true">✓</span>`;
+          } else if (idx === state.selectedOption) {
+            cls += " is-wrong";
+            mark = `<span class="choice-mark" aria-hidden="true">✗</span>`;
+          }
+        }
+
+        return `
+          <label class="${cls}">
+            <input class="sr-radio" type="radio" name="answer" value="${idx}" ${checked} ${disabled}>
+            <span class="keycap">${letters[idx]}</span>
+            <span class="choice-text">${opt}</span>
+            ${mark}
+          </label>`;
+      }).join("");
+
+      let feedbackHtml = "";
+      if (state.answered) {
+        const isOk = state.selectedOption === item.shuffledCorrect;
+        feedbackHtml = `
+          <div class="feedback ${isOk ? "is-ok" : "is-bad"}">
+            <div class="feedback-head">${isOk ? "✓ Správně" : "✗ Chyba — správná odpověď je " + letters[item.shuffledCorrect]}</div>
+            <div>${item.explain}</div>
+          </div>`;
+      }
+
+      const nextLabel = state.index + 1 >= state.deck.length ? "Zobrazit výsledek" : "Další otázka (Enter)";
+
+      stage.innerHTML = `
+        <header>
+          <div class="tag-row">
+            <span class="badge badge-accent">${topicLabel(item.topic)}</span>
+            <span class="badge">${item.lecture}</span>
+            ${item.calc ? `<span class="badge">Výpočet</span>` : ""}
+            ${wasMissed ? `<span class="badge badge-warn">Z chyb</span>` : ""}
+          </div>
+          <span class="hint">Klávesy 1–4 pro volbu</span>
+        </header>
+        <h2 class="question-title">${item.q}</h2>
+        <div class="choices" role="radiogroup" aria-label="Možnosti odpovědi">${choicesHtml}</div>
+        ${feedbackHtml}
+        <footer>
+          <span class="hint">${state.answered ? "Pokračuj Enterem nebo kliknutím." : "Vyber jednu ze čtyř možností."}</span>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn" id="reshuffleBtn">Zamíchat znovu</button>
+            <button type="button" class="btn btn-primary" id="nextBtn" ${state.answered ? "" : "disabled"}>${nextLabel}</button>
+          </div>
+        </footer>`;
+
+      stage.querySelectorAll('input[name="answer"]').forEach(input => {
+        input.addEventListener("change", e => submitQuizAnswer(Number(e.target.value)));
+      });
+      document.getElementById("reshuffleBtn").addEventListener("click", buildDeck);
+      document.getElementById("nextBtn").addEventListener("click", nextItem);
+      syncHasFallback();
+    }
+
+    function submitQuizAnswer(idx) {
+      if (state.answered) return;
+      const item = state.deck[state.index];
+      state.answered = true;
+      state.selectedOption = idx;
+      const isOk = idx === item.shuffledCorrect;
+
+      if (isOk) {
+        state.correctCount += 1;
+        state.streak += 1;
+        state.missedQuizIds.delete(item.id);
+      } else {
+        state.streak = 0;
+        state.missedQuizIds.add(item.id);
+      }
+      state.sessionResults.push({ id: item.id, topic: item.topic, ok: isOk });
+      saveState();
+      renderTopics();
+      render();
+    }
+
+    function renderFlashCard() {
+      const item = state.deck[state.index];
+      const stage = document.getElementById("stage");
+      const wasMissed = state.missedFlashIds.has(item.id);
+
+      const bodyHtml = state.revealed
+        ? `<div class="flash-answer">${item.a}</div>`
+        : `<p style="margin:0;color:var(--text-muted)">Zkus si odpověď formulovat nahlas nebo v hlavě a pak ji odkryj.</p>`;
+
+      const actionsHtml = state.revealed
+        ? `
+          <button type="button" class="btn btn-bad" id="gradeBadBtn">Zopakovat (1)</button>
+          <button type="button" class="btn btn-ok" id="gradeOkBtn">Umím (2)</button>
+        `
+        : `<button type="button" class="btn btn-primary" id="revealBtn">Odkrýt odpověď (Mezerník)</button>`;
+
+      stage.innerHTML = `
+        <header>
+          <div class="tag-row">
+            <span class="badge badge-accent">${topicLabel(item.topic)}</span>
+            <span class="badge">${item.lecture}</span>
+            ${wasMissed ? `<span class="badge badge-warn">K zopakování</span>` : ""}
+          </div>
+          <span class="hint">Aktivní vybavování</span>
+        </header>
+        <h2 class="question-title">${item.q}</h2>
+        ${bodyHtml}
+        <footer>
+          <span class="hint">${state.revealed ? "Ohodnoť svou odpověď (1 = Zopakovat, 2 = Umím)." : "Mezerník nebo Enter odkryje vzorovou odpověď."}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" id="reshuffleBtn">Zamíchat</button>
+            ${actionsHtml}
+          </div>
+        </footer>`;
+
+      document.getElementById("reshuffleBtn").addEventListener("click", buildDeck);
+      if (!state.revealed) {
+        document.getElementById("revealBtn").addEventListener("click", () => {
+          state.revealed = true;
+          render();
+        });
+      } else {
+        document.getElementById("gradeBadBtn").addEventListener("click", () => gradeFlash(false));
+        document.getElementById("gradeOkBtn").addEventListener("click", () => gradeFlash(true));
+      }
+    }
+
+    function gradeFlash(isOk) {
+      const item = state.deck[state.index];
+      if (isOk) {
+        state.correctCount += 1;
+        state.streak += 1;
+        state.missedFlashIds.delete(item.id);
+      } else {
+        state.streak = 0;
+        state.missedFlashIds.add(item.id);
+      }
+      state.sessionResults.push({ id: item.id, topic: item.topic, ok: isOk });
+      saveState();
+      renderTopics();
+      nextItem();
+    }
+
+    function nextItem() {
+      state.index += 1;
+      state.answered = false;
+      state.selectedOption = null;
+      state.revealed = false;
+      render();
+    }
+
+    function renderSummary() {
+      const total = state.deck.length;
+      const pct = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      const missedSet = state.mode === "quiz" ? state.missedQuizIds : state.missedFlashIds;
+
+      const byTopic = new Map();
+      for (const r of state.sessionResults) {
+        const entry = byTopic.get(r.topic) || { ok: 0, total: 0 };
+        entry.total += 1;
+        if (r.ok) entry.ok += 1;
+        byTopic.set(r.topic, entry);
+      }
+
+      const sortedTopics = [...byTopic.entries()].sort((a, b) => (a[1].ok / a[1].total) - (b[1].ok / b[1].total));
+      const breakdownHtml = sortedTopics.map(([tid, stats]) => {
+        const tPct = Math.round((stats.ok / stats.total) * 100);
+        return `
+          <div class="breakdown-row">
+            <span>${topicLabel(tid)}</span>
+            <div class="breakdown-bar" aria-hidden="true"><span style="width:${tPct}%"></span></div>
+            <strong>${stats.ok}/${stats.total} (${tPct} %)</strong>
+          </div>`;
+      }).join("");
+
+      const stage = document.getElementById("stage");
+      stage.innerHTML = `
+        <header>
+          <span class="badge badge-accent">Souhrn kola</span>
+          <span class="badge">${state.mode === "quiz" ? "Kvíz (A/B/C/D)" : "Z hlavy"}</span>
+        </header>
+        <div class="summary-score">
+          <span class="summary-pct">${pct} %</span>
+          <div>
+            <strong>${state.correctCount} z ${total} správně</strong>
+            <div class="hint">Témata seřazená od nejslabšího:</div>
+          </div>
+        </div>
+        <div class="breakdown">${breakdownHtml}</div>
+        <footer>
+          <button type="button" class="btn" id="resetStatsBtn">Reset uložených chyb</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${missedSet.size > 0 ? `<button type="button" class="btn" id="practiceMissBtn">Procvičit jen chyby (${missedSet.size})</button>` : ""}
+            <button type="button" class="btn btn-primary" id="retryBtn">Znovu zamíchat</button>
+          </div>
+        </footer>`;
+
+      document.getElementById("retryBtn").addEventListener("click", buildDeck);
+      document.getElementById("resetStatsBtn").addEventListener("click", () => {
+        state.missedQuizIds.clear();
+        state.missedFlashIds.clear();
+        saveState();
+        renderTopics();
+        if (state.topic === "miss") state.topic = "all";
+        buildDeck();
+      });
+      const missBtn = document.getElementById("practiceMissBtn");
+      if (missBtn) {
+        missBtn.addEventListener("click", () => {
+          state.topic = "miss";
+          renderTopics();
+          buildDeck();
+        });
+      }
+    }
+
+    function render() {
+      updateHud();
+      if (state.deck.length === 0) {
+        renderEmpty();
+        return;
+      }
+      if (state.index >= state.deck.length) {
+        renderSummary();
+        return;
+      }
+      if (state.mode === "quiz") {
+        renderQuizCard();
+      } else {
+        renderFlashCard();
+      }
+    }
+
+    // Event wiring
+    document.getElementById("modeGroup").addEventListener("change", e => {
+      if (e.target.name === "mode") {
+        state.mode = e.target.value;
+        renderTopics();
+        buildDeck();
+      }
+    });
+
+    document.getElementById("topicGroup").addEventListener("change", e => {
+      if (e.target.name === "topic") {
+        state.topic = e.target.value;
+        buildDeck();
+      }
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const order = ["auto", "dark", "light"];
+      state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+      applyTheme();
+      saveState();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" && e.target.name !== "answer") return;
+      if (state.deck.length === 0 || state.index >= state.deck.length) return;
+
+      if (state.mode === "quiz") {
+        if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+          e.preventDefault();
+          submitQuizAnswer(Number(e.key) - 1);
+        } else if (state.answered && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          nextItem();
+        }
+      } else {
+        if (!state.revealed && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault();
+          state.revealed = true;
+          render();
+        } else if (state.revealed && e.key === "1") {
+          e.preventDefault();
+          gradeFlash(false);
+        } else if (state.revealed && e.key === "2") {
+          e.preventDefault();
+          gradeFlash(true);
+        }
+      }
+    });
+
+    applyTheme();
+    renderTopics();
+    buildDeck();
+  </script>
+</body>
+</html>
